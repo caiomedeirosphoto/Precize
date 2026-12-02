@@ -320,11 +320,11 @@ input[data-bud]::placeholder{color:var(--tint);opacity:.85}
 .hero-num{font-family:var(--rounded);font-size:clamp(40px,12vw,54px);font-weight:700;letter-spacing:-.025em;line-height:1.05;margin:4px 0 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hero-num.neg{color:var(--red-t)}
 
-.rings circle{transition:stroke-dashoffset 1.2s var(--spring)}
+.rings circle{transition:stroke-dashoffset .8s var(--spring)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 
 .bar{height:6px;border-radius:99px;background:var(--fill);overflow:hidden;margin-top:7px}
-.bar i{display:block;height:100%;border-radius:99px;width:0;transition:width .9s var(--spring)}
+.bar i{display:block;height:100%;border-radius:99px;width:0;transition:width .6s var(--spring)}
 .cal{width:40px;height:40px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--sep);overflow:hidden;flex:none;display:flex;flex-direction:column;align-items:center}
 .cal i{display:block;width:100%;background:var(--red);color:#fff;font-style:normal;font-size:9px;font-weight:700;text-align:center;line-height:13px}
 .cal b{font-family:var(--rounded);font-size:19px;font-weight:600;line-height:26px}
@@ -2213,41 +2213,41 @@ body.private .fe-num,body.private .fe-io b,body.private .fe-linha b{filter:blur(
 .tabbar .lens{
   background:var(--lg-lens) !important;
   box-shadow:inset 0 1px 0 var(--lg-lens-rim),inset 0 -1px 1px rgba(255,255,255,.05),0 2px 10px rgba(0,0,0,.08) !important;
-  transition:transform .58s var(--sp-lively),scale .34s var(--sp-smooth) !important;
+  transition:transform .42s var(--sp-lively),scale .26s var(--sp-smooth) !important;
 }
 /* ao trocar de aba a gota estica e volta, como líquido */
 .tabbar.moving .lens{scale:1.14 .9 !important}
-.tabbar button svg{transition:transform .5s var(--sp-lively) !important}
+.tabbar button svg{transition:transform .34s var(--sp-lively) !important}
 .tabbar button:active svg{transform:scale(.9)}
 .tabbar button[aria-current="page"] svg{transform:scale(1.04)}
 /* toque nos botões de vidro: cresce de leve e acende, e volta com mola suave */
-.hbtn:not(.me){transition:transform .5s var(--sp-lively),background-color .3s ease,box-shadow .3s ease !important}
-.hbtn:not(.me):active{transform:scale(1.1);transition-duration:.18s !important}
-.press{transition:transform .5s var(--sp-lively),filter .3s ease !important}
+.hbtn:not(.me){transition:transform .34s var(--sp-lively),background-color .2s ease,box-shadow .2s ease !important}
+.hbtn:not(.me):active{transform:scale(1.1);transition-duration:.12s !important}
+.press{transition:transform .32s var(--sp-lively),filter .2s ease !important}
 .press.pressed{transform:scale(1.05)}
 .press.pressed.sm-press{transform:scale(1.1)}
-.btn{transition:--hov .25s ease,transform .45s var(--sp-lively),box-shadow .3s ease,filter .2s ease !important}
+.btn{transition:--hov .25s ease,transform .3s var(--sp-lively),box-shadow .2s ease,filter .2s ease !important}
 .btn:active{transform:scale(.97)}
 /* segmentado e switch: o polegar desliza com mola, sem tranco */
-.seg .thumb{transition:transform .55s var(--sp-lively),scale .3s var(--sp-smooth) !important}
-.switch span::after{transition:transform .5s var(--sp-lively),width .3s var(--sp-smooth),background .25s ease !important}
-.switch span{transition:background .35s ease !important}
+.seg .thumb{transition:transform .38s var(--sp-lively),scale .22s var(--sp-smooth) !important}
+.switch span::after{transition:transform .34s var(--sp-lively),width .22s var(--sp-smooth),background .2s ease !important}
+.switch span{transition:background .25s ease !important}
 /* folhas, janelas, menus e aviso do topo: entram com mola longa e saem rápido */
-.sheet{transition:transform .62s var(--sp-smooth) !important}
-.sheet.small,.pop{transition:transform .55s var(--sp-lively),opacity .22s ease !important}
+.sheet{transition:transform .36s var(--sp-smooth) !important}
+.sheet.small,.pop{transition:transform .36s var(--sp-lively),opacity .16s ease !important}
 .pop{transform:translateY(10px) scale(.96)}
 .pop-wrap.on .pop{transform:none}
-.pop-bg,.sheet-bg{transition:opacity .4s var(--sp-smooth) !important}
-.app{transition:transform .62s var(--sp-smooth),border-radius .62s var(--sp-smooth) !important}
+.pop-bg,.sheet-bg{transition:opacity .26s var(--sp-smooth) !important}
+.app{transition:transform .36s var(--sp-smooth),border-radius .36s var(--sp-smooth) !important}
 body.sheet-open.deep .tabbar{transform:translateY(10px) scale(.96)}
-.tabbar{transition:transform .62s var(--sp-smooth),filter .4s ease !important}
-.fmenu{transform:scale(.9) translateY(-4px);transition:opacity .16s ease,transform .2s var(--sp-smooth),visibility 0s linear .2s !important}
-.fmenu.on{transform:none;transition:opacity .2s ease,transform .5s var(--sp-lively),visibility 0s !important}
-.island{transition:width .55s var(--sp-lively),opacity .2s ease,transform .55s var(--sp-lively) !important}
-.drawer{transition:grid-template-rows .45s var(--sp-smooth),opacity .22s ease,margin .45s var(--sp-smooth) !important}
+.tabbar{transition:transform .4s var(--sp-smooth),filter .26s ease !important}
+.fmenu{transform:scale(.9) translateY(-4px);transition:opacity .12s ease,transform .16s var(--sp-smooth),visibility 0s linear .16s !important}
+.fmenu.on{transform:none;transition:opacity .14s ease,transform .32s var(--sp-lively),visibility 0s !important}
+.island{transition:width .38s var(--sp-lively),opacity .16s ease,transform .38s var(--sp-lively) !important}
+.drawer{transition:grid-template-rows .3s var(--sp-smooth),opacity .16s ease,margin .3s var(--sp-smooth) !important}
 /* listas e painéis entram com um deslize curto */
-.panel.on{animation:panelIn .5s var(--sp-smooth) both !important}
-.sw.new{animation:rowIn .55s var(--sp-lively) both !important}
+.panel.on{animation:panelIn .3s var(--sp-smooth) both !important}
+.sw.new{animation:rowIn .34s var(--sp-lively) both !important}
 /* menos movimento quando o aparelho pede */
 @media (prefers-reduced-motion:reduce){
   .tabbar .lens,.seg .thumb,.sheet,.pop,.fmenu,.fmenu.on,.island,.hbtn,.press,.btn,.switch span::after{transition-duration:.01s !important}
@@ -3422,7 +3422,7 @@ function fimMes(ym){ const a = +ym.slice(0,4), m = +ym.slice(5,7); return ccDiaD
 function countUp(el, alvo, fmt){
   fmt = fmt || money; if(!el) return;
   if(REDUCED || !alvo){ el.textContent = fmt(alvo); return; }
-  const t0 = performance.now(), dur = 600;
+  const t0 = performance.now(), dur = 450;
   (function step(t){ const p = Math.min(1,(t-t0)/dur), k = 1 - Math.pow(1-p, 4); el.textContent = fmt(Math.round(alvo*k)); if(p < 1) requestAnimationFrame(step); })(t0);
 }
 function animateIn(root){
@@ -3963,10 +3963,12 @@ function rowHTML(e){
 }
 /* Entrou e Saiu contam só o que já foi pago ou recebido; o pendente aparece à parte, como "a pagar" e "a receber" */
 function feitos(list){ return list.filter(function(e){ return e.st !== 'pend'; }); }
-/* o que sobrou de todos os meses antes deste (só o que já foi pago ou recebido): entra no saldo do mês */
+/* o que sobrou dos meses antes deste (só o que já foi pago ou recebido): entra no saldo do mês.
+   Conta a partir de novembro/2026: novembro passa para dezembro e assim por diante; meses mais antigos ficam de fora */
+const SALDO_DESDE = '2026-11';
 function saldoAntes(ym){
   let s = 0;
-  Object.keys(S.months).forEach(function(k){ if(k < ym) feitos(live(mList(k))).forEach(function(e){ s += e.t === 'in' ? e.v : -e.v; }); });
+  Object.keys(S.months).forEach(function(k){ if(k >= SALDO_DESDE && k < ym) feitos(live(mList(k))).forEach(function(e){ s += e.t === 'in' ? e.v : -e.v; }); });
   return s;
 }
 function stripHTML(list, ym){
