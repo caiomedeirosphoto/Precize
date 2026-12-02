@@ -287,6 +287,8 @@ input[data-bud]::placeholder{color:var(--tint);opacity:.85}
 .strip div{text-align:center;position:relative;min-width:0;padding:0 6px}
 .strip div+div::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:1px;background:var(--sep)}
 .strip span{display:block;font-size:12px;font-weight:600;color:var(--label-2)}
+.strip [data-saldo]{cursor:pointer}
+.strip b.sm{font-size:16.5px;margin-top:4px}
 .strip b{display:block;font-family:var(--rounded);font-size:19px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .day-h{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--label-2);padding:0 16px 7px;margin-top:20px}
 .amt{font-size:17px;font-weight:500;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
@@ -3967,16 +3969,29 @@ function feitos(list){ return list.filter(function(e){ return e.st !== 'pend'; }
    Conta a partir de novembro/2026: novembro passa para dezembro e assim por diante; meses mais antigos ficam de fora */
 const SALDO_DESDE = '2026-11';
 function saldoAntes(ym){
+  // com o saldo real informado, ele manda: parte do valor da conta e ajusta pelo que veio antes e depois da conferência
+  const cf = saldoConf();
+  if(cf){
+    const ini = ym + '-01'; let b = cf.v;
+    feitos(live(all())).forEach(function(e){
+      const depois = depoisDaConferencia(e, cf), sinal = e.t === 'in' ? 1 : -1;
+      if(depois && e.d < ini) b += sinal * e.v;          // movimentou depois de conferir, antes deste mês
+      else if(!depois && e.d >= ini) b -= sinal * e.v;   // já estava no saldo informado, mas é deste mês em diante
+    });
+    return b;
+  }
   let s = 0;
   Object.keys(S.months).forEach(function(k){ if(k >= SALDO_DESDE && k < ym) feitos(live(mList(k))).forEach(function(e){ s += e.t === 'in' ? e.v : -e.v; }); });
   return s;
 }
 function stripHTML(list, ym){
   const ok = feitos(list), inc = sum(ok,'in'), out = sum(ok,'out'), ant = ym ? saldoAntes(ym) : 0, sd = ant + inc - out;
+  // o saldo mostra os centavos (para bater com o banco); se não couber, encurta
+  const sdTxt = money(sd).replace(/\s/g,'').length > 11 ? fit(sd) : money(sd);
   const pend = list.filter(function(e){ return e.st === 'pend'; }), aRec = sum(pend,'in'), aPag = sum(pend,'out');
   return '<div><span>'+t('Entrou')+'</span><b class="pos">'+fit(inc)+'</b>'+(aRec ? '<small>'+t('+{v} a receber', {v:fit(aRec)})+'</small>' : '')+'</div>'+
     '<div><span>'+t('Saiu')+'</span><b class="neg">'+fit(out)+'</b>'+(aPag ? '<small>'+t('+{v} a pagar', {v:fit(aPag)})+'</small>' : '')+'</div>'+
-    '<div><span>'+t('Saldo')+'</span><b class="'+(sd > 0 ? 'pos' : (sd < 0 ? 'neg' : ''))+'">'+fit(sd)+'</b>'+(ant ? '<small>'+t('{v} de antes', {v:(ant > 0 ? '+' : '−')+fit(Math.abs(ant))})+'</small>' : '')+'</div>';
+    '<div'+(ym ? ' data-saldo role="button" aria-label="'+esc(t('Ajustar o saldo'))+'"' : '')+'><span>'+t('Saldo')+'</span><b class="'+(sd > 0 ? 'pos' : (sd < 0 ? 'neg' : ''))+(sdTxt.replace(/\s/g,'').length > 9 ? ' sm' : '')+'">'+sdTxt+'</b>'+(ant ? '<small>'+t('{v} de antes', {v:(ant > 0 ? '+' : '−')+fit(Math.abs(ant))})+'</small>' : '')+'</div>';
 }
 /* últimos lançamentos: só até hoje (o que está marcado para depois aparece em Próximos) */
 function recentList(){
@@ -4012,7 +4027,9 @@ function renderHistory(){
   $('#list').innerHTML = list.length ? dayGroups(list) : '<div class="group"><div class="empty">'+sq('#8E8E93','list','lg',22)+'<b>'+t('Nada lançado ainda')+'</b>'+t('O que você lançar aqui em cima aparece nesta lista, separado por dia.')+'</div></div>';
   V.flash = null; V.fresh = null; V.stagger = 0;
 }
+$('#hStrip').addEventListener('click', function(ev){ if(ev.target.closest('[data-saldo]')) abrirSaldo(); });
 $('#p-lancar').addEventListener('click', function(ev){
+  if(ev.target.closest('#lStrip [data-saldo]')){ ev.stopPropagation(); abrirSaldo(); return; }
   if(!ev.target.closest('[data-seeall]')) return;
   abrirHistorico({});
 });

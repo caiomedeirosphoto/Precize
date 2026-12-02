@@ -676,6 +676,7 @@ window.PRECIZE_EN = {
 "Saldo de hoje": "Today's balance",
 "Saldo em conta": "Account balance",
 "Saldo guardado": "Balance saved",
+"Ajustar o saldo": "Adjust the balance",
 "Saldo guardado. Diferença de {v}": "Balance saved. Difference of {v}",
 "Salvando": "Saving",
 "Salvar": "Save",
