@@ -1,5 +1,8 @@
 /* Precize — English (US). Gerado a partir dos textos em português: chave = texto original. */
 window.PRECIZE_EN = {
+"Digite o valor, escolha a categoria e toque em Adicionar. No fim do dia, é só revisar a lista.": "Type the amount, pick a category and tap Add. At the end of the day, just review the list.",
+"Segure o ícone à direita e arraste para mudar a ordem.": "Hold the handle on the right and drag to reorder.",
+"{v} de antes": "{v} carried over",
 " · até {d}": " · by {d}",
 "+ Definir": "+ Set",
 "+ Guardar": "+ Add money",

@@ -343,6 +343,8 @@ input[data-bud]::placeholder{color:var(--tint);opacity:.85}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .range{position:relative;height:30px;margin:6px 0 2px}
 
+.l-grip{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-8px -8px -8px 0;color:var(--label-3);cursor:grab;touch-action:none}
+.cell.l-drag{background:var(--chip);box-shadow:0 10px 30px rgba(0,0,0,.28);transform:scale(1.02);position:relative;z-index:3;border-radius:14px;transition:transform .2s var(--spring),box-shadow .2s ease}
 .minus{width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;border:0;display:grid;place-items:center;flex:none;padding:0}
 
 /* ================= folha flutuante ================= */
@@ -2112,6 +2114,11 @@ body.private .fe-num,body.private .fe-io b,body.private .fe-linha b{filter:blur(
 @media (max-width:1023px){
   .tabbar{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 10px)) !important;padding:5px !important}
   .tabbar .lens{top:5px !important;bottom:5px !important;left:5px !important;width:calc((100% - 10px)/4) !important}
+  /* instalado no iPhone: a barra desce para perto da barrinha de início, como nos apps nativos */
+  html.pwa .tabbar{bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 20px)) !important}
+  /* quando a tela do app não chega até o fim (iOS deixa uma faixa embaixo), cola ainda mais */
+  html.pwa.vp-curto .tabbar{bottom:4px !important}
+  html.pwa .main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 }
 
 /* =====================================================================
@@ -2133,6 +2140,118 @@ body.private .fe-num,body.private .fe-io b,body.private .fe-linha b{filter:blur(
     --pos-l:#2A7D4B; --neg-l:#B8473D; --pay-bg:#137A3B; --del-bg:#C62A1F;
     --cta-out:linear-gradient(180deg,#EE4F43,#C42E24); --cta-in:linear-gradient(180deg,#22A955,#117A39);
     --gline:rgba(15,25,20,.10); --gshadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 28px rgba(16,28,22,.09);
+}
+
+/* =====================================================================
+   LIQUID GLASS 2 (iOS 27): material mais limpo, reflexo fino na borda,
+   brilho interno suave e molas de verdade (sem o "pula-pula" de antes)
+   ===================================================================== */
+:root{
+  /* molas: suave (sem passar do ponto), viva (passa um pouquinho) e elástica (para o que estica) */
+  --sp-smooth:cubic-bezier(.25,1,.4,1);
+  --sp-lively:cubic-bezier(.3,1.12,.4,1);
+  --sp-elastic:cubic-bezier(.3,1.25,.45,1);
+  /* vidro flutuante: claro */
+  --lg-tint:rgba(255,255,255,.58);
+  --lg-tint-strong:rgba(255,255,255,.74);
+  --lg-rim:rgba(255,255,255,.95);
+  --lg-rim-low:rgba(255,255,255,.35);
+  --lg-line:rgba(0,0,0,.06);
+  --lg-glow:rgba(255,255,255,.55);
+  --lg-shadow:0 10px 34px rgba(20,30,40,.12),0 2px 6px rgba(20,30,40,.06);
+  --lg-blur:blur(20px) saturate(185%) brightness(1.03);
+  --lg-lens:rgba(255,255,255,.72);
+  --lg-lens-rim:rgba(255,255,255,1);
+}
+@supports (transition-timing-function:linear(0, 1)){
+  :root{
+    --sp-smooth:linear(0, 0.0223, 0.0779, 0.1533, 0.2389, 0.3277, 0.4148, 0.4973, 0.5732, 0.6415, 0.702, 0.7547, 0.8, 0.8386, 0.871, 0.8979, 0.9201, 0.9383, 0.9529, 0.9646, 0.9739, 0.9812, 0.9868, 0.9911, 0.9943, 0.9967, 0.9985, 0.9997, 1);
+    --sp-lively:linear(0, 0.0296, 0.1031, 0.2018, 0.3118, 0.4232, 0.5294, 0.6262, 0.7114, 0.7842, 0.8446, 0.8935, 0.9319, 0.9613, 0.983, 0.9984, 1.0088, 1.0152, 1.0186, 1.0199, 1.0196, 1.0183, 1.0165, 1.0143, 1.0121, 1.0099, 1.008, 1.0062, 1.0047, 1.0034, 1.0024, 1.0015, 1.0009, 1.0004, 1);
+    --sp-elastic:linear(0, 0.0389, 0.1348, 0.2616, 0.3999, 0.5357, 0.6599, 0.7675, 0.856, 0.9255, 0.9772, 1.0133, 1.0364, 1.0491, 1.054, 1.0533, 1.049, 1.0425, 1.0351, 1.0277, 1.0207, 1.0145, 1.0093, 1.0052, 1.0021, 0.9999, 0.9984, 0.9975, 0.9971, 0.9971, 0.9972, 0.9976, 0.998, 0.9984, 1);
+  }
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --lg-tint:rgba(30,32,36,.46); --lg-tint-strong:rgba(34,36,40,.68);
+    --lg-rim:rgba(255,255,255,.30); --lg-rim-low:rgba(255,255,255,.07); --lg-line:rgba(255,255,255,.07);
+    --lg-glow:rgba(255,255,255,.06);
+    --lg-shadow:0 12px 40px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.22);
+    --lg-blur:blur(22px) saturate(170%) brightness(1.06);
+    --lg-lens:rgba(255,255,255,.12); --lg-lens-rim:rgba(255,255,255,.42);
+  }
+}
+:root[data-theme="dark"]{
+  --lg-tint:rgba(30,32,36,.46); --lg-tint-strong:rgba(34,36,40,.68);
+  --lg-rim:rgba(255,255,255,.30); --lg-rim-low:rgba(255,255,255,.07); --lg-line:rgba(255,255,255,.07);
+  --lg-glow:rgba(255,255,255,.06);
+  --lg-shadow:0 12px 40px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.22);
+  --lg-blur:blur(22px) saturate(170%) brightness(1.06);
+  --lg-lens:rgba(255,255,255,.12); --lg-lens-rim:rgba(255,255,255,.42);
+}
+/* o material: tinta clara, borda que pega luz em cima e some embaixo, brilho interno macio */
+.tabbar,.hbtn:not(.me),.fmenu,.pop,.sheet,.lg-mat{
+  background:var(--lg-tint) !important;
+  -webkit-backdrop-filter:var(--lg-blur) !important;backdrop-filter:var(--lg-blur) !important;
+  box-shadow:
+    inset 0 1px 0 var(--lg-rim-low),
+    inset 0 0 0 .5px var(--lg-line),
+    inset 0 0 18px var(--lg-glow),
+    var(--lg-shadow) !important;
+}
+.sheet,.pop,.fmenu{background:var(--lg-tint-strong) !important}
+/* reflexo especular fino na borda (luz vindo de cima, à esquerda) */
+.tabbar::before,.hbtn:not(.me)::before,.fmenu::before,.pop::before,.sheet::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:4;
+  background:linear-gradient(160deg,var(--lg-rim) 0%,var(--lg-rim-low) 22%,transparent 45%,transparent 70%,var(--lg-rim-low) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+.hbtn{position:relative;overflow:visible}
+.hbtn.me::before{display:none}
+.tabbar::after{content:none !important}
+/* barra de abas: a gota que marca a aba é uma lente de vidro (mais clara, com borda de luz) */
+.tabbar .lens{
+  background:var(--lg-lens) !important;
+  box-shadow:inset 0 1px 0 var(--lg-lens-rim),inset 0 -1px 1px rgba(255,255,255,.05),0 2px 10px rgba(0,0,0,.08) !important;
+  transition:transform .58s var(--sp-lively),scale .34s var(--sp-smooth) !important;
+}
+/* ao trocar de aba a gota estica e volta, como líquido */
+.tabbar.moving .lens{scale:1.14 .9 !important}
+.tabbar button svg{transition:transform .5s var(--sp-lively) !important}
+.tabbar button:active svg{transform:scale(.9)}
+.tabbar button[aria-current="page"] svg{transform:scale(1.04)}
+/* toque nos botões de vidro: cresce de leve e acende, e volta com mola suave */
+.hbtn:not(.me){transition:transform .5s var(--sp-lively),background-color .3s ease,box-shadow .3s ease !important}
+.hbtn:not(.me):active{transform:scale(1.1);transition-duration:.18s !important}
+.press{transition:transform .5s var(--sp-lively),filter .3s ease !important}
+.press.pressed{transform:scale(1.05)}
+.press.pressed.sm-press{transform:scale(1.1)}
+.btn{transition:--hov .25s ease,transform .45s var(--sp-lively),box-shadow .3s ease,filter .2s ease !important}
+.btn:active{transform:scale(.97)}
+/* segmentado e switch: o polegar desliza com mola, sem tranco */
+.seg .thumb{transition:transform .55s var(--sp-lively),scale .3s var(--sp-smooth) !important}
+.switch span::after{transition:transform .5s var(--sp-lively),width .3s var(--sp-smooth),background .25s ease !important}
+.switch span{transition:background .35s ease !important}
+/* folhas, janelas, menus e aviso do topo: entram com mola longa e saem rápido */
+.sheet{transition:transform .62s var(--sp-smooth) !important}
+.sheet.small,.pop{transition:transform .55s var(--sp-lively),opacity .22s ease !important}
+.pop{transform:translateY(10px) scale(.96)}
+.pop-wrap.on .pop{transform:none}
+.pop-bg,.sheet-bg{transition:opacity .4s var(--sp-smooth) !important}
+.app{transition:transform .62s var(--sp-smooth),border-radius .62s var(--sp-smooth) !important}
+body.sheet-open.deep .tabbar{transform:translateY(10px) scale(.96)}
+.tabbar{transition:transform .62s var(--sp-smooth),filter .4s ease !important}
+.fmenu{transform:scale(.9) translateY(-4px);transition:opacity .16s ease,transform .2s var(--sp-smooth),visibility 0s linear .2s !important}
+.fmenu.on{transform:none;transition:opacity .2s ease,transform .5s var(--sp-lively),visibility 0s !important}
+.island{transition:width .55s var(--sp-lively),opacity .2s ease,transform .55s var(--sp-lively) !important}
+.drawer{transition:grid-template-rows .45s var(--sp-smooth),opacity .22s ease,margin .45s var(--sp-smooth) !important}
+/* listas e painéis entram com um deslize curto */
+.panel.on{animation:panelIn .5s var(--sp-smooth) both !important}
+.sw.new{animation:rowIn .55s var(--sp-lively) both !important}
+/* menos movimento quando o aparelho pede */
+@media (prefers-reduced-motion:reduce){
+  .tabbar .lens,.seg .thumb,.sheet,.pop,.fmenu,.fmenu.on,.island,.hbtn,.press,.btn,.switch span::after{transition-duration:.01s !important}
+  .tabbar.moving .lens{scale:1 1 !important}
 }
 </style>
 </head>
@@ -2977,7 +3096,7 @@ function openCatPicker(type, cur, onPick){
   $('#pkQ', pp).addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ const f = $$('.pk', pp).filter(function(r){ return !r.hidden; })[0]; if(f){ ev.preventDefault(); f.click(); } } });
   pp.addEventListener('click', function(ev){
     const r = ev.target.closest('[data-pk]'); if(r){ closePop(); onPick(r.getAttribute('data-pk')); return; }
-    if(ev.target.closest('[data-pkedit]')){ closePop(); if($('#sheetWrap').classList.contains('on')) closeSheet(); V.sec = 'financas'; go('ajustes'); setTimeout(function(){ openList(type === 'out' ? 'cat-out' : 'cat-in'); }, 150); }
+    if(ev.target.closest('[data-pkedit]')){ closePop(); const aberta = $('#sheetWrap').classList.contains('on'); if(aberta) closeSheet(); setTimeout(function(){ openList(type === 'out' ? 'cat-out' : 'cat-in'); }, aberta ? 320 : 150); }
   });
 }
 const MET_G = { 'Pix':'pix', 'Débito':'card', 'Crédito':'card', 'Dinheiro':'cash', 'Boleto':'barcode', 'Transferência':'transfer', 'Debit':'card', 'Credit':'card', 'Cash':'cash', 'Check':'barcode', 'Transfer':'transfer' };
@@ -3065,7 +3184,10 @@ function fmEnsure(){
     const dm = ev.target.closest('[data-dm]');
     if(dm){ FM.ym = ymAdd(FM.ym || ymOf(d.get()), +dm.getAttribute('data-dm')); FM.el.innerHTML = fmHTML(); fmPlace(); return; }
     const ec = ev.target.closest('[data-edit-cats]');
-    if(ec){ const t = ec.getAttribute('data-edit-cats'); menuClose(); if($('#sheetWrap').classList.contains('on')) closeSheet(); V.sec = 'financas'; go('ajustes'); setTimeout(function(){ openList(t === 'out' ? 'cat-out' : 'cat-in'); }, 150); }
+    if(ec){ const t = ec.getAttribute('data-edit-cats'); menuClose();
+      // abre ali mesmo, sem sair da tela; com outra folha aberta, troca por ela
+      if($('#sheetWrap').classList.contains('on')){ closeSheet(); setTimeout(function(){ openList(t === 'out' ? 'cat-out' : 'cat-in'); }, 320); }
+      else setTimeout(function(){ openList(t === 'out' ? 'cat-out' : 'cat-in'); }, 120); }
   });
   FM.el.addEventListener('input', function(ev){
     if(!ev.target.matches || !ev.target.matches('[data-dq]')) return;
@@ -3338,7 +3460,7 @@ function renderComposer(){
   let h = '<div class="tseg" id="cType" data-t="'+CS.t+'"><button type="button" data-v="out" aria-pressed="'+(CS.t==='out')+'">− '+t('Saída')+'</button><button type="button" data-v="in" aria-pressed="'+(CS.t==='in')+'">+ '+t('Entrada')+'</button></div>';
   h += '<div class="amount" id="cAmt"><span>'+curSym()+'</span><input id="cVal" type="text" inputmode="decimal" enterkeyhint="done" placeholder="0" autocomplete="off" aria-label="'+t('Valor')+'"></div>';
   h += '<div class="desc-row"><input id="cDesc" class="desc" type="text" maxlength="80" enterkeyhint="done" placeholder="'+t('Descrição (opcional)')+'" autocomplete="off" aria-label="'+t('Descrição')+'">'+
-    '<button type="button" class="mic-btn" id="cMic" aria-label="'+t('Falar o lançamento')+'" title="'+t('Falar o lançamento')+'">'+MIC_SVG+'</button></div>';
+    '</div>';
   h += '<div class="sugs" id="cSugs" aria-label="'+t('Sugestões')+'"></div>';
   h += '<div class="chips" id="cChips">'+
     '<button type="button" class="chip'+(CS.cat ? '' : ' vazio')+'" id="oCat" aria-expanded="false" aria-label="'+t('Categoria')+'">'+catChip(CS.cat)+'</button>'+
@@ -3389,7 +3511,6 @@ $('#composer').addEventListener('click', function(ev){
     $$('#cType button').forEach(function(b){ b.setAttribute('aria-pressed', b === tb ? 'true' : 'false'); });
     CS.cat = ''; setCatChip(); cpk.closeAll(); const ab = $('#cAdd'); clearTimeout(ab._t); ab.classList.remove('done'); ab.dataset.t = CS.t; ab.innerHTML = addLabel(); updKb(); haptic(5); return; }
   if(ev.target.closest('#oPaid')){ CS.paid = !CS.paid; syncPaid(); return; }
-  if(ev.target.closest('#cMic')){ cpk.closeAll(); abrirFala(); return; }
   if(ev.target.closest('#cAdd')) addFromComposer();
 });
 const cpk = pickers($('#composer'), [
@@ -3842,12 +3963,18 @@ function rowHTML(e){
 }
 /* Entrou e Saiu contam só o que já foi pago ou recebido; o pendente aparece à parte, como "a pagar" e "a receber" */
 function feitos(list){ return list.filter(function(e){ return e.st !== 'pend'; }); }
-function stripHTML(list){
-  const ok = feitos(list), inc = sum(ok,'in'), out = sum(ok,'out'), sd = inc - out;
+/* o que sobrou de todos os meses antes deste (só o que já foi pago ou recebido): entra no saldo do mês */
+function saldoAntes(ym){
+  let s = 0;
+  Object.keys(S.months).forEach(function(k){ if(k < ym) feitos(live(mList(k))).forEach(function(e){ s += e.t === 'in' ? e.v : -e.v; }); });
+  return s;
+}
+function stripHTML(list, ym){
+  const ok = feitos(list), inc = sum(ok,'in'), out = sum(ok,'out'), ant = ym ? saldoAntes(ym) : 0, sd = ant + inc - out;
   const pend = list.filter(function(e){ return e.st === 'pend'; }), aRec = sum(pend,'in'), aPag = sum(pend,'out');
   return '<div><span>'+t('Entrou')+'</span><b class="pos">'+fit(inc)+'</b>'+(aRec ? '<small>'+t('+{v} a receber', {v:fit(aRec)})+'</small>' : '')+'</div>'+
     '<div><span>'+t('Saiu')+'</span><b class="neg">'+fit(out)+'</b>'+(aPag ? '<small>'+t('+{v} a pagar', {v:fit(aPag)})+'</small>' : '')+'</div>'+
-    '<div><span>'+t('Saldo')+'</span><b class="'+(sd > 0 ? 'pos' : (sd < 0 ? 'neg' : ''))+'">'+fit(sd)+'</b></div>';
+    '<div><span>'+t('Saldo')+'</span><b class="'+(sd > 0 ? 'pos' : (sd < 0 ? 'neg' : ''))+'">'+fit(sd)+'</b>'+(ant ? '<small>'+t('{v} de antes', {v:(ant > 0 ? '+' : '−')+fit(Math.abs(ant))})+'</small>' : '')+'</div>';
 }
 /* últimos lançamentos: só até hoje (o que está marcado para depois aparece em Próximos) */
 function recentList(){
@@ -3876,7 +4003,7 @@ function renderHistory(){
   const list = recentList(), prox = proximosList();
   const mes = live(mList(ymNow()));
   const st = $('#lStrip');
-  if(st) st.innerHTML = stripHTML(mes);
+  if(st) st.innerHTML = stripHTML(mes, ymNow());
   const lb = $('#lStripL'); if(lb) lb.textContent = cap(MES[+ymNow().slice(5,7)-1]);
   const px = $('#lProx');
   if(px) px.innerHTML = prox.length ? '<div class="sech"><b>'+t('Próximos')+'</b><span class="sech-n">'+(prox.length > 3 ? t('3 de {n}', {n:prox.length}) : tn(prox.length, '{n} agendado', '{n} agendados'))+'</span></div>'+dayGroups(prox.slice(0, 3)) : '';
@@ -4116,7 +4243,7 @@ function renderHistorico(){
     (V.h.type !== 'tudo' ? pilula('type', HCH.filter(function(c){ return c[0] === V.h.type; })[0][1]) : '')+
     (V.h.cat ? pilula('cat', esc(V.h.cat)) : '')+(V.h.met ? pilula('met', esc(V.h.met)) : '')+
     (filtrando && nF > 1 ? '<button type="button" class="cap cap-clear" data-hclear>'+t('Limpar')+'</button>' : '');
-  $('#hStrip').innerHTML = stripHTML(list);
+  $('#hStrip').innerHTML = stripHTML(list, V.h.mode === 'mes' && !b.has ? V.h.ym : null);
   const pend = list.filter(function(e){ return e.st === 'pend'; }).length;
   $('#hCount').textContent = list.length ? tn(list.length, '{n} lançamento', '{n} lançamentos')+(pend ? ', '+tn(pend, '{n} pendente', '{n} pendentes') : '') : '';
   if(!list.length){
@@ -4646,7 +4773,7 @@ function jeitoCom(r){
 }
 /* dicas curtas no topo de cada tela (para quem está começando, ou se a pessoa ligar) */
 const DICAS = {
-  lancar:[t('Anote na hora, em segundos'),t('Toque no microfone verde e fale, por exemplo “coca 7 reais no Pix”. Ou digite o valor, escolha a categoria e toque em Adicionar. No fim do dia, é só revisar a lista.')],
+  lancar:[t('Anote na hora, em segundos'),t('Digite o valor, escolha a categoria e toque em Adicionar. No fim do dia, é só revisar a lista.')],
   historico:[t('Tudo o que você anotou fica aqui'),t('Funciona como o extrato do banco. Use a busca para achar qualquer coisa: um nome, um valor ou uma data.')],
   resumo:[t('Aqui o app conta como está o seu mês'),t('Em cima, se está tudo bem. Logo abaixo, o que precisa da sua atenção, como uma conta para pagar.')],
   planejar:[t('Aqui você se planeja'),t('Combine quanto quer gastar por mês em cada coisa, cadastre contas que se repetem e guarde dinheiro para um objetivo.')]
@@ -4669,6 +4796,14 @@ document.addEventListener('click', function(ev){
 });
 /* ================= teste com as primeiras pessoas: instalar e dar opinião ================= */
 const AVISO_KEY = LS + ':aviso';
+/* app instalado: marca a página e mede se a tela vai até a borda de baixo */
+function ajustaBarraPwa(){
+  if(!instalado()) return;
+  const r = document.documentElement; r.classList.add('pwa');
+  const retrato = window.innerHeight >= window.innerWidth, tela = retrato ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+  r.classList.toggle('vp-curto', TOUCH && tela - window.innerHeight > 24);
+}
+setTimeout(ajustaBarraPwa, 0); window.addEventListener('resize', function(){ ajustaBarraPwa(); });
 function instalado(){ return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone); }
 function ehIPhone(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 let pedidoInstalar = null;
@@ -6405,12 +6540,43 @@ function openList(kind){
     h += '<div class="group" style="margin-top:18px">' + arr().map(function(n){
       return '<div class="cell" data-item="'+esc(n)+'" style="--inset:'+(kind==='mets'?50:92)+'px"><button type="button" class="minus" data-rm aria-label="'+t('Remover {nome}', {nome:esc(n)})+'">'+ic('minus',14,3)+'</button>'+
         (kind !== 'mets' ? catIcon(n,'',17) : '')+'<span class="t grow">'+esc(n)+'</span>'+
-'</div>';
-    }).join('') + '</div>';
+        '<span class="l-grip" data-grip aria-hidden="true">'+ic('grip',18,2.2)+'</span></div>';
+    }).join('') + '</div>' + (arr().length > 1 ? '<div class="sec-f">'+t('Segure o ícone à direita e arraste para mudar a ordem.')+'</div>' : '');
     return h;
   };
-  const sh = openSheet({ title:title, html:body(), cancel:t('OK'), onClose:function(){ if(V.tab === 'ajustes') renderAjustes(); } });
+  const sh = openSheet({ title:title, html:body(), cancel:t('OK'), onClose:function(){ if(V.tab === 'ajustes') renderAjustes(); else if(V.tab === 'lancar') renderLancar(); } });
   const refresh = function(){ $('.sh-body', sh).innerHTML = body(); };
+  // arrastar para reordenar (pelo ícone à direita)
+  let drag = null;
+  sh.addEventListener('pointerdown', function(ev){
+    const g = ev.target.closest('[data-grip]'); if(!g) return;
+    ev.preventDefault();
+    const row = g.closest('[data-item]');
+    drag = { row:row, grupo:row.parentNode, id:ev.pointerId };
+    row.classList.add('l-drag'); haptic(6);
+    try{ g.setPointerCapture(ev.pointerId); }catch(e){}
+  });
+  sh.addEventListener('pointermove', function(ev){
+    if(!drag || ev.pointerId !== drag.id) return;
+    ev.preventDefault();
+    const rows = $$('[data-item]', drag.grupo);
+    const alvo = rows.filter(function(r){ if(r === drag.row) return false; const b = r.getBoundingClientRect(); return ev.clientY > b.top && ev.clientY < b.bottom; })[0];
+    if(alvo){
+      const antes = rows.indexOf(alvo) < rows.indexOf(drag.row);
+      drag.grupo.insertBefore(drag.row, antes ? alvo : alvo.nextSibling);
+      haptic(3);
+    }
+  });
+  const soltar = function(){
+    if(!drag) return;
+    drag.row.classList.remove('l-drag');
+    const nova = $$('[data-item]', drag.grupo).map(function(r){ return r.getAttribute('data-item'); });
+    drag = null;
+    if(nova.join('|') === arr().join('|')) return;
+    if(kind === 'mets') c.mets = nova; else c.cats[kind === 'cat-out' ? 'out' : 'in'] = nova;
+    saveConfig();
+  };
+  sh.addEventListener('pointerup', soltar); sh.addEventListener('pointercancel', soltar);
   sh.addEventListener('click', function(ev){
     if(ev.target.closest('#lAdd')){ const v = $('#lNew', sh).value.trim(); if(!v) return; if(arr().indexOf(v) > -1){ island(t('Já existe'), null, true); return; } arr().push(v); saveConfig(); refresh(); island(t('{nome} adicionado', {nome:v})); return; }
     const rm = ev.target.closest('[data-rm]');
