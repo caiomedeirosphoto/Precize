@@ -3595,6 +3595,26 @@ function updKb(){
   $('#kbAdd').addEventListener('pointerdown', function(e){ e.preventDefault(); });
   $('#kbAdd').addEventListener('click', function(){ addFromComposer(); updKb(); });
 })();
+/* iPhone (app instalado): depois que o teclado fecha, às vezes o iOS deixa a barra de baixo presa no meio da tela.
+   Mede onde a parte visível da tela termina, encaixa a barra lá e força o iOS a recalcular o que é fixo. */
+(function(){
+  const vv = window.visualViewport; if(!vv || !TOUCH) return;
+  const bar = $('#tabbar');
+  const campo = function(el){ return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable); };
+  const corrige = function(){
+    if(campo(document.activeElement) || Math.abs((vv.scale || 1) - 1) > .01){ bar.style.translate = ''; return; }
+    const d = Math.round(vv.offsetTop + vv.height - window.innerHeight);
+    bar.style.translate = (Math.abs(d) > 2 && Math.abs(d) < 600) ? '0 '+d+'px' : '';
+  };
+  const cutuca = function(){ const x = window.scrollX, y = window.scrollY; window.scrollTo(x, y + 1); window.scrollTo(x, y); corrige(); };
+  vv.addEventListener('resize', corrige); vv.addEventListener('scroll', corrige);
+  window.addEventListener('scroll', corrige, { passive:true }); window.addEventListener('resize', corrige);
+  document.addEventListener('focusout', function(e){
+    if(!campo(e.target)) return;
+    [80, 320, 700].forEach(function(ms){ setTimeout(function(){ if(!campo(document.activeElement)) cutuca(); }, ms); });
+  });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') setTimeout(cutuca, 150); });
+})();
 /* virou o dia com o app aberto: a data volta para hoje */
 document.addEventListener('visibilitychange', function(){
   if(document.visibilityState !== 'visible') return;
