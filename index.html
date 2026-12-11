@@ -76,7 +76,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--label);font-family:var(--font);font-size:17px;line-height:1.35;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;transition:background .45s var(--spring);overflow-x:hidden}
+body{background:var(--bg);color:var(--label);font-family:var(--font);font-size:17px;line-height:1.35;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;transition:background .45s var(--spring);overflow-x:hidden;overflow-x:clip}
 body.sheet-open{background:#000}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -2122,6 +2122,8 @@ body.private .fe-num,body.private .fe-io b,body.private .fe-linha b{filter:blur(
   html.pwa.vp-curto .tabbar{bottom:4px !important}
   html.pwa .main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 }
+/* app instalado no iPhone: a tela não estica ao puxar para cima/baixo (no iOS isso deslocava a barra de baixo) */
+html.pwa,html.pwa body{overscroll-behavior-y:none}
 
 /* =====================================================================
    TEMA CLARO: mais contraste nos textos secundários, nos links verdes e nos totais
@@ -4845,7 +4847,7 @@ function ajustaBarraPwa(){
   const retrato = window.innerHeight >= window.innerWidth, tela = retrato ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
   r.classList.toggle('vp-curto', TOUCH && tela - window.innerHeight > 24);
 }
-setTimeout(ajustaBarraPwa, 0); window.addEventListener('resize', function(){ ajustaBarraPwa(); });
+setTimeout(ajustaBarraPwa, 0); window.addEventListener('orientationchange', function(){ setTimeout(ajustaBarraPwa, 400); });
 function instalado(){ return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone); }
 function ehIPhone(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 let pedidoInstalar = null;
