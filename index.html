@@ -3595,25 +3595,28 @@ function updKb(){
   $('#kbAdd').addEventListener('pointerdown', function(e){ e.preventDefault(); });
   $('#kbAdd').addEventListener('click', function(){ addFromComposer(); updKb(); });
 })();
-/* iPhone (app instalado): depois que o teclado fecha, às vezes o iOS deixa a barra de baixo presa no meio da tela.
-   Mede onde a parte visível da tela termina, encaixa a barra lá e força o iOS a recalcular o que é fixo. */
+/* iPhone (app instalado): quando o teclado fecha, o iOS às vezes deixa a tela deslocada (espaço vazio em cima e a barra
+   de baixo no meio). Guarda onde a tela estava ao abrir o teclado e, quando ele fecha, devolve a tela para lá e
+   faz o iOS recalcular o que é fixo. Não mexe na barra por conta própria (medir no iPhone não é confiável). */
 (function(){
-  const vv = window.visualViewport; if(!vv || !TOUCH) return;
-  const bar = $('#tabbar');
+  const vv = window.visualViewport; if(!TOUCH) return;
   const campo = function(el){ return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable); };
-  const corrige = function(){
-    if(campo(document.activeElement) || Math.abs((vv.scale || 1) - 1) > .01){ bar.style.translate = ''; return; }
-    const d = Math.round(vv.offsetTop + vv.height - window.innerHeight);
-    bar.style.translate = (Math.abs(d) > 2 && Math.abs(d) < 600) ? '0 '+d+'px' : '';
+  let yAntes = null, altCheia = vv ? vv.height : window.innerHeight;
+  const devolve = function(){
+    if(campo(document.activeElement)) return;
+    const x = window.scrollX, y = (yAntes != null ? yAntes : window.scrollY);
+    window.scrollTo(x, y + 1); window.scrollTo(x, y);
+    requestAnimationFrame(function(){ window.scrollTo(x, y); });
   };
-  const cutuca = function(){ const x = window.scrollX, y = window.scrollY; window.scrollTo(x, y + 1); window.scrollTo(x, y); corrige(); };
-  vv.addEventListener('resize', corrige); vv.addEventListener('scroll', corrige);
-  window.addEventListener('scroll', corrige, { passive:true }); window.addEventListener('resize', corrige);
-  document.addEventListener('focusout', function(e){
-    if(!campo(e.target)) return;
-    [80, 320, 700].forEach(function(ms){ setTimeout(function(){ if(!campo(document.activeElement)) cutuca(); }, ms); });
+  const fechou = function(){ [60, 260, 600].forEach(function(ms){ setTimeout(devolve, ms); }); setTimeout(function(){ if(!campo(document.activeElement)) yAntes = null; }, 700); };
+  document.addEventListener('focusin', function(e){ if(campo(e.target) && yAntes == null) yAntes = window.scrollY; });
+  document.addEventListener('focusout', function(e){ if(campo(e.target)) fechou(); });
+  if(vv) vv.addEventListener('resize', function(){
+    // a tela visível cresceu de uma vez (o teclado fechou) sem campo em foco: arruma
+    const cresceu = vv.height - altCheia > 120; altCheia = vv.height;
+    if(cresceu && !campo(document.activeElement)) fechou();
   });
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') setTimeout(cutuca, 150); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') setTimeout(devolve, 150); });
 })();
 /* virou o dia com o app aberto: a data volta para hoje */
 document.addEventListener('visibilitychange', function(){
