@@ -51,3 +51,27 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true
         ITSAppUsesNonExemptEncryption: false
         CFBundleDevelopmentRegion: pt-BR
+  PrecizeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PrecizeUITests
+    dependencies:
+      - target: Precize
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.precize.app.uitests
+        TEST_TARGET_NAME: Precize
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""
+schemes:
+  Precize:
+    build:
+      targets:
+        Precize: all
+        PrecizeUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - PrecizeUITests

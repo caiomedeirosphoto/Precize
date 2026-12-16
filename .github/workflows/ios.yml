@@ -70,6 +70,7 @@ jobs:
           xcrun simctl list devicetypes | grep -q "iPhone-13-Pro)" || DT=com.apple.CoreSimulator.SimDeviceType.iPhone-16e
           echo "runtime=$RT device=$DT" | tee -a "$OUT/env.txt"
           UDID=$(xcrun simctl create PrecizeShot "$DT" "$RT")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl ui "$UDID" appearance dark || true
@@ -90,10 +91,21 @@ jobs:
           fi
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Precize"' --style compact > "$OUT/app-log.txt" 2>&1 || true
 
+      - name: UI tests (taps through the whole app)
+        if: always() && env.UDID != ''
+        working-directory: ios
+        run: |
+          mkdir -p "$OUT/shots/ui"
+          xcrun simctl terminate "$UDID" com.precize.app || true
+          TEST_RUNNER_SHOT_DIR="$OUT/shots/ui" xcodebuild test -project Precize.xcodeproj -scheme Precize \
+            -destination "id=$UDID" -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO \
+            > "$OUT/ui-tests.log" 2>&1 || echo "UI tests failed" >> "$OUT/ui-tests.log"
+          grep -E "Test Case .*(passed|failed)|error: -\[|XCTAssert|failed -|\*\* TEST" "$OUT/ui-tests.log" | tail -40 | tee "$OUT/ui-summary.txt"
+
       - name: Error summary
         if: always()
         run: |
-          cat "$OUT"/build-*.log 2>/dev/null | grep -E "^/.*(error|warning):" | sort -u > "$OUT/errors.txt" || true
+          cat "$OUT"/build-*.log "$OUT"/ui-tests.log 2>/dev/null | grep -E "^/.*(error|warning):" | sort -u > "$OUT/errors.txt" || true
           grep -E "error:" "$OUT/errors.txt" | head -40 | while IFS= read -r l; do echo "::error::$l"; done
           echo "${{ github.sha }}" > "$OUT/SHA"
           echo "${{ job.status }}" > "$OUT/STATUS"
