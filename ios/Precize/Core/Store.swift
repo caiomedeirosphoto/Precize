@@ -18,6 +18,11 @@ struct CatTotal: Identifiable, Hashable {
 }
 
 /// O coração do app: guarda os dados, calcula tudo e conversa com o Firebase.
+///
+/// Regras para nunca perder dados (iguais às do app web):
+/// - lançamentos: cada mês junta item por item (`Merge.month`), o mais recente ganha, e o que sai vira aviso de remoção (`rm`);
+/// - ajustes: só os campos mudados aqui são enviados, juntando em 3 vias com a nuvem (`Merge.field`);
+/// - toda gravação confere se ninguém gravou no meio (pré-condição do Firestore) e tenta de novo se precisar.
 @MainActor @Observable
 final class Store {
     var session: Session?
@@ -34,13 +39,20 @@ final class Store {
     @ObservationIgnored private var seen: [String: String] = [:]
     @ObservationIgnored private var dirtyMonths: Set<String> = []
     @ObservationIgnored private var dirtyConfig: Set<String> = []
+    /// última versão dos ajustes vinda da nuvem (base da junção em 3 vias)
+    @ObservationIgnored private var cfgBase: [String: JSON] = [:]
+    /// já recebeu os ajustes da nuvem pelo menos uma vez (sem isso, nunca envia ajustes)
+    @ObservationIgnored private var cfgSynced = false
     @ObservationIgnored private var versions: [String: Int] = [:]
+    @ObservationIgnored private var epoch = 0
+    @ObservationIgnored private var writes = 0
     @ObservationIgnored private var pushTask: Task<Void, Never>?
-    @ObservationIgnored private var pulling = false
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private var pulling = false
     @ObservationIgnored private var pushing = false
 
     var pendingCount: Int { dirtyMonths.count + (dirtyConfig.isEmpty ? 0 : 1) }
+    private var temEnvio: Bool { !dirtyMonths.isEmpty || (cfgSynced && !dirtyConfig.isEmpty) }
 
     init(demo: Bool = false) {
         self.demo = demo
@@ -75,15 +87,21 @@ final class Store {
     }
 
     func signOut() async {
+        flushNow()
         await AuthClient.shared.signOut()
         resetLocal()
         session = nil
     }
 
     private func resetLocal() {
+        pushTask?.cancel(); pushTask = nil
+        saveTask?.cancel(); saveTask = nil
+        epoch += 1
+        pulling = false; pushing = false
         config = Config.blank
         months = [:]; rm = [:]; seen = [:]
         dirtyMonths = []; dirtyConfig = []; versions = [:]
+        cfgBase = [:]; cfgSynced = false
         status = .idle; lastSync = nil
         revision += 1
     }
@@ -240,53 +258,62 @@ final class Store {
         return criados
     }
 
+    /// Grava a versão nova de um lançamento (pode ter mudado de mês)
     func update(_ novo: Entry) {
         var e = novo
         e.touch(Clock.nowISO())
-        // pode ter mudado de mês
         for (ym, list) in months {
-            if let i = list.firstIndex(where: { $0.id == e.id }) {
-                if ym == e.ym {
-                    months[ym]![i] = e
-                    mark(ym)
-                    return
-                }
-                months[ym]!.remove(at: i)
-                rm[ym, default: [:]][e.id] = Clock.nowISO()
+            guard let i = list.firstIndex(where: { $0.id == e.id }) else { continue }
+            if ym == e.ym {
+                months[ym]![i] = e
+                rm[ym]?.removeValue(forKey: e.id)
                 mark(ym)
-                break
+                return
             }
+            let antigo = list[i]
+            months[ym]!.remove(at: i)
+            rm[ym, default: [:]][e.id] = Clock.after(antigo.quando, Clock.nowISO())
+            mark(ym)
+            e.touch(Clock.after(rm[ym]?[e.id] ?? "", Clock.nowISO()))
         }
         months[e.ym, default: []].append(e)
-        e.touch(Clock.nowISO())
-        if let i = months[e.ym]!.firstIndex(where: { $0.id == e.id }) { months[e.ym]![i] = e }
         rm[e.ym]?.removeValue(forKey: e.id)
         mark(e.ym)
     }
 
+    /// Aplica só os campos que a pessoa mudou sobre a versão mais nova (não desfaz o que veio da web no meio)
+    func applyEdit(original: Entry, edited: Entry) {
+        var atual = find(original.id) ?? original
+        for (k, v) in edited.raw where original.raw[k] != v { atual.raw[k] = v }
+        for k in original.raw.keys where edited.raw[k] == nil { atual.raw.removeValue(forKey: k) }
+        update(atual)
+    }
+
     func delete(_ e: Entry) {
-        var x = e
+        var x = find(e.id) ?? e
         x.raw["del"] = .string(Clock.nowISO())
         update(x)
     }
 
     func restore(_ e: Entry) {
-        var x = e
+        var x = find(e.id) ?? e
         x.raw["del"] = .null
         update(x)
     }
 
     /// Apaga de vez (só para desfazer um lançamento recém-criado)
     func remove(_ e: Entry) {
-        guard var list = months[e.ym], let i = list.firstIndex(where: { $0.id == e.id }) else { return }
-        list.remove(at: i)
-        months[e.ym] = list
-        rm[e.ym, default: [:]][e.id] = Clock.nowISO()
-        mark(e.ym)
+        for (ym, list) in months {
+            guard let i = list.firstIndex(where: { $0.id == e.id }) else { continue }
+            let antigo = list[i]
+            months[ym]!.remove(at: i)
+            rm[ym, default: [:]][e.id] = Clock.after(antigo.quando, Clock.nowISO())
+            mark(ym)
+        }
     }
 
     func togglePaid(_ e: Entry) {
-        var x = e
+        var x = find(e.id) ?? e
         x.paid.toggle()
         update(x)
     }
@@ -317,20 +344,21 @@ final class Store {
         add(e)
     }
 
-    /// No começo de cada mês as contas fixas entram sozinhas como pendentes (uma vez só)
+    /// No começo de cada mês as contas fixas entram sozinhas como pendentes (uma vez só, mesmo id do web)
     func autoFixos() {
-        guard config.autoFixos, !demo else { return }
+        guard config.autoFixos, !demo, cfgSynced else { return }
         let ym = Clock.ymNow()
         var feitos: [String] = []
         var lancou = false
-        for f in config.fixos {
+        for f in config.fixos where !f.id.isEmpty {
             if let from = f.from, ym < from { continue }
             let key = f.id + "|" + ym
             if config.fxDone[key] != nil { continue }
             feitos.append(key)
             if (months[ym] ?? []).contains(where: { $0.fx == f.id }) { continue }
             let id = "fx-\(f.id)-\(ym)"
-            let d = ym + String(format: "-%02d", min(f.dia, Clock.lastDay(ym)))
+            if (months[ym] ?? []).contains(where: { $0.id == id }) || rm[ym]?[id] != nil { continue }
+            let d = ym + String(format: "-%02d", min(max(1, f.dia), Clock.lastDay(ym)))
             var e = Entry(raw: ["id": .string(id), "d": .string(d), "t": .string(f.kind.rawValue), "v": .int(Int64(f.v)), "desc": .string(f.nome),
                                 "cat": .string(f.cat), "area": .string(f.area), "met": .string(f.met), "st": .string("pend"), "obs": .string(""),
                                 "fx": .string(f.id), "fv": f.varia ? .int(1) : .null, "q": .null, "del": .null, "ts": .string(Clock.nowISO())])
@@ -351,44 +379,78 @@ final class Store {
     // MARK: - Nuvem
 
     func pull() async {
-        guard !demo, session != nil, !pulling else { return }
+        guard !demo, let uid = session?.uid, !pulling else { return }
+        let e0 = epoch, w0 = writes
         pulling = true
-        defer { pulling = false }
+        defer { if epoch == e0 { pulling = false } }
         status = .syncing
         do {
-            async let cfg = Firestore.get("config/main")
-            async let ms = Firestore.list("months")
+            async let cfg = Firestore.get("config/main", uid: uid)
+            async let ms = Firestore.list("months", uid: uid)
             let (c, docs) = try await (cfg, ms)
-            if let c { applyRemoteConfig(c.fields) }
+            guard epoch == e0 else { return }
+            if writes != w0 {
+                // uma gravação terminou durante a leitura: o que chegou já está velho; lê de novo
+                pulling = false
+                status = .idle
+                Task { [weak self] in
+                    try? await Task.sleep(nanoseconds: 700_000_000)
+                    await self?.pull()
+                }
+                return
+            }
+            applyRemoteConfig(c?.fields)
             var remotos = Set<String>()
-            for d in docs {
+            for d in docs where !d.id.isEmpty {
                 remotos.insert(d.id)
                 applyRemoteMonth(d.id, MonthDoc(fields: d.fields))
             }
-            for k in months.keys where !remotos.contains(k) && !dirtyMonths.contains(k) && !(months[k] ?? []).isEmpty {
-                dirtyMonths.insert(k)   // mês que só existe aqui: manda para a nuvem
+            // mês que sumiu da nuvem e não tem nada novo daqui: some daqui também
+            for k in Array(months.keys) where !remotos.contains(k) && !dirtyMonths.contains(k) {
+                months[k] = nil; rm[k] = nil; seen[k] = nil
             }
-            if c == nil { dirtyConfig.formUnion(["cats", "mets", "fotoCats"]) }
+            dedupe()
             lastSync = Date()
             status = .idle
             revision += 1
             persistSoon()
             autoFixos()
-            if pendingCount > 0 { await pushAll() }
-        } catch NetError.unauthorized {
-            status = .error("Sua sessão expirou. Entre de novo.")
-            await signOut()
-        } catch NetError.offline {
-            status = .offline
+            if temEnvio { await pushAll() }
         } catch {
-            status = .error("A nuvem não respondeu agora.")
+            guard epoch == e0 else { return }
+            await handle(error)
         }
     }
 
-    private func applyRemoteConfig(_ f: [String: JSON]) {
-        var novo = f
+    private func handle(_ error: Error) async {
+        switch error {
+        case NetError.offline:
+            status = .offline
+        case NetError.unauthorized:
+            if await AuthClient.shared.current() == nil {
+                await signOut()
+                status = .error("Sua sessão expirou. Entre de novo.")
+            } else {
+                status = .error("Não consegui confirmar sua conta agora. Tento de novo já já.")
+            }
+        case NetError.accountChanged:
+            break
+        default:
+            status = .error("A nuvem não confirmou agora. Seus dados seguem guardados neste iPhone.")
+        }
+    }
+
+    private func applyRemoteConfig(_ f: [String: JSON]?) {
+        defer { cfgSynced = true }
+        guard let remote = f else {
+            // conta sem ajustes na nuvem ainda: fica com os daqui (padrão) e cria o documento na primeira mudança
+            cfgBase = [:]
+            return
+        }
+        var novo = remote
         for k in dirtyConfig { novo[k] = config.raw[k] ?? .null }
-        if dirtyConfig.contains("fxDone") { novo["fxDone"] = .object((f["fxDone"]?.object ?? [:]).merging(config.fxDone) { a, _ in a }) }
+        for (k, v) in remote where !dirtyConfig.contains(k) { cfgBase[k] = v }
+        for k in Array(cfgBase.keys) where remote[k] == nil && !dirtyConfig.contains(k) { cfgBase[k] = nil }
         config = Config(raw: novo)
     }
 
@@ -404,6 +466,29 @@ final class Store {
         seen[ym] = doc.updatedAt
     }
 
+    /// O mesmo lançamento em dois meses (mudança de data feita em dois aparelhos ao mesmo tempo):
+    /// fica a versão mais nova, a outra vira aviso de remoção
+    private func dedupe() {
+        var onde: [String: (ym: String, q: String)] = [:]
+        var remover: [(ym: String, id: String)] = []
+        for ym in months.keys.sorted() {
+            for e in months[ym] ?? [] where !e.id.isEmpty {
+                if let o = onde[e.id] {
+                    if o.ym == ym { continue }
+                    if e.quando > o.q { remover.append((o.ym, e.id)); onde[e.id] = (ym, e.quando) }
+                    else { remover.append((ym, e.id)) }
+                } else {
+                    onde[e.id] = (ym, e.quando)
+                }
+            }
+        }
+        for r in remover {
+            months[r.ym]?.removeAll { $0.id == r.id }
+            rm[r.ym, default: [:]][r.id] = Clock.after(onde[r.id]?.q ?? "", Clock.nowISO())
+            mark(r.ym)
+        }
+    }
+
     private func schedulePush() {
         guard !demo, session != nil else { return }
         pushTask?.cancel()
@@ -415,44 +500,64 @@ final class Store {
     }
 
     func pushAll() async {
-        guard !demo, session != nil, !pushing else { return }
+        guard !demo, let uid = session?.uid, !pushing, temEnvio else { return }
+        let e0 = epoch
         pushing = true
-        defer { pushing = false }
+        defer { if epoch == e0 { pushing = false } }
         status = .syncing
-        do {
-            for ym in dirtyMonths.sorted() { try await pushMonth(ym) }
-            if !dirtyConfig.isEmpty { try await pushConfig() }
+        var falha: Error?
+        for ym in dirtyMonths.sorted() {
+            do {
+                try await pushMonth(ym, uid: uid, e0: e0)
+            } catch {
+                guard epoch == e0 else { return }
+                falha = falha ?? error
+                if case NetError.offline = error { break }
+            }
+        }
+        if cfgSynced && !dirtyConfig.isEmpty && !(falha.map { if case NetError.offline = $0 { return true } else { return false } } ?? false) {
+            do {
+                try await pushConfig(uid: uid, e0: e0)
+            } catch {
+                guard epoch == e0 else { return }
+                falha = falha ?? error
+            }
+        }
+        guard epoch == e0 else { return }
+        persistSoon()
+        if let falha {
+            await handle(falha)
+        } else {
             status = .idle
             lastSync = Date()
-            persistSoon()
-            if pendingCount > 0 { schedulePush() }
-        } catch NetError.offline {
-            status = .offline
-        } catch NetError.unauthorized {
-            status = .error("Sua sessão expirou. Entre de novo.")
-        } catch {
-            status = .error("A nuvem não confirmou. Seus dados seguem neste iPhone.")
+            if temEnvio { schedulePush() }
         }
     }
 
-    private func pushMonth(_ ym: String) async throws {
+    private func pushMonth(_ ym: String, uid: String, e0: Int) async throws {
         for _ in 0..<6 {
             let v0 = versions[ym, default: 0]
-            let remoto = try await Firestore.get("months/\(ym)")
+            let remoto = try await Firestore.get("months/\(ym)", uid: uid)
+            guard epoch == e0 else { throw NetError.accountChanged }
             let rem = remoto.map { MonthDoc(fields: $0.fields) }
             let m = Merge.month(local: months[ym] ?? [], localRm: rm[ym] ?? [:], remote: rem, desde: seen[ym])
-            let corpo = MonthDoc(items: m.items, rm: m.rm, updatedAt: Clock.nowISO())
+            let corpo = MonthDoc(items: m.items, rm: m.rm, updatedAt: Clock.after(rem?.updatedAt ?? "", Clock.nowISO()))
             do {
-                try await Firestore.set("months/\(ym)", fields: corpo.fields, ifUpdateTime: remoto?.updateTime)
+                try await Firestore.set("months/\(ym)", uid: uid, fields: corpo.fields, ifUpdateTime: remoto?.updateTime)
             } catch NetError.conflict {
                 continue
+            } catch NetError.notFound {
+                continue
             }
+            guard epoch == e0 else { throw NetError.accountChanged }
+            writes += 1
             seen[ym] = corpo.updatedAt
             if versions[ym, default: 0] == v0 {
                 months[ym] = m.items
                 rm[ym] = m.rm.isEmpty ? nil : m.rm
                 dirtyMonths.remove(ym)
             } else {
+                // mudou de novo enquanto enviava: junta e continua marcado para enviar
                 let mm = Merge.month(local: months[ym] ?? [], localRm: rm[ym] ?? [:], remote: corpo, desde: corpo.updatedAt)
                 months[ym] = mm.items
                 rm[ym] = mm.rm.isEmpty ? nil : mm.rm
@@ -463,27 +568,49 @@ final class Store {
         throw NetError.conflict
     }
 
-    private func pushConfig() async throws {
+    private func pushConfig(uid: String, e0: Int) async throws {
         for _ in 0..<6 {
             let campos = dirtyConfig
-            let remoto = try await Firestore.get("config/main")
-            var f = remoto?.fields ?? Config.blank.raw
-            for k in campos { f[k] = config.raw[k] ?? .null }
-            if campos.contains("fxDone") {
-                f["fxDone"] = .object((remoto?.fields["fxDone"]?.object ?? [:]).merging(config.fxDone) { a, _ in a })
+            if campos.isEmpty { return }
+            let remoto = try await Firestore.get("config/main", uid: uid)
+            guard epoch == e0 else { throw NetError.accountChanged }
+            var enviado: [String: JSON] = [:]
+            for k in campos { enviado[k] = config.raw[k] ?? .null }
+            var f = remoto?.fields ?? config.raw
+            if remoto != nil {
+                for k in campos {
+                    let mine = enviado[k] ?? .null
+                    let theirs = f[k] ?? .null
+                    let was = cfgBase[k] ?? .null
+                    var v = Merge.field(was: was, mine: mine, theirs: theirs)
+                    if k == "saldo", let tt = theirs["ts"]?.string, let mt = mine["ts"]?.string, tt > mt { v = theirs }
+                    f[k] = v
+                }
             }
-            let agora = Clock.nowISO()
-            f["updatedAt"] = .string(agora)
+            f["updatedAt"] = .string(Clock.after(remoto?.fields["updatedAt"]?.string ?? "", Clock.nowISO()))
             do {
-                try await Firestore.set("config/main", fields: f, ifUpdateTime: remoto?.updateTime)
+                try await Firestore.set("config/main", uid: uid, fields: f, ifUpdateTime: remoto?.updateTime)
             } catch NetError.conflict {
                 continue
+            } catch NetError.notFound {
+                continue
             }
-            dirtyConfig.subtract(campos)
+            guard epoch == e0 else { throw NetError.accountChanged }
+            writes += 1
             var novo = f
-            for k in dirtyConfig { novo[k] = config.raw[k] ?? .null }
+            for k in campos {
+                let atual = config.raw[k] ?? .null
+                if atual == (enviado[k] ?? .null) {
+                    dirtyConfig.remove(k)
+                } else {
+                    // mudou de novo enquanto enviava: refaz em cima do que ficou na nuvem
+                    novo[k] = Merge.field(was: enviado[k] ?? .null, mine: atual, theirs: f[k] ?? .null)
+                }
+            }
+            for k in dirtyConfig where !campos.contains(k) { novo[k] = config.raw[k] ?? .null }
+            cfgBase = f
             config = Config(raw: novo)
-            seen["config"] = agora
+            revision += 1
             return
         }
         throw NetError.conflict
@@ -509,28 +636,44 @@ final class Store {
         seen = (o["seen"]?.object ?? [:]).compactMapValues { $0.string }
         dirtyMonths = Set((o["dirtyMonths"]?.array ?? []).compactMap { $0.string })
         dirtyConfig = Set((o["dirtyConfig"]?.array ?? []).compactMap { $0.string })
+        cfgBase = o["cfgBase"]?.object ?? [:]
+        cfgSynced = o["cfgSynced"]?.bool ?? false
         revision += 1
+    }
+
+    private func snapshot() -> Data {
+        let j: JSON = .object([
+            "config": .object(config.raw),
+            "months": .object(months.mapValues { .array($0.map { $0.json }) }),
+            "rm": .object(rm.mapValues { .object($0.mapValues(JSON.string)) }),
+            "seen": .object(seen.mapValues(JSON.string)),
+            "dirtyMonths": .array(dirtyMonths.sorted().map(JSON.string)),
+            "dirtyConfig": .array(dirtyConfig.sorted().map(JSON.string)),
+            "cfgBase": .object(cfgBase),
+            "cfgSynced": .bool(cfgSynced)
+        ])
+        return j.data()
     }
 
     private func persistSoon() {
         guard !demo, let uid = session?.uid else { return }
+        let e0 = epoch
         saveTask?.cancel()
         saveTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 300_000_000)
-            guard !Task.isCancelled, let self else { return }
-            let j: JSON = .object([
-                "config": .object(self.config.raw),
-                "months": .object(self.months.mapValues { .array($0.map { $0.json }) }),
-                "rm": .object(self.rm.mapValues { .object($0.mapValues(JSON.string)) }),
-                "seen": .object(self.seen.mapValues(JSON.string)),
-                "dirtyMonths": .array(self.dirtyMonths.sorted().map(JSON.string)),
-                "dirtyConfig": .array(self.dirtyConfig.sorted().map(JSON.string))
-            ])
+            guard !Task.isCancelled, let self, self.epoch == e0 else { return }
+            let data = self.snapshot()
             let url = self.cacheURL(uid)
-            let data = j.data()
             await Task.detached(priority: .utility) {
                 try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             }.value
         }
+    }
+
+    /// Grava a cópia local agora (app indo para o fundo ou saindo da conta)
+    func flushNow() {
+        guard !demo, let uid = session?.uid else { return }
+        saveTask?.cancel()
+        try? snapshot().write(to: cacheURL(uid), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 }

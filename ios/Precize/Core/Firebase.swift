@@ -18,6 +18,7 @@ enum NetError: Error, Equatable {
     case unauthorized
     case conflict              // outro aparelho gravou no meio: tentar de novo
     case notFound
+    case accountChanged        // saiu da conta (ou trocou) no meio de uma chamada: descarta a resposta
     case server(Int, String)
 }
 
@@ -128,10 +129,19 @@ actor AuthClient {
         defer { refreshing = nil }
         do {
             let ns = try await t.value
+            // saiu da conta enquanto renovava: não ressuscita a sessão antiga
+            guard session?.uid == ns.uid, session?.refreshToken == s.refreshToken || session?.refreshToken == ns.refreshToken else {
+                throw NetError.accountChanged
+            }
             session = ns
             Keychain.save(ns)
             return ns
         } catch NetError.auth(let code) where ["TOKEN_EXPIRED", "USER_DISABLED", "USER_NOT_FOUND", "INVALID_REFRESH_TOKEN"].contains(code) {
+            // a conta não aceita mais este aparelho: só aqui a sessão acaba de verdade
+            if session?.uid == s.uid {
+                session = nil
+                Keychain.clear()
+            }
             throw NetError.unauthorized
         }
     }
@@ -172,13 +182,14 @@ enum Http {
         let err = j["error"]
         let msg = err?["message"]?.string ?? ""
         let status = err?["status"]?.string ?? ""
-        if code == 404 { throw NetError.notFound }
-        if code == 401 || code == 403 && status != "PERMISSION_DENIED" { throw NetError.unauthorized }
-        if status == "FAILED_PRECONDITION" || status == "ABORTED" || status == "ALREADY_EXISTS" || code == 409 { throw NetError.conflict }
-        if req.url?.host?.contains("identitytoolkit") == true || req.url?.host?.contains("securetoken") == true {
+        let isAuth = req.url?.host?.contains("identitytoolkit") == true || req.url?.host?.contains("securetoken") == true
+        if isAuth && code != 401 {
             throw NetError.auth(msg.components(separatedBy: " ").first ?? msg)
         }
-        if code == 403 { throw NetError.unauthorized }
+        if code == 404 { throw NetError.notFound }
+        if code == 401 { throw NetError.unauthorized }
+        if status == "FAILED_PRECONDITION" || status == "ABORTED" || status == "ALREADY_EXISTS" || code == 409 { throw NetError.conflict }
+        // 403 do Firestore é regra de segurança, não sessão vencida: nunca desloga por isso
         throw NetError.server(code, msg)
     }
 }
@@ -201,32 +212,35 @@ enum Firestore {
     }
 
     /// Chama o Firestore com o token; se o token venceu no meio, renova e tenta uma vez de novo.
-    static func call(_ path: String, method: String = "GET", query: [URLQueryItem] = [], body: JSON? = nil) async throws -> JSON {
+    /// Só fala com os dados de `uid`; se a conta mudou no meio, para na hora.
+    static func call(_ path: String, uid: String, method: String = "GET", query: [URLQueryItem] = [], body: JSON? = nil) async throws -> JSON {
         var s = try await AuthClient.shared.token()
+        guard s.uid == uid else { throw NetError.accountChanged }
         do {
-            return try await Http.json(url("users/\(s.uid)/" + path, query: query), method: method, body: body, token: s.idToken)
+            return try await Http.json(url("users/\(uid)/" + path, query: query), method: method, body: body, token: s.idToken)
         } catch NetError.unauthorized {
             s = try await AuthClient.shared.token(force: true)
-            return try await Http.json(url("users/\(s.uid)/" + path, query: query), method: method, body: body, token: s.idToken)
+            guard s.uid == uid else { throw NetError.accountChanged }
+            return try await Http.json(url("users/\(uid)/" + path, query: query), method: method, body: body, token: s.idToken)
         }
     }
 
-    static func get(_ path: String) async throws -> FireDoc? {
+    static func get(_ path: String, uid: String) async throws -> FireDoc? {
         do {
-            let j = try await call(path)
+            let j = try await call(path, uid: uid)
             return doc(j)
         } catch NetError.notFound {
             return nil
         }
     }
 
-    static func list(_ collection: String) async throws -> [FireDoc] {
+    static func list(_ collection: String, uid: String) async throws -> [FireDoc] {
         var out: [FireDoc] = []
         var token: String?
         repeat {
             var q = [URLQueryItem(name: "pageSize", value: "300")]
             if let token { q.append(URLQueryItem(name: "pageToken", value: token)) }
-            let j = try await call(collection, query: q)
+            let j = try await call(collection, uid: uid, query: q)
             for d in j["documents"]?.array ?? [] { if let fd = doc(d) { out.append(fd) } }
             token = j["nextPageToken"]?.string
         } while token != nil
@@ -236,10 +250,10 @@ enum Firestore {
     /// Grava o documento inteiro, mas só se ninguém mexeu nele desde `updateTime`
     /// (ou só se ele ainda não existe, quando `updateTime` é nil).
     @discardableResult
-    static func set(_ path: String, fields: [String: JSON], ifUpdateTime updateTime: String?) async throws -> FireDoc? {
+    static func set(_ path: String, uid: String, fields: [String: JSON], ifUpdateTime updateTime: String?) async throws -> FireDoc? {
         let q: [URLQueryItem] = updateTime.map { [URLQueryItem(name: "currentDocument.updateTime", value: $0)] }
             ?? [URLQueryItem(name: "currentDocument.exists", value: "false")]
-        let j = try await call(path, method: "PATCH", query: q, body: .object(["fields": .object(fields.mapValues(encode))]))
+        let j = try await call(path, uid: uid, method: "PATCH", query: q, body: .object(["fields": .object(fields.mapValues(encode))]))
         return doc(j)
     }
 

@@ -311,7 +311,7 @@ struct EntryDetailView: View {
         if dirty {
             var e = draft
             if e.desc.trimmingCharacters(in: .whitespaces).isEmpty { e.desc = e.cat }
-            store.update(e)
+            store.applyEdit(original: original, edited: e)
             tick += 1
             nav.show("Lançamento atualizado", symbol: "checkmark.circle.fill")
         }

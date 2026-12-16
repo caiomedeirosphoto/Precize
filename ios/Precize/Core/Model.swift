@@ -41,7 +41,7 @@ struct Entry: Identifiable, Hashable {
 
     /// Marca como alterado agora: `up` e a impressão `_h`, do jeito que o web espera.
     mutating func touch(_ agora: String) {
-        raw["up"] = .string(agora)
+        raw["up"] = .string(Clock.after(quando, agora))
         raw["_h"] = .string(Stable.hash(.object(raw)))
     }
 
@@ -78,6 +78,13 @@ enum Clock {
     }
 
     static func date(_ isoString: String) -> Date? { iso.date(from: isoString) }
+
+    /// `agora`, mas sempre depois de `prev` (se outro aparelho estiver com o relógio adiantado,
+    /// a mudança feita aqui ainda precisa ganhar da anterior)
+    static func after(_ prev: String, _ agora: String) -> String {
+        guard !prev.isEmpty, agora <= prev, let d = iso.date(from: prev) else { return agora }
+        return iso.string(from: d.addingTimeInterval(0.001))
+    }
 
     static let cal: Calendar = {
         var c = Calendar(identifier: .gregorian)
@@ -139,7 +146,7 @@ struct MonthDoc {
     }
 
     init(fields: [String: JSON]) {
-        items = (fields["items"]?.array ?? []).compactMap { $0.object.map(Entry.init(raw:)) }.filter { !$0.id.isEmpty }
+        items = (fields["items"]?.array ?? []).compactMap { $0.object.map(Entry.init(raw:)) }
         if let r = fields["rm"]?.object {
             var m: [String: String] = [:]
             for (k, v) in r { if let s = v.string { m[k] = s } }
@@ -164,8 +171,10 @@ enum Merge {
     }
 
     static func month(local: [Entry], localRm: [String: String], remote: MonthDoc?, desde: String?) -> (items: [Entry], rm: [String: String]) {
-        let rItems = remote?.items ?? []
-        let legado = remote?.rm == nil && !rItems.isEmpty
+        let semId = (remote?.items ?? []).filter { $0.id.isEmpty }
+        let rItems = (remote?.items ?? []).filter { !$0.id.isEmpty }
+        let local = local.filter { !$0.id.isEmpty }
+        let legado = remote?.rm == nil && !(remote?.items ?? []).isEmpty
         var rm = remote?.rm ?? [:]
         for (id, t) in localRm where rm[id] == nil || t > rm[id]! { rm[id] = t }
         var por: [String: Entry] = [:]
@@ -187,7 +196,43 @@ enum Merge {
             guard let t = rm[e.id] else { return true }
             return !(t >= e.quando)
         }
-        return (items, podar(rm))
+        return (items + semId, podar(rm))
+    }
+
+    /// Junta um campo dos ajustes em 3 vias: o que era (`was`), o que mudou aqui (`mine`) e o que está na nuvem (`theirs`).
+    /// Listas com `id` (cartões, fixas, metas) e dicionários (limites, fxDone) juntam item por item.
+    static func field(was: JSON, mine: JSON, theirs: JSON) -> JSON {
+        if theirs == was { return mine }
+        if mine == was { return theirs }
+        switch (was, mine, theirs) {
+        case let (.object(b), .object(m), .object(t)):
+            var o = t
+            for k in Set(b.keys).union(m.keys) where b[k] != m[k] {
+                if let mv = m[k] {
+                    o[k] = field(was: b[k] ?? .null, mine: mv, theirs: t[k] ?? .null)
+                } else {
+                    o.removeValue(forKey: k)
+                }
+            }
+            return .object(o)
+        case let (.array(b), .array(m), .array(t)):
+            func key(_ e: JSON) -> String { e["id"]?.string ?? Stable.string(e) }
+            let bk = Set(b.map(key)), mk = Set(m.map(key))
+            // tira da nuvem só o que foi apagado aqui
+            var out = t.filter { !(bk.contains(key($0)) && !mk.contains(key($0))) }
+            // o que foi criado ou mudado aqui entra por cima, na ordem daqui
+            for e in m where !b.contains(e) {
+                if let i = out.firstIndex(where: { key($0) == key(e) }) { out[i] = e } else { out.append(e) }
+            }
+            // listas simples (categorias, formas de pagamento): mantém a ordem escolhida aqui
+            if m.allSatisfy({ $0["id"] == nil }) {
+                let ordem = m.map(key)
+                out.sort { (ordem.firstIndex(of: key($0)) ?? Int.max) < (ordem.firstIndex(of: key($1)) ?? Int.max) }
+            }
+            return .array(out)
+        default:
+            return mine
+        }
     }
 
     static func assinatura(_ items: [Entry], _ rm: [String: String]) -> String {

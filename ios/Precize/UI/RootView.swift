@@ -72,11 +72,12 @@ struct MainTabs: View {
         .overlay(alignment: .top) { ToastView() }
         .onChange(of: phase) { _, p in
             if p == .active { Task { await store.pull() } }
+            if p == .background { store.flushNow() }
         }
         .task {
             // sem "ouvinte" em tempo real pelo REST: confere a nuvem de tempos em tempos enquanto o app está aberto
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 40_000_000_000)
+                try? await Task.sleep(nanoseconds: 60_000_000_000)
                 if phase == .active { await store.pull() }
             }
         }
