@@ -1,0 +1,277 @@
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+#if canImport(Security)
+import Security
+#endif
+
+/// Mesmo projeto do Firebase usado pelo app web (plano grátis).
+enum FirebaseConfig {
+    static let apiKey = "AIzaSyCFxE4Yp47gvkGbxdwZCD6b-zOcY62FiG8"
+    static let projectId = "precize-2263c"
+}
+
+enum NetError: Error, Equatable {
+    case offline
+    case auth(String)          // código do Firebase Auth (ex.: INVALID_LOGIN_CREDENTIALS)
+    case unauthorized
+    case conflict              // outro aparelho gravou no meio: tentar de novo
+    case notFound
+    case server(Int, String)
+}
+
+// MARK: - Sessão guardada no Keychain
+
+struct Session: Codable, Equatable {
+    var uid: String
+    var email: String
+    var refreshToken: String
+    var idToken: String = ""
+    var expiresAt: Date = .distantPast
+}
+
+enum Keychain {
+#if canImport(Security)
+    private static let service = "com.precize.app.session"
+
+    static func save(_ s: Session) {
+        guard let data = try? JSONEncoder().encode(s) else { return }
+        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: "main"]
+        SecItemDelete(q as CFDictionary)
+        var add = q
+        add[kSecValueData as String] = data
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        SecItemAdd(add as CFDictionary, nil)
+    }
+
+    static func load() -> Session? {
+        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: "main",
+                                kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
+        return try? JSONDecoder().decode(Session.self, from: data)
+    }
+
+    static func clear() {
+        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: "main"]
+        SecItemDelete(q as CFDictionary)
+    }
+#else
+    static func save(_ s: Session) {}
+    static func load() -> Session? { nil }
+    static func clear() {}
+#endif
+}
+
+// MARK: - Login (Firebase Auth REST)
+
+actor AuthClient {
+    static let shared = AuthClient()
+    private(set) var session: Session?
+    private var refreshing: Task<Session, Error>?
+
+    init() { session = Keychain.load() }
+
+    func current() -> Session? { session }
+
+    func signIn(email: String, password: String) async throws -> Session {
+        try await account("signInWithPassword", email: email, password: password)
+    }
+
+    func signUp(email: String, password: String) async throws -> Session {
+        try await account("signUp", email: email, password: password)
+    }
+
+    func sendReset(email: String) async throws {
+        let url = URL(string: "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=\(FirebaseConfig.apiKey)")!
+        _ = try await Http.json(url, method: "POST", body: .object(["requestType": .string("PASSWORD_RESET"), "email": .string(email)]))
+    }
+
+    func signOut() {
+        session = nil
+        Keychain.clear()
+    }
+
+    private func account(_ op: String, email: String, password: String) async throws -> Session {
+        let url = URL(string: "https://identitytoolkit.googleapis.com/v1/accounts:\(op)?key=\(FirebaseConfig.apiKey)")!
+        let r = try await Http.json(url, method: "POST", body: .object(["email": .string(email), "password": .string(password), "returnSecureToken": .bool(true)]))
+        guard let id = r["idToken"]?.string, let rt = r["refreshToken"]?.string, let uid = r["localId"]?.string else { throw NetError.auth("UNKNOWN") }
+        let exp = Double(r["expiresIn"]?.string ?? "3600") ?? 3600
+        let s = Session(uid: uid, email: r["email"]?.string ?? email, refreshToken: rt, idToken: id, expiresAt: Date().addingTimeInterval(exp - 120))
+        session = s
+        Keychain.save(s)
+        return s
+    }
+
+    /// Token válido para o Firestore; renova sozinho quando está perto de vencer.
+    func token(force: Bool = false) async throws -> Session {
+        guard let s = session else { throw NetError.unauthorized }
+        if !force, !s.idToken.isEmpty, s.expiresAt > Date() { return s }
+        if let t = refreshing { return try await t.value }
+        let t = Task { () throws -> Session in
+            var req = URLRequest(url: URL(string: "https://securetoken.googleapis.com/v1/token?key=\(FirebaseConfig.apiKey)")!)
+            req.httpMethod = "POST"
+            req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+            let rt = s.refreshToken.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s.refreshToken
+            req.httpBody = "grant_type=refresh_token&refresh_token=\(rt)".data(using: .utf8)
+            let r = try await Http.send(req)
+            guard let id = r["id_token"]?.string, let nrt = r["refresh_token"]?.string else { throw NetError.unauthorized }
+            let exp = Double(r["expires_in"]?.string ?? "3600") ?? 3600
+            var ns = s
+            ns.idToken = id
+            ns.refreshToken = nrt
+            ns.expiresAt = Date().addingTimeInterval(exp - 120)
+            return ns
+        }
+        refreshing = t
+        defer { refreshing = nil }
+        do {
+            let ns = try await t.value
+            session = ns
+            Keychain.save(ns)
+            return ns
+        } catch NetError.auth(let code) where ["TOKEN_EXPIRED", "USER_DISABLED", "USER_NOT_FOUND", "INVALID_REFRESH_TOKEN"].contains(code) {
+            throw NetError.unauthorized
+        }
+    }
+}
+
+// MARK: - HTTP
+
+enum Http {
+    static let session: URLSession = {
+        let c = URLSessionConfiguration.default
+        c.timeoutIntervalForRequest = 20
+        c.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: c)
+    }()
+
+    static func json(_ url: URL, method: String, body: JSON?, token: String? = nil) async throws -> JSON {
+        var req = URLRequest(url: url)
+        req.httpMethod = method
+        if let body {
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.httpBody = body.data()
+        }
+        if let token { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        return try await send(req)
+    }
+
+    static func send(_ req: URLRequest) async throws -> JSON {
+        let data: Data
+        let resp: URLResponse
+        do {
+            (data, resp) = try await session.data(for: req)
+        } catch {
+            throw NetError.offline
+        }
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        let j = JSON.parse(data) ?? .null
+        if (200..<300).contains(code) { return j }
+        let err = j["error"]
+        let msg = err?["message"]?.string ?? ""
+        let status = err?["status"]?.string ?? ""
+        if code == 404 { throw NetError.notFound }
+        if code == 401 || code == 403 && status != "PERMISSION_DENIED" { throw NetError.unauthorized }
+        if status == "FAILED_PRECONDITION" || status == "ABORTED" || status == "ALREADY_EXISTS" || code == 409 { throw NetError.conflict }
+        if req.url?.host?.contains("identitytoolkit") == true || req.url?.host?.contains("securetoken") == true {
+            throw NetError.auth(msg.components(separatedBy: " ").first ?? msg)
+        }
+        if code == 403 { throw NetError.unauthorized }
+        throw NetError.server(code, msg)
+    }
+}
+
+// MARK: - Firestore REST
+
+struct FireDoc {
+    var fields: [String: JSON]
+    var updateTime: String?
+    var id: String
+}
+
+enum Firestore {
+    static var base: String { "https://firestore.googleapis.com/v1/projects/\(FirebaseConfig.projectId)/databases/(default)/documents" }
+
+    static func url(_ path: String, query: [URLQueryItem] = []) -> URL {
+        var c = URLComponents(string: base + "/" + path)!
+        if !query.isEmpty { c.queryItems = query }
+        return c.url!
+    }
+
+    /// Chama o Firestore com o token; se o token venceu no meio, renova e tenta uma vez de novo.
+    static func call(_ path: String, method: String = "GET", query: [URLQueryItem] = [], body: JSON? = nil) async throws -> JSON {
+        var s = try await AuthClient.shared.token()
+        do {
+            return try await Http.json(url("users/\(s.uid)/" + path, query: query), method: method, body: body, token: s.idToken)
+        } catch NetError.unauthorized {
+            s = try await AuthClient.shared.token(force: true)
+            return try await Http.json(url("users/\(s.uid)/" + path, query: query), method: method, body: body, token: s.idToken)
+        }
+    }
+
+    static func get(_ path: String) async throws -> FireDoc? {
+        do {
+            let j = try await call(path)
+            return doc(j)
+        } catch NetError.notFound {
+            return nil
+        }
+    }
+
+    static func list(_ collection: String) async throws -> [FireDoc] {
+        var out: [FireDoc] = []
+        var token: String?
+        repeat {
+            var q = [URLQueryItem(name: "pageSize", value: "300")]
+            if let token { q.append(URLQueryItem(name: "pageToken", value: token)) }
+            let j = try await call(collection, query: q)
+            for d in j["documents"]?.array ?? [] { if let fd = doc(d) { out.append(fd) } }
+            token = j["nextPageToken"]?.string
+        } while token != nil
+        return out
+    }
+
+    /// Grava o documento inteiro, mas só se ninguém mexeu nele desde `updateTime`
+    /// (ou só se ele ainda não existe, quando `updateTime` é nil).
+    @discardableResult
+    static func set(_ path: String, fields: [String: JSON], ifUpdateTime updateTime: String?) async throws -> FireDoc? {
+        let q: [URLQueryItem] = updateTime.map { [URLQueryItem(name: "currentDocument.updateTime", value: $0)] }
+            ?? [URLQueryItem(name: "currentDocument.exists", value: "false")]
+        let j = try await call(path, method: "PATCH", query: q, body: .object(["fields": .object(fields.mapValues(encode))]))
+        return doc(j)
+    }
+
+    static func doc(_ j: JSON) -> FireDoc? {
+        guard let name = j["name"]?.string else { return nil }
+        let f = (j["fields"]?.object ?? [:]).mapValues(decode)
+        return FireDoc(fields: f, updateTime: j["updateTime"]?.string, id: String(name.split(separator: "/").last ?? ""))
+    }
+
+    static func decode(_ v: JSON) -> JSON {
+        guard let o = v.object else { return .null }
+        if let s = o["stringValue"]?.string { return .string(s) }
+        if let i = o["integerValue"] { return .int(Int64(i.string ?? "") ?? Int64(i.int ?? 0)) }
+        if let d = o["doubleValue"] { return d.double.map { $0 == $0.rounded() && abs($0) < 9e15 ? JSON.double($0) : .double($0) } ?? .null }
+        if let b = o["booleanValue"]?.bool { return .bool(b) }
+        if o["nullValue"] != nil { return .null }
+        if let m = o["mapValue"] { return .object((m["fields"]?.object ?? [:]).mapValues(decode)) }
+        if let a = o["arrayValue"] { return .array((a["values"]?.array ?? []).map(decode)) }
+        if let t = o["timestampValue"]?.string { return .string(t) }
+        if let r = o["referenceValue"]?.string { return .string(r) }
+        return .null
+    }
+
+    static func encode(_ v: JSON) -> JSON {
+        switch v {
+        case .null: return .object(["nullValue": .null])
+        case .bool(let b): return .object(["booleanValue": .bool(b)])
+        case .int(let i): return .object(["integerValue": .string(String(i))])
+        case .double(let d): return .object(["doubleValue": .double(d)])
+        case .string(let s): return .object(["stringValue": .string(s)])
+        case .array(let a): return .object(["arrayValue": .object(["values": .array(a.map(encode))])])
+        case .object(let o): return .object(["mapValue": .object(["fields": .object(o.mapValues(encode))])])
+        }
+    }
+}

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       OUT: ${{ github.workspace }}/out
@@ -66,7 +66,8 @@ jobs:
         working-directory: ios
         run: |
           RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]; r.sort(key=lambda x:[int(p) for p in x['version'].split('.')]); print(r[-1]['identifier'])")
-          DT=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; d=[x['identifier'] for x in json.load(sys.stdin)['devicetypes'] if 'iPhone' in x['name'] and 'Pro' in x['name'] and 'Max' not in x['name']]; print(d[-1])")
+          DT=com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro
+          xcrun simctl list devicetypes | grep -q "iPhone-13-Pro)" || DT=com.apple.CoreSimulator.SimDeviceType.iPhone-16e
           echo "runtime=$RT device=$DT" | tee -a "$OUT/env.txt"
           UDID=$(xcrun simctl create PrecizeShot "$DT" "$RT")
           xcrun simctl boot "$UDID"
