@@ -172,6 +172,24 @@ struct NeutralIcon: View {
     }
 }
 
+/// Ícone com um toque de cor (fundo da cor bem suave, desenho na cor)
+struct TintIcon: View {
+    let symbol: String
+    var size: CGFloat = 40
+    let color: Color
+    var body: some View {
+        Circle()
+            .fill(color.opacity(0.15))
+            .overlay(Circle().strokeBorder(color.opacity(0.22), lineWidth: 0.7))
+            .overlay(
+                Image(systemName: symbol)
+                    .font(.system(size: size * 0.42, weight: .semibold))
+                    .foregroundStyle(color)
+            )
+            .frame(width: size, height: size)
+    }
+}
+
 /// Avatar com a inicial do nome
 struct Avatar: View {
     let name: String
@@ -217,7 +235,7 @@ struct EntryAmount: View {
         Text((e.kind == .in ? "+" : "−") + Fmt.money(e.v))
             .font(.app(size, .semibold)).tracking(-(size) * 0.015)
             .foregroundStyle(e.kind == .in ? Theme.green : .white)
-            .opacity(e.paid ? 1 : 0.55)
+            .opacity(e.paid ? 1 : 0.8)
     }
 }
 
@@ -493,7 +511,7 @@ struct TotalsStrip: View {
         HStack(spacing: 0) {
             cell("Entrou", Fmt.money0(t.entrou), Theme.green, t.aReceber > 0 ? "+\(Fmt.short(t.aReceber)) a receber" : nil)
             Rectangle().fill(Theme.line).frame(width: 0.6, height: 38)
-            cell("Saiu", Fmt.money0(t.saiu), .white, t.aPagar > 0 ? "+\(Fmt.short(t.aPagar)) a pagar" : nil)
+            cell("Saiu", Fmt.money0(t.saiu), Theme.red, t.aPagar > 0 ? "+\(Fmt.short(t.aPagar)) a pagar" : nil)
             Rectangle().fill(Theme.line).frame(width: 0.6, height: 38)
             Button { onSaldo?() } label: {
                 cell("Saldo", Fmt.money(t.saldo), t.saldo >= 0 ? .white : Theme.red, t.antes != 0 ? "\(t.antes > 0 ? "+" : "−")\(Fmt.short(abs(t.antes))) de antes" : nil)

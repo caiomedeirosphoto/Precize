@@ -146,16 +146,19 @@ private struct BalanceCard: View {
         Button { nav.openSaldo(from: "saldo-card") } label: {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Label("Saldo em conta", systemImage: "wallet.bifold")
-                        .font(.app(14, .semibold)).tracking(-0.14)
-                        .foregroundStyle(Theme.text2)
+                    Label {
+                        Text("Saldo em conta").foregroundStyle(Color.white.opacity(0.75))
+                    } icon: {
+                        Image(systemName: "wallet.bifold").foregroundStyle(.white)
+                    }
+                    .font(.app(14, .semibold)).tracking(-0.14)
                     Spacer()
                     Text(Fmt.monthTitle(ym))
                         .font(.app(12, .semibold))
                         .foregroundStyle(Theme.text2)
                         .padding(.horizontal, 10)
                         .frame(height: 24)
-                        .background(Capsule().fill(Color.white.opacity(0.07)))
+                        .background(Capsule().fill(Color.white.opacity(0.09)))
                 }
                 AmountText(cents: t.saldo, size: 46, color: t.saldo < 0 ? Theme.red : .white)
                     .padding(.top, 12)
@@ -166,7 +169,7 @@ private struct BalanceCard: View {
                     .padding(.top, 4)
                 HStack(spacing: 10) {
                     BalanceStat(title: "Entrou", value: t.entrou, symbol: "arrow.down.left", tint: Theme.green)
-                    BalanceStat(title: "Saiu", value: t.saiu, symbol: "arrow.up.right", tint: .white)
+                    BalanceStat(title: "Saiu", value: t.saiu, symbol: "arrow.up.right", tint: Theme.red)
                 }
                 .padding(.top, 18)
             }
@@ -196,7 +199,7 @@ private struct BalanceStat: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            NeutralIcon(symbol: symbol, size: 32, tint: tint)
+            TintIcon(symbol: symbol, size: 32, color: tint)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.app(12, .medium)).foregroundStyle(Theme.text2)
                 Text(Fmt.money0(value))
@@ -211,29 +214,35 @@ private struct BalanceStat: View {
         .padding(.leading, 8)
         .padding(.trailing, 14)
         .padding(.vertical, 8)
-        .surfacePill(fill: Theme.s2)
+        .surfacePill(fill: Color.black.opacity(0.28))
     }
 }
 
-/// Fundo do cartão de saldo: superfície neutra com um reflexo branco bem sutil no alto (estático, sem custo de bateria)
+/// Fundo do cartão de saldo: a "carteira" verde da marca, mais suave e parada (sem custo de bateria)
 private struct BalanceBackground: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
-        shape
-            .fill(Theme.s1)
-            .overlay(
-                shape.fill(
-                    LinearGradient(colors: [Color.white.opacity(0.07), Color.white.opacity(0)],
-                                   startPoint: .topLeading, endPoint: UnitPoint(x: 0.7, y: 0.6))
-                )
+        MeshGradient(
+            width: 3, height: 3,
+            points: [
+                [0, 0], [0.5, 0], [1, 0],
+                [0, 0.5], [0.55, 0.42], [1, 0.5],
+                [0, 1], [0.5, 1], [1, 1]
+            ],
+            colors: [
+                Color(hex: "#141A18"), Color(hex: "#13201A"), Color(hex: "#1A4A33"),
+                Color(hex: "#111513"), Color(hex: "#132C21"), Color(hex: "#123323"),
+                Color(hex: "#0E1110"), Color(hex: "#0F1513"), Color(hex: "#11231A")
+            ]
+        )
+        .clipShape(shape)
+        .overlay(
+            shape.strokeBorder(
+                LinearGradient(colors: [Theme.green.opacity(0.28), Color.white.opacity(0.05)],
+                               startPoint: .topTrailing, endPoint: .bottomLeading),
+                lineWidth: 0.7
             )
-            .overlay(
-                shape.strokeBorder(
-                    LinearGradient(colors: [Color.white.opacity(0.16), Color.white.opacity(0.05)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing),
-                    lineWidth: 0.7
-                )
-            )
+        )
     }
 }
 
@@ -244,10 +253,10 @@ private struct QuickActions: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            QuickButton(title: "Saída", symbol: "arrow.up.right") { nav.openLaunch(.out) }
-            QuickButton(title: "Entrada", symbol: "arrow.down.left") { nav.openLaunch(.in) }
-            QuickButton(title: "Saldo", symbol: "checkmark.seal") { nav.openSaldo() }
-            QuickButton(title: "Fixas", symbol: "calendar") {
+            QuickButton(title: "Saída", symbol: "arrow.up.right", color: Theme.red) { nav.openLaunch(.out) }
+            QuickButton(title: "Entrada", symbol: "arrow.down.left", color: Theme.green) { nav.openLaunch(.in) }
+            QuickButton(title: "Saldo", symbol: "checkmark.seal", color: Theme.blue) { nav.openSaldo() }
+            QuickButton(title: "Fixas", symbol: "calendar", color: Theme.yellow) {
                 nav.planSection = .fixas
                 nav.tab = .planejar
             }
@@ -258,6 +267,7 @@ private struct QuickActions: View {
 private struct QuickButton: View {
     let title: String
     let symbol: String
+    let color: Color
     let action: () -> Void
     @State private var tap = 0
 
@@ -267,7 +277,7 @@ private struct QuickButton: View {
             action()
         } label: {
             VStack(spacing: 8) {
-                NeutralIcon(symbol: symbol, size: 58)
+                TintIcon(symbol: symbol, size: 58, color: color)
                     .symbolEffect(.bounce, value: tap)
                 Text(title)
                     .font(.app(13, .medium))
