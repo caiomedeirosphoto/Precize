@@ -24,7 +24,13 @@ struct Toast: Identifiable, Equatable {
 /// Estado de navegação do app inteiro (abas, telas abertas e avisos)
 @MainActor @Observable
 final class Nav {
-    var tab: AppTab = .home
+    var tab: AppTab = .home {
+        // guardada no mesmo instante da troca (e não num onChange, que chega um quadro depois):
+        // assim a aba que sai nunca some antes da nova cobrir a tela
+        didSet { if oldValue != tab { leavingTab = oldValue } }
+    }
+    /// aba que está saindo; fica inteira por baixo enquanto a nova aparece
+    var leavingTab: AppTab?
     /// barra de abas menor enquanto a pessoa rola para baixo (volta ao puxar para cima)
     var barCompact = false
     var launch: LaunchRequest?

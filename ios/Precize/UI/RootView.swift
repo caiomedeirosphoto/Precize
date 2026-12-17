@@ -36,35 +36,40 @@ struct MainTabs: View {
     @Environment(\.scenePhase) private var phase
     @Namespace private var zoom
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// abas já abertas (as outras só são criadas na primeira visita)
+    /// abas já abertas (as outras são pré-carregadas logo depois da abertura)
     @State private var visited: Set<AppTab> = [.home]
+    @State private var switchToken = 0
+
+    private static let fadeIn: Double = 0.24
 
     @ViewBuilder
     private func tabPage<V: View>(_ tab: AppTab, @ViewBuilder _ content: () -> V) -> some View {
         let on = nav.tab == tab
+        let under = nav.leavingTab == tab && !on
         if visited.contains(tab) || on {
             content()
                 .tint(Theme.green)
                 .underGlassTabBar()
-                .opacity(on ? 1 : 0)
-                .scaleEffect(on || reduceMotion ? 1 : 0.985)
+                // só a aba que entra anima (0 → 1, por cima). A que sai não muda nada até
+                // ficar coberta: sem queda de brilho, sem piscar, sem encolher e cortar o topo.
+                .opacity(on || under ? 1 : 0)
+                .animation(on ? .easeOut(duration: reduceMotion ? 0.12 : Self.fadeIn) : nil, value: on)
                 .allowsHitTesting(on)
                 .accessibilityHidden(!on)
-                .zIndex(on ? 1 : 0)
+                .zIndex(on ? 2 : (under ? 1 : 0))
         }
     }
 
     var body: some View {
         @Bindable var nav = nav
         // abas guardadas vivas (cada uma mantém a rolagem e a navegação);
-        // a troca é um fade curto com um zoom bem leve, sem peso
+        // a troca é um dissolver curto da aba nova por cima da antiga, que fica parada
         ZStack {
             tabPage(.home) { HomeView() }
             tabPage(.extrato) { StatementView() }
             tabPage(.relatorios) { ReportsView() }
             tabPage(.planejar) { PlanView() }
         }
-        .animation(reduceMotion ? .easeOut(duration: 0.15) : .smooth(duration: 0.3), value: nav.tab)
         // barra própria de vidro (encolhe de leve ao rolar e volta ao puxar para cima)
         .overlay(alignment: .bottom) {
             GlassTabBar()
@@ -76,6 +81,20 @@ struct MainTabs: View {
         .onChange(of: nav.tab) { _, novo in
             nav.barCompact = false
             visited.insert(novo)
+            switchToken += 1
+            let token = switchToken
+            // quando a nova já cobriu tudo, a antiga sai de cena (sem animação, está escondida)
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.fadeIn + 0.06) {
+                guard token == switchToken else { return }
+                var t = Transaction(); t.disablesAnimations = true
+                withTransaction(t) { nav.leavingTab = nil }
+            }
+        }
+        .task {
+            // pré-carrega as outras abas logo depois da abertura: a primeira visita não engasga
+            try? await Task.sleep(for: .milliseconds(900))
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { visited.formUnion([.home, .extrato, .relatorios, .planejar]) }
         }
         .sensoryFeedback(.selection, trigger: nav.tab)
         .fullScreenCover(item: $nav.launch) { req in
