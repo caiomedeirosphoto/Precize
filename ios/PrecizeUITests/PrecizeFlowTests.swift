@@ -27,9 +27,13 @@ final class PrecizeFlowTests: XCTestCase {
 
     private func tapTab(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
         let inBar = app.tabBars.buttons[label]
-        if inBar.waitForExistence(timeout: 3) { inBar.tap(); return }
-        let any = app.buttons[label].firstMatch
-        if any.waitForExistence(timeout: 2) { any.tap(); return }
+        if inBar.waitForExistence(timeout: 2) && inBar.isHittable { inBar.tap(); return }
+        // barra encolhida (só a aba atual aparece): um toque nela abre de novo
+        let bar = app.tabBars.firstMatch
+        if bar.exists && bar.buttons.count > 0 {
+            bar.buttons.element(boundBy: 0).tap(); pause(0.8)
+            if inBar.waitForExistence(timeout: 2) && inBar.isHittable { inBar.tap(); return }
+        }
         XCTFail("Aba \(label) não encontrada", file: file, line: line)
     }
 
@@ -47,9 +51,11 @@ final class PrecizeFlowTests: XCTestCase {
         shot("inicio")
 
         app.swipeUp(); pause(); shot("inicio-rolado")
-        app.swipeDown(); pause(0.5)
+        app.swipeDown(); pause(); shot("inicio-voltou")
 
         tapTab("Extrato"); pause(); shot("extrato")
+        app.swipeUp(); pause(); shot("extrato-rolado")
+        app.swipeDown(); pause(); shot("extrato-voltou")
         tapTab("Relatórios"); pause(); shot("relatorios")
         tapButton("Mês a mês"); pause(); shot("rel-mes")
         tapButton("Calendário"); pause(); shot("rel-calendario")

@@ -83,6 +83,9 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$UDID" build/sim/Build/Products/Debug-iphonesimulator/Precize.app
           SCREENS=$(cat screens.txt 2>/dev/null || echo home)
+          # primeira abertura é mais lenta (instalação, fontes): aquece antes das fotos
+          xcrun simctl launch --terminate-running-process "$UDID" com.precize.app -demo 1 -screen home > /dev/null
+          sleep 8
           for s in $SCREENS; do
             xcrun simctl launch --terminate-running-process "$UDID" com.precize.app -demo 1 -screen "$s" > /dev/null
             sleep 5
