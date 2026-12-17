@@ -9,7 +9,7 @@ private struct TabItem: Identifiable {
     var id: String { title }
 }
 
-/// Barra de abas em vidro líquido transparente do sistema.
+/// Barra de abas em vidro líquido do sistema (segue o ajuste de transparência do iPhone).
 /// - Toque ou segure e arraste: a lente de vidro acompanha o dedo e escolhe a aba ao soltar.
 /// - Rolando para baixo encolhe de leve; um puxão para cima já volta ao tamanho normal.
 struct GlassTabBar: View {
@@ -107,7 +107,7 @@ struct GlassTabBar: View {
                 }
         )
         .sensoryFeedback(.selection, trigger: hovered) { _, novo in novo != nil && dragging }
-        .glass(Capsule(), tint: Color.black.opacity(0.22), interactive: true, clear: true)
+        .glass(Capsule(), interactive: true)
     }
 
     private func tabCell(_ item: TabItem, index i: Int, compact: Bool, height: CGFloat) -> some View {
@@ -174,7 +174,7 @@ struct GlassTabBar: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .glass(Circle(), tint: Color.black.opacity(0.22), interactive: true, clear: true)
+        .glass(Circle(), interactive: true)
         .accessibilityLabel("Lançar")
         .accessibilityIdentifier("tab-Lançar")
     }

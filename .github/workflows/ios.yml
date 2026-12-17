@@ -31,6 +31,11 @@ jobs:
           sudo xcode-select -s "$X"
           { xcodebuild -version; xcrun swift --version; xcodebuild -showsdks; xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -i iphone; } > "$OUT/env.txt" 2>&1
           cat "$OUT/env.txt"
+          # API de vidro do SDK (para conferir como o app segue o ajuste de transparência do sistema)
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          find "$SDK/System/Library/Frameworks/SwiftUI.framework" "$SDK/System/Library/Frameworks/SwiftUICore.framework" -name "arm64e-apple-ios.swiftinterface" 2>/dev/null \
+            | xargs grep -hn -i "glass" 2>/dev/null | grep -v "^\s*//" | head -400 > "$OUT/glass-api.txt" || true
+          grep -rhn -i "glass\|transparen" "$SDK/System/Library/Frameworks/UIKit.framework/Headers" 2>/dev/null | head -200 > "$OUT/glass-uikit.txt" || true
 
       - name: Generate project
         working-directory: ios

@@ -2,27 +2,30 @@ import SwiftUI
 
 // MARK: - Liquid Glass
 
-func makeGlass(_ tint: Color?, _ interactive: Bool, clear: Bool = false) -> Glass {
-    var g: Glass = clear ? .clear : .regular
+/// Sempre o vidro padrão do sistema (.regular): ele segue sozinho o ajuste de
+/// transparência do Liquid Glass (Ajustes > Aparência), Reduzir Transparência e
+/// Aumentar Contraste — igual às barras e botões dos apps da Apple.
+func makeGlass(_ tint: Color?, _ interactive: Bool) -> Glass {
+    var g: Glass = .regular
     if let tint { g = g.tint(tint) }
     if interactive { g = g.interactive() }
     return g
 }
 
 extension View {
-    /// Vidro líquido do iOS 26 em qualquer forma
-    func glass<S: Shape>(_ shape: S, tint: Color? = nil, interactive: Bool = false, clear: Bool = false) -> some View {
-        glassEffect(makeGlass(tint, interactive, clear: clear), in: shape)
+    /// Vidro líquido do sistema em qualquer forma (segue o ajuste de transparência do iPhone)
+    func glass<S: Shape>(_ shape: S, tint: Color? = nil, interactive: Bool = false) -> some View {
+        glassEffect(makeGlass(tint, interactive), in: shape)
     }
     func glassCard(_ radius: CGFloat = Theme.radius, tint: Color? = nil, interactive: Bool = false) -> some View {
         glass(RoundedRectangle(cornerRadius: radius, style: .continuous), tint: tint, interactive: interactive)
     }
-    /// Controles flutuantes: vidro claro (transparente) do sistema
+    /// Controles flutuantes: vidro do sistema
     func glassCapsule(tint: Color? = nil, interactive: Bool = false) -> some View {
-        glass(Capsule(), tint: tint, interactive: interactive, clear: true)
+        glass(Capsule(), tint: tint, interactive: interactive)
     }
     func glassCircle(tint: Color? = nil, interactive: Bool = false) -> some View {
-        glass(Circle(), tint: tint, interactive: interactive, clear: true)
+        glass(Circle(), tint: tint, interactive: interactive)
     }
     /// Superfície tonal (camada de conteúdo, sem vidro): cor suave + borda fina.
     /// Vidro fica só nos controles que flutuam; dentro de folhas e no conteúdo usa isto.
