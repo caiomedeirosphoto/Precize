@@ -35,15 +35,36 @@ struct MainTabs: View {
     @Environment(Nav.self) private var nav
     @Environment(\.scenePhase) private var phase
     @Namespace private var zoom
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// abas já abertas (as outras só são criadas na primeira visita)
+    @State private var visited: Set<AppTab> = [.home]
+
+    @ViewBuilder
+    private func tabPage<V: View>(_ tab: AppTab, @ViewBuilder _ content: () -> V) -> some View {
+        let on = nav.tab == tab
+        if visited.contains(tab) || on {
+            content()
+                .tint(Theme.green)
+                .underGlassTabBar()
+                .opacity(on ? 1 : 0)
+                .scaleEffect(on || reduceMotion ? 1 : 0.985)
+                .allowsHitTesting(on)
+                .accessibilityHidden(!on)
+                .zIndex(on ? 1 : 0)
+        }
+    }
 
     var body: some View {
         @Bindable var nav = nav
-        TabView(selection: $nav.tab) {
-            Tab(value: AppTab.home) { HomeView().tint(Theme.green).underGlassTabBar() }
-            Tab(value: AppTab.extrato) { StatementView().tint(Theme.green).underGlassTabBar() }
-            Tab(value: AppTab.relatorios) { ReportsView().tint(Theme.green).underGlassTabBar() }
-            Tab(value: AppTab.planejar) { PlanView().tint(Theme.green).underGlassTabBar() }
+        // abas guardadas vivas (cada uma mantém a rolagem e a navegação);
+        // a troca é um fade curto com um zoom bem leve, sem peso
+        ZStack {
+            tabPage(.home) { HomeView() }
+            tabPage(.extrato) { StatementView() }
+            tabPage(.relatorios) { ReportsView() }
+            tabPage(.planejar) { PlanView() }
         }
+        .animation(reduceMotion ? .easeOut(duration: 0.15) : .smooth(duration: 0.3), value: nav.tab)
         // barra própria de vidro (encolhe de leve ao rolar e volta ao puxar para cima)
         .overlay(alignment: .bottom) {
             GlassTabBar()
@@ -52,7 +73,10 @@ struct MainTabs: View {
         }
         .environment(\.zoomNS, zoom)
         .tint(.white)
-        .onChange(of: nav.tab) { _, _ in nav.barCompact = false }
+        .onChange(of: nav.tab) { _, novo in
+            nav.barCompact = false
+            visited.insert(novo)
+        }
         .sensoryFeedback(.selection, trigger: nav.tab)
         .fullScreenCover(item: $nav.launch) { req in
             LaunchView(kind: req.kind).tint(Theme.green).toggleStyle(SoftToggleStyle())
