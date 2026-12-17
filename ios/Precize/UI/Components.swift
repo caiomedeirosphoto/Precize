@@ -23,6 +23,14 @@ extension View {
     func glassCircle(tint: Color? = nil, interactive: Bool = false) -> some View {
         glass(Circle(), tint: tint, interactive: interactive)
     }
+    /// Superfície tonal (camada de conteúdo, sem vidro): cor suave + borda fina.
+    /// Vidro fica só nos controles que flutuam; dentro de folhas e no conteúdo usa isto.
+    func tonal<S: InsettableShape>(_ shape: S, _ color: Color, _ opacity: Double = 0.14) -> some View {
+        background(
+            shape.fill(color.opacity(opacity))
+                .overlay(shape.strokeBorder(color.opacity(min(0.4, opacity + 0.1)), lineWidth: 0.7))
+        )
+    }
     /// Cartão sólido (conteúdo): superfície escura com borda fininha
     func surface(_ radius: CGFloat = Theme.radius, fill: Color = Theme.s1) -> some View {
         background(
@@ -425,7 +433,7 @@ struct EmptyState: View {
                 .font(.system(size: 30, weight: .semibold))
                 .foregroundStyle(Theme.green)
                 .frame(width: 64, height: 64)
-                .glassCircle()
+                .tonal(Circle(), Theme.green)
             Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
             if !message.isEmpty {
                 Text(message).font(.system(size: 14)).foregroundStyle(Theme.text2).multilineTextAlignment(.center)
@@ -444,6 +452,7 @@ struct EmblemView: View {
     var glow = true
     var animate = true
     @State private var t = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -466,7 +475,7 @@ struct EmblemView: View {
                 .offset(y: t ? -4 : 4)
         }
         .onAppear {
-            guard animate else { return }
+            guard animate, !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: true)) { t = true }
         }
         .accessibilityHidden(true)
@@ -477,8 +486,9 @@ struct EmblemView: View {
 struct Particles: View {
     var count = 46
     var spread: CGFloat = 150
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30)) { tl in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { tl in
             Canvas { ctx, size in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
@@ -507,7 +517,7 @@ struct MonthSwitcher: View {
     var body: some View {
         HStack(spacing: 6) {
             Button { withAnimation(Theme.snappy) { ym = Clock.ymAdd(ym, -1) } } label: {
-                Image(systemName: "chevron.left").font(.system(size: 15, weight: .bold)).frame(width: 40, height: 40)
+                Image(systemName: "chevron.left").font(.system(size: 15, weight: .bold)).frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
             Text(Fmt.monthTitle(ym))
@@ -515,7 +525,7 @@ struct MonthSwitcher: View {
                 .frame(minWidth: 120)
                 .contentTransition(.numericText())
             Button { withAnimation(Theme.snappy) { ym = Clock.ymAdd(ym, 1) } } label: {
-                Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold)).frame(width: 40, height: 40)
+                Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold)).frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
         }
@@ -581,6 +591,45 @@ struct GlassField: View {
         }
         .padding(.horizontal, 18)
         .frame(height: 56)
-        .glassCard(18)
+        .tonal(RoundedRectangle(cornerRadius: 18, style: .continuous), .white, 0.06)
     }
+}
+
+// MARK: - Recursos do iOS 27 (entram sozinhos quando o iPhone está no iOS 27)
+
+/// Barra de título que encolhe ao rolar para baixo e volta ao chegar no topo
+private struct ShrinkingNavBar: ViewModifier {
+    func body(content: Content) -> some View {
+        #if compiler(>=6.4)
+        if #available(iOS 27, *) {
+            content
+                .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
+                .toolbarMinimizationRestoration(.atScrollEdge, for: .navigationBar)
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+/// Deslizar nas linhas fora de List (pagar / apagar) — iOS 27
+private struct SwipeContainer: ViewModifier {
+    func body(content: Content) -> some View {
+        #if compiler(>=6.4)
+        if #available(iOS 27, *) {
+            content.swipeActionsContainer()
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+extension View {
+    func shrinkingNavBar() -> some View { modifier(ShrinkingNavBar()) }
+    func swipeContainer() -> some View { modifier(SwipeContainer()) }
 }

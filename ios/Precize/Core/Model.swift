@@ -81,6 +81,12 @@ enum Clock {
 
     /// `agora`, mas sempre depois de `prev` (se outro aparelho estiver com o relógio adiantado,
     /// a mudança feita aqui ainda precisa ganhar da anterior)
+    /// Volta `segundos` num horário ISO (margem para leituras "o que mudou desde")
+    static func minus(_ s: String, seconds: Double) -> String {
+        guard let d = iso.date(from: s) else { return s }
+        return iso.string(from: d.addingTimeInterval(-seconds))
+    }
+
     static func after(_ prev: String, _ agora: String) -> String {
         guard !prev.isEmpty, agora <= prev, let d = iso.date(from: prev) else { return agora }
         return iso.string(from: d.addingTimeInterval(0.001))
@@ -199,9 +205,20 @@ enum Merge {
         return (items + semId, podar(rm))
     }
 
+    /// Junta uma lista simples (ex.: categorias) em 3 vias, mantendo a ordem daqui
+    static func list(was: [String], mine: [String], theirs: [String]) -> [String] {
+        let r = field(was: .array(was.map(JSON.string)), mine: .array(mine.map(JSON.string)), theirs: .array(theirs.map(JSON.string)))
+        return r.array?.compactMap(\.string) ?? mine
+    }
+
     /// Junta um campo dos ajustes em 3 vias: o que era (`was`), o que mudou aqui (`mine`) e o que está na nuvem (`theirs`).
     /// Listas com `id` (cartões, fixas, metas) e dicionários (limites, fxDone) juntam item por item.
     static func field(was: JSON, mine: JSON, theirs: JSON) -> JSON {
+        // base desconhecida numa lista/dicionário = "vazio": junta (soma) em vez de trocar tudo
+        if case .null = was {
+            if case .array = mine, case .array = theirs { return field(was: .array([]), mine: mine, theirs: theirs) }
+            if case .object = mine, case .object = theirs { return field(was: .object([:]), mine: mine, theirs: theirs) }
+        }
         if theirs == was { return mine }
         if mine == was { return theirs }
         switch (was, mine, theirs) {

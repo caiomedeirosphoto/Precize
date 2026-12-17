@@ -27,6 +27,7 @@ struct PlanView: View {
             .scrollIndicators(.hidden)
             .background { ScreenBackground() }
             .navigationTitle("Planejar")
+            .shrinkingNavBar()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { add() } label: {
@@ -816,12 +817,18 @@ private struct PlanCardSheet: View {
 
     private func delete() {
         guard let o = original else { return }
-        let antes = store.config.cartoes
+        let pos = store.config.cartoes.firstIndex(where: { $0.id == o.id }) ?? 0
         let s = store
-        store.editConfig(["cartoes"]) { $0.setCartoes(antes.filter { $0.id != o.id }) }
+        // apaga só este item sobre a versão mais nova (não desfaz o que veio da web no meio)
+        store.editConfig(["cartoes"]) { c in c.setCartoes(c.cartoes.filter { $0.id != o.id }) }
         planHaptic(.warning)
         nav.show("Cartão apagado", symbol: "trash.fill", action: {
-            s.editConfig(["cartoes"]) { $0.setCartoes(antes) }
+            s.editConfig(["cartoes"]) { c in
+                var l = c.cartoes
+                guard !l.contains(where: { $0.id == o.id }) else { return }
+                l.insert(o, at: min(pos, l.count))
+                c.setCartoes(l)
+            }
         })
         dismiss()
     }
@@ -1095,12 +1102,18 @@ private struct PlanFixedSheet: View {
 
     private func delete() {
         guard let o = original else { return }
-        let antes = store.config.fixos
+        let pos = store.config.fixos.firstIndex(where: { $0.id == o.id }) ?? 0
         let s = store
-        store.editConfig(["fixos"]) { $0.setFixos(antes.filter { $0.id != o.id }) }
+        // apaga só este item sobre a versão mais nova (não desfaz o que veio da web no meio)
+        store.editConfig(["fixos"]) { c in c.setFixos(c.fixos.filter { $0.id != o.id }) }
         planHaptic(.warning)
         nav.show(o.kind == .in ? "Entrada fixa removida" : "Conta fixa removida", symbol: "trash.fill", action: {
-            s.editConfig(["fixos"]) { $0.setFixos(antes) }
+            s.editConfig(["fixos"]) { c in
+                var l = c.fixos
+                guard !l.contains(where: { $0.id == o.id }) else { return }
+                l.insert(o, at: min(pos, l.count))
+                c.setFixos(l)
+            }
         })
         dismiss()
     }
@@ -1328,12 +1341,18 @@ private struct PlanGoalSheet: View {
 
     private func delete() {
         guard let o = original else { return }
-        let antes = store.config.metas
+        let pos = store.config.metas.firstIndex(where: { $0.id == o.id }) ?? 0
         let s = store
-        store.editConfig(["metas"]) { $0.setMetas(antes.filter { $0.id != o.id }) }
+        // apaga só este item sobre a versão mais nova (não desfaz o que veio da web no meio)
+        store.editConfig(["metas"]) { c in c.setMetas(c.metas.filter { $0.id != o.id }) }
         planHaptic(.warning)
         nav.show("Meta excluída", symbol: "trash.fill", action: {
-            s.editConfig(["metas"]) { $0.setMetas(antes) }
+            s.editConfig(["metas"]) { c in
+                var l = c.metas
+                guard !l.contains(where: { $0.id == o.id }) else { return }
+                l.insert(o, at: min(pos, l.count))
+                c.setMetas(l)
+            }
         })
         dismiss()
     }

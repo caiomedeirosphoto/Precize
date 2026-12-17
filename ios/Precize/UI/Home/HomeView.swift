@@ -120,7 +120,7 @@ private struct BalanceCard: View {
     var body: some View {
         let ym = Clock.ymNow()
         let t = store.totals(ym)
-        Button { nav.showSaldo = true } label: {
+        Button { nav.openSaldo(from: "saldo-card") } label: {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Label("Saldo em conta", systemImage: "wallet.bifold.fill")
@@ -157,6 +157,7 @@ private struct BalanceCard: View {
             .shadow(color: Theme.green.opacity(0.12), radius: 30, y: 12)
         }
         .buttonStyle(.pressSoft)
+        .zoomSource("saldo-card")
         .accessibilityHint("Toque para conferir o saldo com o banco")
     }
 
@@ -231,7 +232,7 @@ private struct QuickActions: View {
         HStack(spacing: 0) {
             QuickButton(title: "Saída", symbol: "arrow.up.right", color: Theme.red) { nav.openLaunch(.out) }
             QuickButton(title: "Entrada", symbol: "arrow.down.left", color: Theme.green) { nav.openLaunch(.in) }
-            QuickButton(title: "Saldo", symbol: "checkmark.seal.fill", color: Theme.blue) { nav.showSaldo = true }
+            QuickButton(title: "Saldo", symbol: "checkmark.seal.fill", color: Theme.blue) { nav.openSaldo() }
             QuickButton(title: "Fixas", symbol: "calendar", color: Theme.yellow) {
                 nav.planSection = .fixas
                 nav.tab = .planejar
@@ -257,7 +258,7 @@ private struct QuickButton: View {
                     .font(.system(size: 19, weight: .semibold))
                     .foregroundStyle(color)
                     .frame(width: 58, height: 58)
-                    .glassCircle(tint: color.opacity(0.10), interactive: true)
+                    .tonal(Circle(), color, 0.16)
                     .symbolEffect(.bounce, value: tap)
                 Text(title)
                     .font(.system(size: 13, weight: .medium))
@@ -265,7 +266,7 @@ private struct QuickButton: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .sensoryFeedback(.impact(weight: .light), trigger: tap)
     }
 }
@@ -403,7 +404,7 @@ private struct UpcomingCard: View {
     @Environment(Nav.self) private var nav
 
     var body: some View {
-        Button { nav.editing = e } label: {
+        Button { nav.open(e, from: "up-\(e.id)") } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     CatIcon(cat: e.cat, size: 34)
@@ -429,6 +430,7 @@ private struct UpcomingCard: View {
             .surface(22)
         }
         .buttonStyle(.press)
+        .zoomSource("up-\(e.id)")
         .contextMenu {
             Button {
                 store.togglePaid(e)
@@ -478,10 +480,11 @@ private struct RecentSection: View {
                                 .padding(.top, i == 0 ? 14 : 10)
                                 .padding(.bottom, 2)
                         }
-                        Button { nav.editing = e } label: {
+                        Button { nav.open(e, from: "rec-\(e.id)") } label: {
                             EntryRow(e: e, cards: store.config.cartoes)
                         }
                         .buttonStyle(.pressSoft)
+                        .zoomSource("rec-\(e.id)")
                         if i < itens.count - 1 && itens[i + 1].d == e.d { Divider2() }
                     }
                 }

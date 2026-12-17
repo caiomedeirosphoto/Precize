@@ -100,7 +100,7 @@ struct ProfileView: View {
             .foregroundStyle(Theme.text2)
             .padding(.horizontal, 12)
             .frame(height: 28)
-            .glassCapsule()
+            .tonal(Capsule(), statusColor, 0.12)
             .padding(.top, 2)
         }
         .frame(maxWidth: .infinity)
@@ -251,7 +251,7 @@ struct ProfileView: View {
         dismiss()
         Task {
             try? await Task.sleep(nanoseconds: 550_000_000)
-            n.showSaldo = true
+            n.openSaldo()
         }
     }
 
@@ -330,9 +330,9 @@ private struct ProfileSyncRow: View {
                 }
                 .padding(.horizontal, 12)
                 .frame(minWidth: 44, minHeight: 34)
-                .glassCapsule(interactive: true)
+                .tonal(Capsule(), Theme.green, 0.12)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .disabled(store.status == .syncing)
             .accessibilityLabel("Sincronizar agora")
         }
@@ -460,10 +460,10 @@ private struct ProfileTrashView: View {
                                     .font(.system(size: 15, weight: .bold))
                                     .foregroundStyle(Theme.green)
                                     .frame(width: 40, height: 40)
+                                    .tonal(Circle(), Theme.green, 0.12)
                                     .contentShape(Circle())
                             }
-                            .buttonStyle(.plain)
-                            .glassCircle(interactive: true)
+                            .buttonStyle(.press)
                             .accessibilityLabel("Restaurar")
                         }
                         .padding(.horizontal, 14)

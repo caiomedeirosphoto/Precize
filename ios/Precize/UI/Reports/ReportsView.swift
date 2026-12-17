@@ -38,6 +38,7 @@ struct ReportsView: View {
             .background(ScreenBackground())
             .navigationTitle("Relatórios")
             .navigationBarTitleDisplayMode(.large)
+            .shrinkingNavBar()
             .refreshable { await store.pull() }
         }
     }
@@ -533,7 +534,7 @@ private struct RptCalendarSection: View {
                 VStack(spacing: 0) {
                     ForEach(Array(lista.enumerated()), id: \.element.id) { i, e in
                         if i > 0 { Divider2() }
-                        Button { nav.editing = e } label: {
+                        Button { nav.open(e) } label: {
                             EntryRow(e: e, cards: store.config.cartoes)
                         }
                         .buttonStyle(.pressSoft)

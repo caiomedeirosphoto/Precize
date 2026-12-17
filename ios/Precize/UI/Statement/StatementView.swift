@@ -15,7 +15,7 @@ struct StatementView: View {
                 LazyVStack(spacing: 18) {
                     MonthSwitcher(ym: $nav.extratoYM)
                         .padding(.top, 4)
-                    TotalsStrip(t: store.totals(nav.extratoYM), onSaldo: { nav.showSaldo = true })
+                    TotalsStrip(t: store.totals(nav.extratoYM), onSaldo: { nav.openSaldo() })
                     filterChips
                     listContent
                 }
@@ -26,8 +26,10 @@ struct StatementView: View {
             }
             .scrollIndicators(.hidden)
             .background(ScreenBackground())
+            .swipeContainer()
             .navigationTitle("Extrato")
             .navigationBarTitleDisplayMode(.large)
+            .shrinkingNavBar()
             .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Buscar lançamentos")
             .refreshable { await store.pull() }
             .toolbar {
@@ -118,7 +120,7 @@ struct StatementView: View {
         } else {
             ForEach(gs) { g in
                 StmtDaySection(group: g, cards: store.config.cartoes,
-                               onOpen: { e in nav.editing = e },
+                               onOpen: { e in nav.open(e, from: "ext-\(e.id)") },
                                onToggle: { e in togglePaid(e) },
                                onDelete: { e in delete(e) })
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
@@ -188,6 +190,18 @@ private struct StmtDaySection: View {
                         EntryRow(e: e, cards: cards)
                     }
                     .buttonStyle(.pressSoft)
+                    .zoomSource("ext-\(e.id)")
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        Button { onToggle(e) } label: {
+                            Label(e.paid ? "Pendente" : "Pago", systemImage: e.paid ? "clock" : "checkmark.circle")
+                        }
+                        .tint(e.paid ? Theme.yellow : Theme.green)
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) { onDelete(e) } label: {
+                            Label("Apagar", systemImage: "trash")
+                        }
+                    }
                     .contextMenu {
                         Button { onToggle(e) } label: {
                             Label(toggleTitle(e), systemImage: e.paid ? "clock" : "checkmark.circle")

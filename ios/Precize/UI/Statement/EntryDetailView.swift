@@ -89,6 +89,7 @@ struct EntryDetailView: View {
             .sensoryFeedback(.impact(weight: .light), trigger: tick)
         }
         .presentationDetents([.large])
+        .interactiveDismissDisabled(dirty)
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(dirty)
     }
@@ -278,10 +279,10 @@ struct EntryDetailView: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
+                        .tonal(Capsule(), .white, 0.08)
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
-                .glassCapsule(interactive: true)
+                .buttonStyle(.press)
 
                 Button { confirmDelete = true } label: {
                     Label("Apagar", systemImage: "trash")
@@ -289,10 +290,10 @@ struct EntryDetailView: View {
                         .foregroundStyle(Theme.red)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
+                        .tonal(Capsule(), Theme.red, 0.14)
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
-                .glassCapsule(tint: Theme.red.opacity(0.12), interactive: true)
+                .buttonStyle(.press)
             }
             if !original.ts.isEmpty, let d = Clock.date(original.ts) {
                 Text("Lançado em \(d.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(Locale(identifier: "pt_BR"))))")

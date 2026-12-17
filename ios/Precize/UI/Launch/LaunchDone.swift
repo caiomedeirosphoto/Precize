@@ -44,7 +44,7 @@ struct LaunchDone: View {
             withAnimation(.easeOut(duration: 0.55)) { drawn = true }
             withAnimation(.easeOut(duration: 0.9)) { ripple = true }
             withAnimation(Theme.spring.delay(0.18)) { showText = true }
-            try? await Task.sleep(for: .milliseconds(1650))
+            try? await Task.sleep(for: .milliseconds(1400))
             if !touched && !(Demo.isOn && Demo.screen == "registrado") { onClose() }
         }
     }
@@ -66,7 +66,7 @@ struct LaunchDone: View {
             }
             .padding(.horizontal, 14)
             .frame(height: 36)
-            .glassCapsule()
+            .tonal(Capsule(), Theme.green, 0.14)
             .opacity(showText ? 1 : 0)
         }
     }

@@ -140,10 +140,10 @@ struct CategoryPicker: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
+                    .tonal(Capsule(), .white, 0.08)
                     .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
-            .glassCapsule(interactive: true)
+            .buttonStyle(.press)
 
             Button { showEditor = true } label: {
                 Label("Organizar", systemImage: "arrow.up.arrow.down")
@@ -151,10 +151,10 @@ struct CategoryPicker: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
+                    .tonal(Capsule(), .white, 0.08)
                     .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
-            .glassCapsule(interactive: true)
+            .buttonStyle(.press)
         }
     }
 
@@ -313,6 +313,10 @@ struct CategoryEditor: View {
         .onChange(of: tipo) { _, novo in
             withAnimation(Theme.snappy) { list = store.config.cats(novo) }
         }
+        .onChange(of: store.config.cats(tipo)) { _, atual in
+            // chegou mudança da nuvem (ou nossa): a lista da tela acompanha
+            if atual != list { withAnimation(Theme.snappy) { list = atual } }
+        }
         .alert("Nova categoria", isPresented: $showAdd) {
             TextField("Nome da categoria", text: $addText)
             Button("Cancelar", role: .cancel) { addText = "" }
@@ -336,9 +340,10 @@ struct CategoryEditor: View {
 
     private func save() {
         let k = tipo
+        let was = store.config.cats(k)
         let l = list
         store.editConfig(["cats"]) { cfg in
-            cfg.setCats(k, l)
+            cfg.setCats(k, Merge.list(was: was, mine: l, theirs: cfg.cats(k)))
         }
         changed += 1
     }
@@ -369,11 +374,12 @@ struct CategoryEditor: View {
         guard !novo.isEmpty, novo != old else { return }
         guard !list.contains(where: { $0 != old && catPickerFold($0) == catPickerFold(novo) }) else { return }
         guard let i = list.firstIndex(of: old) else { return }
+        let was = store.config.cats(tipo)
         list[i] = novo
         let k = tipo
         let l = list
         store.editConfig(["cats", "budgets", "fixos"]) { cfg in
-            cfg.setCats(k, l)
+            cfg.setCats(k, Merge.list(was: was, mine: l, theirs: cfg.cats(k)))
             var b = cfg.raw["budgets"]?.object ?? [:]
             if let v = b[old] {
                 b.removeValue(forKey: old)

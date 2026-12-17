@@ -173,6 +173,8 @@ enum Http {
         let resp: URLResponse
         do {
             (data, resp) = try await session.data(for: req)
+        } catch let e as URLError where e.code == .cancelled {
+            throw CancellationError()
         } catch {
             throw NetError.offline
         }
@@ -217,12 +219,31 @@ enum Firestore {
         var s = try await AuthClient.shared.token()
         guard s.uid == uid else { throw NetError.accountChanged }
         do {
-            return try await Http.json(url("users/\(uid)/" + path, query: query), method: method, body: body, token: s.idToken)
+            return try await Http.json(url(docPath(uid, path), query: query), method: method, body: body, token: s.idToken)
         } catch NetError.unauthorized {
             s = try await AuthClient.shared.token(force: true)
             guard s.uid == uid else { throw NetError.accountChanged }
-            return try await Http.json(url("users/\(uid)/" + path, query: query), method: method, body: body, token: s.idToken)
+            return try await Http.json(url(docPath(uid, path), query: query), method: method, body: body, token: s.idToken)
         }
+    }
+
+    /// `months/2026-12` → users/{uid}/months/2026-12; `:runQuery` → users/{uid}:runQuery
+    static func docPath(_ uid: String, _ path: String) -> String {
+        path.hasPrefix(":") ? "users/\(uid)" + path : "users/\(uid)/" + path
+    }
+
+    /// Só os meses gravados depois de `since` (consulta simples por um campo: o Firestore indexa sozinho)
+    static func changedMonths(since: String, uid: String) async throws -> [FireDoc] {
+        let q: JSON = .object(["structuredQuery": .object([
+            "from": .array([.object(["collectionId": .string("months")])]),
+            "where": .object(["fieldFilter": .object([
+                "field": .object(["fieldPath": .string("updatedAt")]),
+                "op": .string("GREATER_THAN"),
+                "value": .object(["stringValue": .string(since)])
+            ])])
+        ])])
+        let j = try await call(":runQuery", uid: uid, method: "POST", body: q)
+        return (j.array ?? []).compactMap { r in r["document"].flatMap { doc($0) } }
     }
 
     static func get(_ path: String, uid: String) async throws -> FireDoc? {

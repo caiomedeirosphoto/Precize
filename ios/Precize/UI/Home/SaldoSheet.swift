@@ -55,7 +55,7 @@ struct SaldoSheet: View {
                         }
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .glassCard(18, tint: (d == 0 ? Theme.green : Theme.yellow).opacity(0.10))
+                        .tonal(RoundedRectangle(cornerRadius: 18, style: .continuous), d == 0 ? Theme.green : Theme.yellow, 0.12)
                         .transition(.blurReplace)
                     } else if store.config.saldo == nil {
                         Text("Depois, é só voltar aqui de vez em quando para conferir se bate.")

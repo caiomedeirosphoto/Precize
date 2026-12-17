@@ -34,6 +34,7 @@ struct MainTabs: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.scenePhase) private var phase
+    @Namespace private var zoom
 
     private var selection: Binding<AppTab> {
         Binding(
@@ -44,6 +45,15 @@ struct MainTabs: View {
         )
     }
 
+    /// iOS 27: o "+" vira a aba de destaque de verdade (separada à direita, com estilo próprio).
+    /// No iOS 26 usa o lugar da busca, que fica no mesmo canto.
+    private var addRole: TabRole {
+        #if compiler(>=6.4)
+        if #available(iOS 27, *) { return .prominent }
+        #endif
+        return .search
+    }
+
     var body: some View {
         @Bindable var nav = nav
         TabView(selection: selection) {
@@ -51,8 +61,9 @@ struct MainTabs: View {
             Tab("Extrato", systemImage: "list.bullet.rectangle.portrait.fill", value: AppTab.extrato) { StatementView() }
             Tab("Relatórios", systemImage: "chart.pie.fill", value: AppTab.relatorios) { ReportsView() }
             Tab("Planejar", systemImage: "target", value: AppTab.planejar) { PlanView() }
-            Tab("Lançar", systemImage: "plus", value: AppTab.add, role: .search) { Color.clear }
+            Tab("Lançar", systemImage: "plus", value: AppTab.add, role: addRole) { Color.clear }
         }
+        .environment(\.zoomNS, zoom)
         .tint(Theme.green)
         .tabBarMinimizeBehavior(.onScrollDown)
         .sensoryFeedback(.selection, trigger: nav.tab)
@@ -61,6 +72,7 @@ struct MainTabs: View {
         }
         .sheet(item: $nav.editing) { e in
             EntryDetailView(entry: e)
+                .zoomTransition(nav.zoomSource, in: zoom)
         }
         .sheet(isPresented: $nav.showProfile) {
             ProfileView()
@@ -68,6 +80,7 @@ struct MainTabs: View {
         .sheet(isPresented: $nav.showSaldo) {
             SaldoSheet()
                 .presentationDetents([.medium, .large])
+                .zoomTransition(nav.saldoSource, in: zoom)
         }
         .overlay(alignment: .top) { ToastView() }
         .onChange(of: phase) { _, p in
@@ -78,7 +91,7 @@ struct MainTabs: View {
             // sem "ouvinte" em tempo real pelo REST: confere a nuvem de tempos em tempos enquanto o app está aberto
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
-                if phase == .active { await store.pull() }
+                if phase == .active { await store.pull(full: false) }
             }
         }
         .task { await DemoDirector.run(store: store, nav: nav) }
@@ -97,14 +110,14 @@ enum DemoDirector {
         case "entry":
             nav.tab = .extrato
             try? await Task.sleep(nanoseconds: 1_200_000_000)
-            nav.editing = store.recentes(3).first
+            if let e = store.recentes(3).first { nav.open(e) }
         case "relatorios", "rel-mes", "rel-cal", "rel-pag": nav.tab = .relatorios
         case "planejar": nav.tab = .planejar; nav.planSection = .limites
         case "plan-cartoes": nav.tab = .planejar; nav.planSection = .cartoes
         case "plan-fixas": nav.tab = .planejar; nav.planSection = .fixas
         case "plan-metas": nav.tab = .planejar; nav.planSection = .metas
         case "perfil": nav.showProfile = true
-        case "saldo": nav.showSaldo = true
+        case "saldo": nav.openSaldo()
         case "lancar", "lancar2", "cats", "detalhes", "registrado": nav.openLaunch(.out)
         case "toast":
             nav.show("Saída de R$ 38,90", action: {})
@@ -165,7 +178,7 @@ struct ToastView: View {
                 .padding(.leading, 16)
                 .padding(.trailing, t.action == nil ? 18 : 7)
                 .frame(minHeight: 46)
-                .glassCapsule(tint: Color.black.opacity(0.42))
+                .glassCapsule()
                 .padding(.horizontal, 16)
                 .offset(y: min(0, drag))
                 .gesture(
