@@ -61,7 +61,6 @@ struct MainTabs: View {
             EntryDetailView(entry: e)
                 .tint(Theme.green)
                 .toggleStyle(SoftToggleStyle())
-                .zoomTransition(nav.zoomSource, in: zoom)
         }
         .sheet(isPresented: $nav.showProfile) {
             ProfileView().tint(Theme.green).toggleStyle(SoftToggleStyle())
@@ -69,7 +68,6 @@ struct MainTabs: View {
         .sheet(isPresented: $nav.showSaldo) {
             SaldoSheet()
                 .tint(Theme.green)
-                .zoomTransition(nav.saldoSource, in: zoom)
         }
         .overlay(alignment: .top) { ToastView() }
         .onChange(of: phase) { _, p in

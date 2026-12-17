@@ -76,7 +76,7 @@ enum Cats {
         "Transportation": ("#22C3B5", "car.fill"), "Health": ("#34C759", "heart.fill"), "Entertainment": ("#9B6BFF", "gamecontroller.fill"),
         "Subscriptions": ("#F5B83D", "arrow.triangle.2.circlepath"), "Salary": ("#2FD889", "banknote.fill"), "Other": ("#8E8E93", "square.grid.2x2.fill")
     ]
-    private static let palette = ["#8FA2F7", "#7CCFB5", "#EDB47E", "#BC9BF2", "#EE8C86", "#85BDE3", "#DCC774", "#A9C68F", "#E9A1C0", "#9FAABA", "#8ACB9E", "#CFA58A"]
+    private static let palette = ["#7489F6", "#4FCBB2", "#F2A160", "#A985F5", "#F27575", "#5EB1EC", "#E9C653", "#93C76D", "#EC89B5", "#9CA7BA", "#5ECC8C", "#D69962"]
     private static let keywords: [(String, String)] = [
         ("comida", "fork.knife"), ("aliment", "fork.knife"), ("restaur", "fork.knife"), ("mercad", "cart.fill"), ("carro", "car.fill"),
         ("uber", "car.fill"), ("gasol", "fuelpump.fill"), ("saúde", "heart.fill"), ("médic", "stethoscope"), ("academ", "dumbbell.fill"),
@@ -107,13 +107,13 @@ enum Cats {
         return CatStyle(color: Color(hex: hex), symbol: outline(symbol))
     }
 
-    /// cores vivas do mapa antigo trocadas pelos tons suaves da paleta
+    /// cores do mapa antigo trocadas pelos tons da paleta (vivos na medida, sem neon)
     private static let soft: [String: String] = [
-        "#FF4D6D": "#EE8C86", "#2FD889": "#8ACB9E", "#5B7CFA": "#8FA2F7", "#22C3B5": "#7CCFB5", "#34C759": "#A9C68F",
-        "#9B6BFF": "#BC9BF2", "#F5B83D": "#DCC774", "#3B9BFF": "#85BDE3", "#FF7A45": "#EDB47E", "#14B8A6": "#7CCFB5",
-        "#EC4899": "#E9A1C0", "#F59E0B": "#EDB47E", "#06B6D4": "#85BDE3", "#F43F5E": "#EE8C86", "#94A3B8": "#9FAABA",
-        "#8E8E93": "#9FAABA", "#34D399": "#8ACB9E", "#60A5FA": "#85BDE3", "#A3E635": "#A9C68F", "#F97316": "#EDB47E",
-        "#EAB308": "#DCC774", "#A855F7": "#BC9BF2", "#3B82F6": "#8FA2F7", "#C08457": "#CFA58A"
+        "#FF4D6D": "#F27575", "#2FD889": "#5ECC8C", "#5B7CFA": "#7489F6", "#22C3B5": "#4FCBB2", "#34C759": "#93C76D",
+        "#9B6BFF": "#A985F5", "#F5B83D": "#E9C653", "#3B9BFF": "#5EB1EC", "#FF7A45": "#F2A160", "#14B8A6": "#4FCBB2",
+        "#EC4899": "#EC89B5", "#F59E0B": "#F2A160", "#06B6D4": "#5EB1EC", "#F43F5E": "#F27575", "#94A3B8": "#9CA7BA",
+        "#8E8E93": "#9CA7BA", "#34D399": "#5ECC8C", "#60A5FA": "#5EB1EC", "#A3E635": "#93C76D", "#F97316": "#F2A160",
+        "#EAB308": "#E9C653", "#A855F7": "#A985F5", "#3B82F6": "#7489F6", "#C08457": "#D69962"
     ]
 
     /// Versão vazada do símbolo (o app usa ícones de contorno; preenchido só no que está selecionado)
