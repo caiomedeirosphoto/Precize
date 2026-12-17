@@ -1,13 +1,14 @@
 import SwiftUI
 import UIKit
 
-/// Conferir o saldo com o banco: o app passa a acompanhar a partir do valor real
+/// Ajustar o saldo: abre já com o teclado, em vidro líquido nativo.
+/// A diferença para o que o app tinha entra no histórico como "Ajuste de saldo".
 struct SaldoSheet: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.dismiss) private var dismiss
     @State private var texto = ""
-    @State private var preparado = false
+    @State private var confirmarParar = false
     @FocusState private var foco: Bool
 
     private var valor: Int? { Fmt.parse(texto) }
@@ -16,128 +17,130 @@ struct SaldoSheet: View {
         guard let v = valor, let e = esperado else { return nil }
         return v - e
     }
+    private var primeiraVez: Bool { esperado == nil }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("Abra o app do banco e veja quanto você tem agora. O Precize usa esse valor para acompanhar o seu saldo daqui pra frente.")
-                        .font(.app(15)).tracking(-0.15)
-                        .foregroundStyle(Theme.text2)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "wallet.bifold")
-                                .font(.system(size: 13, weight: .semibold))
-                            Text("Saldo de hoje")
-                                .font(.app(13, .semibold))
-                        }
-                        .foregroundStyle(Theme.text2)
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("R$").font(.app(22, .semibold)).tracking(-0.44).foregroundStyle(Theme.text2)
-                            TextField("0,00", text: $texto)
-                                .keyboardType(.decimalPad)
-                                .font(.app(40, .bold)).tracking(-0.8)
-                                .foregroundStyle(.white)
-                                .focused($foco)
-                        }
-                        if let e = esperado {
-                            Text("O app calcula \(Fmt.money(e)) para hoje")
-                                .font(.app(13, .medium))
-                                .foregroundStyle(Theme.text3)
-                        }
-                    }
-                    .padding(20)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .surface()
-                    .contentShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
-                    .onTapGesture { foco = true }
-
-                    if let d = diferenca {
-                        HStack(spacing: 12) {
-                            NeutralIcon(symbol: d == 0 ? "checkmark" : "arrow.left.arrow.right",
-                                        size: 34, tint: d == 0 ? Theme.green : Theme.yellow)
-                            Text(d == 0 ? "Bateu certinho com o que o app tinha." :
-                                    "A diferença é de \(Fmt.money(abs(d))) a \(d > 0 ? "mais" : "menos"). Ao salvar, dá para lançar um ajuste.")
-                                .font(.app(14)).tracking(-0.14)
-                                .foregroundStyle(.white)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .contentTransition(.opacity)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .surface()
-                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
-                    } else if store.config.saldo == nil {
-                        Text("Depois, é só voltar aqui de vez em quando para conferir se bate.")
-                            .font(.app(13))
-                            .foregroundStyle(Theme.text3)
-                            .padding(.horizontal, 4)
-                    }
-
-                    PrimaryButton(title: "Salvar saldo", symbol: "checkmark", enabled: valor != nil) { salvar() }
-                        .padding(.top, 4)
-
-                    if store.config.saldo != nil {
-                        Button(role: .destructive) {
-                            store.editConfig(["saldo"]) { $0.setSaldo(nil) }
-                            nav.show("Paramos de acompanhar o saldo", symbol: "info.circle.fill", tint: Theme.text2)
-                            dismiss()
-                        } label: {
-                            Text("Parar de acompanhar o saldo")
-                                .font(.app(15, .semibold)).tracking(-0.15)
-                                .foregroundStyle(Theme.red)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 50)
-                                .tonal(Capsule(), Theme.red, 0.1)
-                                .contentShape(Capsule())
-                        }
-                        .buttonStyle(.press)
-                    }
-                }
-                .padding(Theme.pad)
-                .animation(Theme.spring, value: diferenca)
+        VStack(spacing: 0) {
+            header
+            VStack(spacing: 14) {
+                amountField
+                info
             }
-            .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.interactively)
-            .background(ScreenBackground())
-            .navigationTitle(store.config.saldo == nil ? "Informar saldo" : "Conferir saldo")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel("Fechar")
+            .padding(.top, 18)
+            Spacer(minLength: 16)
+            PrimaryButton(title: primeiraVez ? "Salvar saldo" : "Ajustar saldo", symbol: "checkmark",
+                          enabled: valor != nil && diferenca != 0) { salvar() }
+            if !primeiraVez {
+                Button { confirmarParar = true } label: {
+                    Text("Parar de acompanhar o saldo")
+                        .font(.app(13, .semibold))
+                        .foregroundStyle(Theme.text3)
+                        .frame(height: 36)
+                        .contentShape(Rectangle())
                 }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("OK") { foco = false }
-                        .fontWeight(.semibold)
-                }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
             }
         }
+        .padding(.horizontal, Theme.pad)
+        .padding(.top, 14)
+        .padding(.bottom, 10)
+        .animation(Theme.spring, value: diferenca)
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+        .confirmDialog("Parar de acompanhar o saldo?", isPresented: $confirmarParar,
+                       message: "O Início volta a somar só o que entrou e saiu.", confirmTitle: "Parar",
+                       symbol: "wallet.bifold") {
+            store.editConfig(["saldo"]) { $0.setSaldo(nil) }
+            nav.show("Paramos de acompanhar o saldo", symbol: "info.circle.fill", tint: Theme.text2)
+            dismiss()
+        }
         .onAppear {
-            guard !preparado else { return }
-            preparado = true
-            if let e = esperado { texto = Fmt.money(e).replacingOccurrences(of: "R$ ", with: "").replacingOccurrences(of: "−", with: "-") }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { if !Demo.isOn { foco = true } }
+            guard !Demo.isOn else { return }
+            foco = true
+            // garante o teclado mesmo se a folha ainda estiver subindo
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { foco = true }
+        }
+    }
+
+    private var header: some View {
+        ZStack {
+            Text(primeiraVez ? "Informar saldo" : "Ajustar saldo")
+                .font(.app(17, .semibold)).tracking(-0.17)
+                .foregroundStyle(.white)
+            HStack {
+                GlassIconButton(symbol: "xmark", size: 40, label: "Fechar") { dismiss() }
+                Spacer()
+            }
+        }
+    }
+
+    private var amountField: some View {
+        VStack(spacing: 6) {
+            Text(primeiraVez ? "Quanto tem na conta agora?" : "Saldo real da conta")
+                .font(.app(13, .semibold))
+                .foregroundStyle(Theme.text2)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("R$").font(.app(24, .semibold)).foregroundStyle(Theme.text2)
+                TextField(esperado.map { Fmt.money($0).replacingOccurrences(of: "R$ ", with: "") } ?? "0,00", text: $texto)
+                    .keyboardType(.decimalPad)
+                    .font(.app(46, .bold)).tracking(-0.92)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .fixedSize()
+                    .focused($foco)
+                    .accessibilityLabel("Saldo real da conta")
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture { foco = true }
+        }
+    }
+
+    @ViewBuilder private var info: some View {
+        if let e = esperado {
+            if let d = diferenca {
+                HStack(spacing: 8) {
+                    Image(systemName: d == 0 ? "checkmark.circle.fill" : (d > 0 ? "arrow.down.left.circle.fill" : "arrow.up.right.circle.fill"))
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(d == 0 ? Theme.green : (d > 0 ? Theme.green : Theme.red))
+                    Text(d == 0 ? "Igual ao que o app tem" :
+                            "\(d > 0 ? "+" : "−")\(Fmt.money(abs(d))) entra no histórico como Ajuste de saldo")
+                        .font(.app(13, .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                        .contentTransition(.interpolate)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(Capsule().fill(Color.white.opacity(0.08)))
+                .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            } else {
+                Text("O app tem \(Fmt.money(e)) agora. Digite o valor do banco.")
+                    .font(.app(13, .medium))
+                    .foregroundStyle(Theme.text3)
+            }
+        } else {
+            Text("O Precize acompanha o saldo a partir desse valor.")
+                .font(.app(13, .medium))
+                .foregroundStyle(Theme.text3)
         }
     }
 
     private func salvar() {
         guard let v = valor else { return }
-        let tinha = esperado != nil
-        let dif = store.informarSaldo(v)
+        let primeira = primeiraVez
+        let ajuste = store.ajustarSaldo(v)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        foco = false
         dismiss()
-        if tinha && dif != 0 {
-            nav.show("Saldo guardado. Diferença de \(Fmt.money(abs(dif)))", symbol: "checkmark.circle.fill", actionLabel: "Lançar ajuste") {
-                store.lancarAjuste(dif)
-                nav.show("Ajuste de \(Fmt.money(abs(dif))) lançado")
+        if let a = ajuste {
+            nav.show("Ajuste de \(a.kind == .in ? "+" : "−")\(Fmt.money(a.v)) lançado", symbol: "checkmark.circle.fill") {
+                store.remove(a)
             }
         } else {
-            nav.show("Saldo guardado")
+            nav.show(primeira ? "Saldo guardado" : "Saldo já estava certinho")
         }
     }
 }

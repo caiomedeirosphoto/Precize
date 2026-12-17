@@ -161,20 +161,7 @@ struct LaunchView: View {
         HStack {
             GlassIconButton(symbol: "xmark", label: "Fechar") { dismiss() }
             Spacer()
-            Button { openDetails() } label: {
-                HStack(spacing: 7) {
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 14, weight: .semibold))
-                    Text("Mais detalhes")
-                        .font(.app(15, .semibold)).tracking(-0.15)
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 16)
-                .frame(height: 44)
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .glassCapsule(interactive: true)
+            GlassIconButton(symbol: "ic-filtro", label: "Mais detalhes") { openDetails() }
         }
     }
 
@@ -226,19 +213,20 @@ struct LaunchView: View {
         return draft.parcelas > 1 ? "\(m) \(draft.parcelas)x" : m
     }
 
-    /// "Hoje · Pix · Pago ⌄": neutra; pendente ganha um pontinho amarelo
+    /// "📅 Hoje · ⚡ Pix · Pago ⌄": ícones discretos e o status em verde (pendente em amarelo)
     private var infoLine: some View {
         Button { openDetails() } label: {
-            HStack(spacing: 7) {
+            HStack(spacing: 6) {
+                Glyph(symbol: "ic-fixas", size: 15)
                 Text(dateLabel)
                 dot
+                Image(systemName: Methods.symbol(draft.met))
+                    .font(.system(size: 12, weight: .semibold))
+                    .contentTransition(.symbolEffect(.replace))
                 Text(metLabel)
                 dot
-                if !draft.paid {
-                    Circle().fill(Theme.yellow).frame(width: 6, height: 6)
-                        .transition(.scale.combined(with: .opacity))
-                }
                 Text(paidLabel)
+                    .foregroundStyle(draft.paid ? Theme.green : Theme.yellow)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(Theme.text3)

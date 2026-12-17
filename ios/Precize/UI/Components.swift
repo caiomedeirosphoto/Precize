@@ -17,11 +17,12 @@ extension View {
     func glassCard(_ radius: CGFloat = Theme.radius, tint: Color? = nil, interactive: Bool = false) -> some View {
         glass(RoundedRectangle(cornerRadius: radius, style: .continuous), tint: tint, interactive: interactive)
     }
+    /// Controles flutuantes: vidro claro (transparente) do sistema
     func glassCapsule(tint: Color? = nil, interactive: Bool = false) -> some View {
-        glass(Capsule(), tint: tint, interactive: interactive)
+        glass(Capsule(), tint: tint, interactive: interactive, clear: true)
     }
     func glassCircle(tint: Color? = nil, interactive: Bool = false) -> some View {
-        glass(Circle(), tint: tint, interactive: interactive)
+        glass(Circle(), tint: tint, interactive: interactive, clear: true)
     }
     /// Superfície tonal (camada de conteúdo, sem vidro): cor suave + borda fina.
     /// Vidro fica só nos controles que flutuam; dentro de folhas e no conteúdo usa isto.

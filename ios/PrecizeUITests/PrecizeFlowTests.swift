@@ -97,6 +97,8 @@ final class PrecizeFlowTests: XCTestCase {
         app.swipeDown(velocity: .fast); pause(0.6)
 
         // saldo
-        tapButton("Saldo"); pause(1.0); shot("saldo")
+        let card = app.buttons["saldo-card"].firstMatch
+        if card.waitForExistence(timeout: 3) { card.tap() } else { tapButton("Saldo em conta") }
+        pause(1.2); shot("saldo")
     }
 }

@@ -69,7 +69,6 @@ struct MainTabs: View {
         .sheet(isPresented: $nav.showSaldo) {
             SaldoSheet()
                 .tint(Theme.green)
-                .presentationDetents([.medium, .large])
                 .zoomTransition(nav.saldoSource, in: zoom)
         }
         .overlay(alignment: .top) { ToastView() }

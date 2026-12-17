@@ -428,21 +428,25 @@ final class Store {
         schedulePush()
     }
 
-    /// Guarda o saldo real da conta; devolve a diferença para o que o app esperava
+    /// Ajusta o saldo para o valor real da conta.
+    /// Primeira vez: só guarda o ponto de partida. Depois: lança a diferença no histórico
+    /// como "Ajuste de saldo" (o ponto de partida não muda, então nada é contado em dobro
+    /// e a web calcula igual). Devolve o lançamento criado, para poder desfazer.
     @discardableResult
-    func informarSaldo(_ v: Int) -> Int {
-        let esperado = saldoHoje
-        editConfig(["saldo"]) { $0.setSaldo(v) }
-        return esperado.map { v - $0 } ?? 0
-    }
-
-    func lancarAjuste(_ dif: Int) {
+    func ajustarSaldo(_ v: Int) -> Entry? {
+        guard let esperado = saldoHoje else {
+            editConfig(["saldo"]) { $0.setSaldo(v) }
+            return nil
+        }
+        let dif = v - esperado
+        guard dif != 0 else { return nil }
         let entrada = dif > 0
         let cats = config.cats(entrada ? .in : .out)
         let cat = cats.first(where: { $0 == "Outros" || $0 == "Other" }) ?? cats.first ?? "Outros"
         let e = Entry.new(kind: entrada ? .in : .out, v: abs(dif), desc: "Ajuste de saldo", cat: cat, met: config.mets.first ?? "",
-                          paid: true, d: Clock.today(), obs: "Lançado ao conferir o saldo")
+                          paid: true, d: Clock.today(), obs: "Ajustado ao conferir o saldo")
         add(e)
+        return e
     }
 
     /// No começo de cada mês as contas fixas entram sozinhas como pendentes (uma vez só, mesmo id do web)

@@ -486,6 +486,7 @@ private struct PlanBudgetSheet: View {
             }
         }
         .tint(Theme.green)
+        .scrollContentBackground(.hidden)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
@@ -740,6 +741,7 @@ private struct PlanCardSheet: View {
         .confirmDialog("Apagar este cartão?", isPresented: $confirmDelete,
                        message: "Os lançamentos continuam no extrato.") { delete() }
         .tint(Theme.green)
+        .scrollContentBackground(.hidden)
         .presentationDragIndicator(.visible)
     }
 
@@ -889,6 +891,7 @@ private struct PlanAutoToggle: View {
             }
         }
         .tint(Theme.green)
+        .scrollContentBackground(.hidden)
         .padding(14)
         .surface()
         .sensoryFeedback(.selection, trigger: s.config.autoFixos)
@@ -1035,6 +1038,7 @@ private struct PlanFixedSheet: View {
         .confirmDialog(kind == .in ? "Apagar esta entrada fixa?" : "Apagar esta conta fixa?", isPresented: $confirmDelete,
                        message: "O que já foi lançado continua no extrato.") { delete() }
         .tint(Theme.green)
+        .scrollContentBackground(.hidden)
         .presentationDragIndicator(.visible)
     }
 
@@ -1283,6 +1287,7 @@ private struct PlanGoalSheet: View {
         .confirmDialog("Apagar esta meta?", isPresented: $confirmDelete,
                        message: "Dá para desfazer logo em seguida.") { delete() }
         .tint(Theme.green)
+        .scrollContentBackground(.hidden)
         .presentationDragIndicator(.visible)
     }
 
@@ -1406,6 +1411,7 @@ private struct PlanDepositSheet: View {
             }
         }
         .tint(Theme.green)
+        .scrollContentBackground(.hidden)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .sensoryFeedback(.success, trigger: sucesso)

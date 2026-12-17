@@ -10,7 +10,6 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 26) {
                         HomeHeader()
                         BalanceCard()
-                        QuickActions()
                         RecentSection()
                         MonthSpendCard()
                         UpcomingSection()
@@ -180,7 +179,8 @@ private struct BalanceCard: View {
         }
         .buttonStyle(.pressSoft)
         .zoomSource("saldo-card")
-        .accessibilityHint("Toque para conferir o saldo com o banco")
+        .accessibilityHint("Toque para ajustar o saldo")
+        .accessibilityIdentifier("saldo-card")
     }
 
     private func subtitle(_ t: Totals) -> String {
@@ -244,52 +244,6 @@ private struct BalanceBackground: View {
                 lineWidth: 0.7
             )
         )
-    }
-}
-
-// MARK: - Atalhos
-
-private struct QuickActions: View {
-    @Environment(Nav.self) private var nav
-
-    var body: some View {
-        HStack(spacing: 0) {
-            QuickButton(title: "Saída", symbol: "ic-saida", color: Theme.red) { nav.openLaunch(.out) }
-            QuickButton(title: "Entrada", symbol: "ic-entrada", color: Theme.green) { nav.openLaunch(.in) }
-            QuickButton(title: "Saldo", symbol: "ic-saldo", color: Theme.blue) { nav.openSaldo() }
-            QuickButton(title: "Fixas", symbol: "ic-fixas", color: Theme.yellow) {
-                nav.planSection = .fixas
-                nav.tab = .planejar
-            }
-        }
-    }
-}
-
-private struct QuickButton: View {
-    let title: String
-    let symbol: String
-    let color: Color
-    let action: () -> Void
-    @State private var tap = 0
-
-    var body: some View {
-        Button {
-            tap += 1
-            action()
-        } label: {
-            VStack(spacing: 8) {
-                TintIcon(symbol: symbol, size: 58, color: color)
-                    .symbolEffect(.bounce, value: tap)
-                Text(title)
-                    .font(.app(13, .medium))
-                    .foregroundStyle(Theme.text2)
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.press)
-        .sensoryFeedback(.impact(weight: .light), trigger: tap)
-        .accessibilityLabel(title)
     }
 }
 
