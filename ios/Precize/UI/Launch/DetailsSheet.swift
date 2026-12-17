@@ -407,6 +407,7 @@ private struct DetailsSegmented<T: Hashable>: View {
 }
 
 /// Valores da folha ao abrir (para o X desfazer)
+@MainActor
 private struct DetailsSnapshot {
     let d: String
     let met: String
