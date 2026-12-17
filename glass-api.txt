@@ -1,0 +1,39 @@
+10506:extension SwiftUI.PrimitiveButtonStyle where Self == SwiftUI.GlassButtonStyle {
+10507:  @export(implementation) nonisolated public static var glass: SwiftUI.GlassButtonStyle {
+10510:  nonisolated public static func glass(_ glass: SwiftUICore.Glass) -> Self
+10515:nonisolated public struct GlassButtonStyle : SwiftUI.PrimitiveButtonStyle, ~Swift.Sendable {
+10518:  nonisolated public init(_ glass: SwiftUICore.Glass)
+10519:  nonisolated public func makeBody(configuration: SwiftUI.GlassButtonStyle.Configuration) -> some SwiftUICore.View
+10523:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI16GlassButtonStyleV8makeBody13configurationQrAA09PrimitivedE13ConfigurationV_tF", 0) __
+10528:nonisolated public struct GlassButtonStyle : SwiftUI.PrimitiveButtonStyle {
+10531:  nonisolated public init(_ glass: SwiftUICore.Glass)
+10532:  nonisolated public func makeBody(configuration: SwiftUI.GlassButtonStyle.Configuration) -> some SwiftUICore.View
+10536:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI16GlassButtonStyleV8makeBody13configurationQrAA09PrimitivedE13ConfigurationV_tF", 0) __
+10541:extension SwiftUI.PrimitiveButtonStyle where Self == SwiftUI.GlassProminentButtonStyle {
+10542:  @export(implementation) @_Concurrency.MainActor @preconcurrency public static var glassProminent: SwiftUI.GlassProminentButtonStyle {
+10549:nonisolated public struct GlassProminentButtonStyle : SwiftUI.PrimitiveButtonStyle, ~Swift.Sendable {
+10551:  nonisolated public func makeBody(configuration: SwiftUI.GlassProminentButtonStyle.Configuration) -> some SwiftUICore.View
+10555:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI25GlassProminentButtonStyleV8makeBody13configurationQrAA09PrimitiveeF13ConfigurationV_tF", 0) __
+10560:nonisolated public struct GlassProminentButtonStyle : SwiftUI.PrimitiveButtonStyle {
+10562:  nonisolated public func makeBody(configuration: SwiftUI.GlassProminentButtonStyle.Configuration) -> some SwiftUICore.View
+10566:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI25GlassProminentButtonStyleV8makeBody13configurationQrAA09PrimitiveeF13ConfigurationV_tF", 0) __
+9594:public struct Glass : Swift::Equatable, Swift::Sendable {
+9595:  public static var regular: SwiftUICore::Glass {
+9598:  public static var clear: SwiftUICore::Glass {
+9601:  public static var identity: SwiftUICore::Glass {
+9604:  public func tint(_ color: SwiftUICore::Color?) -> SwiftUICore::Glass
+9605:  public func interactive(_ isEnabled: Swift::Bool = true) -> SwiftUICore::Glass
+9606:  public static func == (a: SwiftUICore::Glass, b: SwiftUICore::Glass) -> Swift::Bool
+9611:  nonisolated public func glassEffect(_ glass: SwiftUICore::Glass = .regular, in shape: some Shape = DefaultGlassEffectShape()) -> some SwiftUICore::View
+9616:public struct DefaultGlassEffectShape : SwiftUICore::Shape {
+9631:  public typealias Body = SwiftUICore::_ShapeView<SwiftUICore::DefaultGlassEffectShape, SwiftUICore::ForegroundStyle>
+9635:@_Concurrency::MainActor @preconcurrency public struct GlassEffectContainer<Content> : SwiftUICore::View where Content : SwiftUICore::View {
+9642:  public typealias Body = @_opaqueReturnTypeOf("$s7SwiftUI20GlassEffectContainerV4bodyQrvp", 0) __<Content>
+9647:  @_Concurrency::MainActor @preconcurrency public func glassEffectUnion(id: (some (Hashable & Sendable))?, namespace: SwiftUICore::Namespace.SwiftUICore::ID) -> some SwiftUICore::View
+9653:  nonisolated public func glassEffectID(_ id: (some (Hashable & Sendable))?, in namespace: SwiftUICore::Namespace.SwiftUICore::ID) -> some SwiftUICore::View
+9658:public struct GlassEffectTransition : Swift::Sendable {
+9659:  public static var matchedGeometry: SwiftUICore::GlassEffectTransition {
+9662:  public static var materialize: SwiftUICore::GlassEffectTransition {
+9665:  public static var identity: SwiftUICore::GlassEffectTransition {
+9672:  @_Concurrency::MainActor @preconcurrency public func glassEffectTransition(_ transition: SwiftUICore::GlassEffectTransition) -> some SwiftUICore::View
+26771:extension SwiftUICore::GlassEffectContainer : Swift::Sendable {}

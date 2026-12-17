@@ -1,0 +1,692 @@
+Command line invocation:
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/xcodebuild test -project Precize.xcodeproj -scheme Precize -destination id=63454029-DABE-4999-95A6-CF1CF8BEAE8C -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'PrecizeUITests' in project 'Precize'
+        ➜ Explicit dependency on target 'Precize' in project 'Precize'
+    Target 'Precize' in project 'Precize' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/Precize/Precize/ios/Precize/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: 19665d8abcb4af94942e5cb35e16ce02
+Build description path: /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/XCBuildData/19665d8abcb4af94942e5cb35e16ce02.xcbuilddata
+ClangStatCache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /Users/runner/work/Precize/Precize/ios/build/sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /Users/runner/work/Precize/Precize/ios/build/sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/empty-PrecizeUITests.plist (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/empty-PrecizeUITests.plist
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/ProductTypeInfoPlistAdditions.plist (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests.hmap (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests.DependencyStaticMetadataFileList (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests.DependencyMetadataFileList (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-project-headers.hmap (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-own-target-headers.hmap (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-generated-files.hmap (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-all-target-headers.hmap (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-all-non-framework-target-headers.hmap (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests_const_extract_protocols.json (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.SwiftFileList (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.SwiftConstValuesFileList (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.LinkFileList (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-OutputFileMap.json (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-OutputFileMap.json
+
+MkDir /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /bin/mkdir -p /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest
+
+SwiftMergeGeneratedHeaders /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/DerivedSources/Precize-Swift.h /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize-Swift.h (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize-Swift.h -o /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/DerivedSources/Precize-Swift.h
+
+Ld /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/__preview.dylib normal (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -dynamiclib -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -install_name @rpath/Precize.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize_dependency_info.dat -o /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/__preview.dylib
+
+Copy /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.swiftmodule (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.swiftmodule /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.swiftdoc (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.swiftdoc /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.abi.json (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.abi.json /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.swiftsourceinfo (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.swiftsourceinfo /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+CompileAssetCatalogVariant thinned /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app /Users/runner/work/Precize/Precize/ios/Precize/Assets.xcassets (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool /Users/runner/work/Precize/Precize/ios/Precize/Assets.xcassets --compile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPhone14,2 --filter-for-device-os-version 27.2 --development-region pt-BR --target-device iphone --target-device ipad --minimum-deployment-target 26.0 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_output/thinned/Assets.car
+
+
+Ld /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Precize.debug.dylib normal (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -dynamiclib -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.LinkFileList -install_name @rpath/Precize.debug.dylib -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Precize.debug.dylib
+
+SwiftDriver PrecizeUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-SwiftDriver -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PrecizeUITests -Onone @/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Precize/Precize/ios/build/sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Precize/Precize/ios/build/sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Precize/Precize/ios/build/sim/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-generated-files.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-project-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-Swift.h -working-directory /Users/runner/work/Precize/Precize/ios -experimental-emit-module-separately -disable-cmo
+
+ConstructStubExecutorLinkFileList /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Precize-ExecutorLinkFileList-normal-arm64.txt (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    construct-stub-executor-link-file-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Precize.debug.dylib /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Precize-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Precize' from project 'Precize')
+
+Ld /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Precize normal (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Precize-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Precize-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Precize-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Precize.debug.dylib -o /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Precize
+
+LinkAssetCatalog /Users/runner/work/Precize/Precize/ios/Precize/Assets.xcassets (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-linkAssetCatalog --thinned /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app --plist-output /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/AppIcon60x60@2x.png (in target 'Precize' from project 'Precize')
+note: Emplaced /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Assets.car (in target 'Precize' from project 'Precize')
+note: Emplaced /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/AppIcon76x76@2x~ipad.png (in target 'Precize' from project 'Precize')
+
+ProcessInfoPlistFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Info.plist /Users/runner/work/Precize/Precize/ios/Precize/Info.plist (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-infoPlistUtility /Users/runner/work/Precize/Precize/ios/Precize/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/assetcatalog_generated_info.plist -o /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Info.plist
+
+ExtractAppIntentsMetadata (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Precize --sdk-root /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 26.0 --bundle-identifier com.precize.app --output /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app --target-triple arm64-apple-ios26.0-simulator --binary-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Precize --dependency-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize_dependency_info.dat --stringsdata-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.SwiftFileList --metadata-file-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Precize.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Precize.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/Objects-normal/arm64/Precize.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-17 18:25:10.140 appintentsmetadataprocessor[20943:60635] Starting App Intents metadata extraction
+2026-12-17 18:25:10.197 appintentsmetadataprocessor[20943:60635] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Precize.debug.dylib --scan-folder /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Frameworks --scan-folder /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/PlugIns --scan-folder /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/SystemExtensions --scan-folder /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/Precize.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/Precize.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ProcessInfoPlistFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/Info.plist /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/empty-PrecizeUITests.plist (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-infoPlistUtility /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/empty-PrecizeUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/Info.plist
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-Y91ECDT5Q7PNIA5JQ7VLGCU5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-76YWIW78XJ0BHZKNBYZFK85UX.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-2CJHCQL9LDVCH.swiftmodule
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-2NJ887H7XFA01.swiftmodule
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ PrecizeUITests (in target 'PrecizeUITests' from project 'Precize')
+
+SwiftCompile normal arm64 (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    
+
+SwiftCompile normal arm64 Compiling\ PrecizeFlowTests.swift /Users/runner/work/Precize/Precize/ios/PrecizeUITests/PrecizeFlowTests.swift (in target 'PrecizeUITests' from project 'Precize')
+
+SwiftCompile normal arm64 /Users/runner/work/Precize/Precize/ios/PrecizeUITests/PrecizeFlowTests.swift (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-SwiftPerFileCompile PrecizeFlowTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for PrecizeUITests (in target 'PrecizeUITests' from project 'Precize')
+
+SwiftDriver\ Compilation\ Requirements PrecizeUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PrecizeUITests -Onone @/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Precize/Precize/ios/build/sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Precize/Precize/ios/build/sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Precize/Precize/ios/build/sim/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-generated-files.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-project-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-Swift.h -working-directory /Users/runner/work/Precize/Precize/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources/PrecizeUITests-Swift.h /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-Swift.h (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-Swift.h -o /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources/PrecizeUITests-Swift.h
+
+Copy /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.swiftmodule (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.swiftmodule /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.swiftdoc (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.swiftdoc /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.abi.json (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.abi.json /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.swiftsourceinfo (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.swiftsourceinfo /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling PrecizeFlowTests.swift (in target 'PrecizeUITests' from project 'Precize')
+
+SwiftDriver\ Compilation PrecizeUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PrecizeUITests -Onone @/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Precize/Precize/ios/build/sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Precize/Precize/ios/build/sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Precize/Precize/ios/build/sim/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Precize/Precize/ios/build/sim/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-generated-files.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests-project-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests-Swift.h -working-directory /Users/runner/work/Precize/Precize/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/PrecizeUITests normal (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -bundle -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -o /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/PrecizeUITests
+
+ExtractAppIntentsMetadata (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name PrecizeUITests --sdk-root /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 26.0 --bundle-identifier com.precize.app.uitests --output /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest --target-triple arm64-apple-ios26.0-simulator --binary-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/PrecizeUITests --dependency-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests_dependency_info.dat --stringsdata-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.SwiftFileList --metadata-file-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/Objects-normal/arm64/PrecizeUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-17 18:25:44.253 appintentsmetadataprocessor[21567:62389] Starting App Intents metadata extraction
+2026-12-17 18:25:44.432 appintentsmetadataprocessor[21567:62389] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/PrecizeUITests --scan-folder /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/Frameworks --scan-folder /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/PlugIns --scan-folder /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/SystemExtensions --scan-folder /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/Info.plist --temp-dir-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/ssu --bundle-id com.precize.app.uitests --product-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest --extracted-metadata-path /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/Precize.build/Debug-iphonesimulator/PrecizeUITests.build/PrecizeUITests.DependencyMetadataFileList --source-file /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/Info.plist --archive-ssu-assets
+2026-12-17 18:25:45.602 appintentsnltrainingprocessor[21613:62492] Parsing options for appintentsnltrainingprocessor
+2026-12-17 18:25:45.618 appintentsnltrainingprocessor[21613:62492] Starting AppIntents SSU YAML Generation
+2026-12-17 18:25:45.623 appintentsnltrainingprocessor[21613:62492] No AppShortcuts found - Skipping.
+
+MkDir /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /bin/mkdir -p /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app
+
+CopyPlistFile /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/Info.plist /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME PrecizeUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.precize.app.uitests.xctrunner --macro-expansion TESTPRODUCTNAME PrecizeUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.precize.app.uitests --copy-value UIDeviceFamily /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest/Info.plist --outdir /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+CopyAndPreserveArchs /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PrecizeUITests-Runner (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PrecizeUITests-Runner -extract arm64
+
+Copy /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PkgInfo /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app
+
+RegisterExecutionPolicyException /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest
+
+Touch /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest (in target 'PrecizeUITests' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /usr/bin/touch -c /Users/runner/work/Precize/Precize/ios/build/sim/Build/Products/Debug-iphonesimulator/PrecizeUITests-Runner.app/PlugIns/PrecizeUITests.xctest
+
+PruneExplicitPrecompiledModules /Users/runner/work/Precize/Precize/ios/build/sim/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/Precize/Precize/ios/build/sim/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+2026-12-17 18:26:09.772909+0000 PrecizeUITests-Runner[22102:63881] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-17 18:26:30.245.
+Test Suite 'PrecizeUITests.xctest' started at 2026-12-17 18:26:30.246.
+Test Suite 'PrecizeFlowTests' started at 2026-12-17 18:26:30.247.
+Test Case '-[PrecizeUITests.PrecizeFlowTests testFluxoCompleto]' started.
+    t =     0.01s Start Test at 2026-12-17 18:26:30.257
+    t =     0.42s Set Up
+    t =     0.44s     Open com.precize.app
+    t =     0.44s         Launch com.precize.app
+2026-12-17 18:26:32.185 xcodebuild[18646:54597] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-17 18:26:32.185 xcodebuild[18646:54597] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[22102]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.2BJEil/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x109c78310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.2BJEil/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x109c2c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =    10.63s             Setting up automation session
+    t =    17.10s             Wait for com.precize.app to idle
+    t =    23.14s Waiting 10.0s for "Saldo em conta" StaticText to exist
+    t =    24.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Saldo em conta" StaticText`
+    t =    24.18s         Checking existence of `"Saldo em conta" StaticText`
+    t =    26.98s Swipe up Target Application 'com.precize.app'
+    t =    26.98s     Wait for com.precize.app to idle
+    t =    26.99s     Find the Target Application 'com.precize.app'
+    t =    27.31s     Check for interrupting elements affecting "Precize" Application
+    t =    27.73s     Synthesize event
+    t =    28.46s     Wait for com.precize.app to idle
+    t =    31.74s Swipe down Target Application 'com.precize.app'
+    t =    31.74s     Wait for com.precize.app to idle
+    t =    31.74s     Find the Target Application 'com.precize.app'
+    t =    31.99s     Check for interrupting elements affecting "Precize" Application
+    t =    32.39s     Synthesize event
+    t =    32.84s     Wait for com.precize.app to idle
+    t =    34.94s Waiting 3.0s for "tab-Extrato" Button to exist
+    t =    35.99s     Checking `Expect predicate `existsNoRetry == 1` for object "tab-Extrato" Button`
+    t =    35.99s         Checking existence of `"tab-Extrato" Button`
+    t =    36.02s Find the "tab-Extrato" Button
+    t =    36.09s Tap "tab-Extrato" Button
+    t =    36.09s     Wait for com.precize.app to idle
+    t =    36.10s     Find the "tab-Extrato" Button
+    t =    36.13s     Check for interrupting elements affecting "tab-Extrato" Button
+    t =    36.40s     Synthesize event
+    t =    36.73s     Wait for com.precize.app to idle
+    t =    38.58s Swipe up Target Application 'com.precize.app'
+    t =    38.58s     Wait for com.precize.app to idle
+    t =    38.58s     Find the Target Application 'com.precize.app'
+    t =    38.89s     Check for interrupting elements affecting "Precize" Application
+    t =    39.28s     Synthesize event
+    t =    39.75s     Wait for com.precize.app to idle
+    t =    43.12s Swipe down Target Application 'com.precize.app'
+    t =    43.12s     Wait for com.precize.app to idle
+    t =    43.13s     Find the Target Application 'com.precize.app'
+    t =    43.40s     Check for interrupting elements affecting "Precize" Application
+    t =    43.71s     Synthesize event
+    t =    44.16s     Wait for com.precize.app to idle
+    t =    47.44s Waiting 3.0s for "tab-Relatórios" Button to exist
+    t =    48.49s     Checking `Expect predicate `existsNoRetry == 1` for object "tab-Relatórios" Button`
+    t =    48.49s         Checking existence of `"tab-Relatórios" Button`
+    t =    48.77s Find the "tab-Relatórios" Button
+    t =    49.62s Tap "tab-Relatórios" Button
+    t =    49.62s     Wait for com.precize.app to idle
+    t =    49.62s     Find the "tab-Relatórios" Button
+    t =    49.99s     Check for interrupting elements affecting "tab-Relatórios" Button
+    t =    50.57s     Synthesize event
+    t =    50.98s     Wait for com.precize.app to idle
+    t =    52.78s Waiting 3.0s for "Mês a mês" Button to exist
+    t =    53.83s     Checking `Expect predicate `existsNoRetry == 1` for object "Mês a mês" Button`
+    t =    53.83s         Checking existence of `"Mês a mês" Button`
+    t =    56.05s         Capturing element debug description
+    t =    56.05s     Checking existence of `"Mês a mês" Button`
+    t =    58.20s Find the "Mês a mês" Button
+    t =    60.63s Tap "Mês a mês" Button
+    t =    60.63s     Wait for com.precize.app to idle
+    t =    60.63s     Find the "Mês a mês" Button
+    t =    61.87s     Check for interrupting elements affecting "Mês a mês" Button
+    t =    62.28s     Synthesize event
+    t =    62.65s     Wait for com.precize.app to idle
+    t =    65.42s Waiting 3.0s for "Calendário" Button to exist
+    t =    66.43s     Checking `Expect predicate `existsNoRetry == 1` for object "Calendário" Button`
+    t =    66.43s         Checking existence of `"Calendário" Button`
+    t =    68.68s         Capturing element debug description
+    t =    68.68s     Checking existence of `"Calendário" Button`
+    t =    71.06s Find the "Calendário" Button
+    t =    72.46s Tap "Calendário" Button
+    t =    72.46s     Wait for com.precize.app to idle
+    t =    72.47s     Find the "Calendário" Button
+    t =    73.56s     Check for interrupting elements affecting "Calendário" Button
+    t =    73.92s     Synthesize event
+    t =    74.28s     Wait for com.precize.app to idle
+    t =    77.21s Waiting 3.0s for "Pagamentos" Button to exist
+    t =    78.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Pagamentos" Button`
+    t =    78.23s         Checking existence of `"Pagamentos" Button`
+    t =    79.68s Find the "Pagamentos" Button
+    t =    80.71s Tap "Pagamentos" Button
+    t =    80.71s     Wait for com.precize.app to idle
+    t =    80.73s     Find the "Pagamentos" Button
+    t =    82.25s     Check for interrupting elements affecting "Pagamentos" Button
+    t =    82.65s     Synthesize event
+    t =    83.02s     Wait for com.precize.app to idle
+    t =    85.66s Waiting 3.0s for "tab-Planejar" Button to exist
+    t =    86.69s     Checking `Expect predicate `existsNoRetry == 1` for object "tab-Planejar" Button`
+    t =    86.69s         Checking existence of `"tab-Planejar" Button`
+    t =    86.77s Find the "tab-Planejar" Button
+    t =    86.90s Tap "tab-Planejar" Button
+    t =    86.90s     Wait for com.precize.app to idle
+    t =    86.91s     Find the "tab-Planejar" Button
+    t =    87.01s     Check for interrupting elements affecting "tab-Planejar" Button
+    t =    87.32s     Synthesize event
+    t =    87.70s     Wait for com.precize.app to idle
+    t =    89.56s Waiting 3.0s for "Cartões" Button to exist
+    t =    90.63s     Checking `Expect predicate `existsNoRetry == 1` for object "Cartões" Button`
+    t =    90.63s         Checking existence of `"Cartões" Button`
+    t =    91.83s Find the "Cartões" Button
+    t =    92.91s Tap "Cartões" Button
+    t =    92.91s     Wait for com.precize.app to idle
+    t =    92.92s     Find the "Cartões" Button
+    t =    93.71s     Check for interrupting elements affecting "Cartões" Button
+    t =    94.04s     Synthesize event
+    t =    94.39s     Wait for com.precize.app to idle
+    t =    97.29s Waiting 3.0s for "Fixas" Button to exist
+    t =    98.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Fixas" Button`
+    t =    98.36s         Checking existence of `"Fixas" Button`
+    t =    99.31s Find the "Fixas" Button
+    t =   100.02s Tap "Fixas" Button
+    t =   100.02s     Wait for com.precize.app to idle
+    t =   100.03s     Find the "Fixas" Button
+    t =   100.86s     Check for interrupting elements affecting "Fixas" Button
+    t =   101.22s     Synthesize event
+    t =   101.80s     Wait for com.precize.app to idle
+    t =   104.52s Waiting 3.0s for "Metas" Button to exist
+    t =   105.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Metas" Button`
+    t =   105.56s         Checking existence of `"Metas" Button`
+    t =   106.40s Find the "Metas" Button
+    t =   107.25s Tap "Metas" Button
+    t =   107.25s     Wait for com.precize.app to idle
+    t =   107.26s     Find the "Metas" Button
+    t =   108.31s     Check for interrupting elements affecting "Metas" Button
+    t =   108.67s     Synthesize event
+    t =   109.03s     Wait for com.precize.app to idle
+    t =   111.92s Waiting 3.0s for "tab-Início" Button to exist
+    t =   112.96s     Checking `Expect predicate `existsNoRetry == 1` for object "tab-Início" Button`
+    t =   112.96s         Checking existence of `"tab-Início" Button`
+    t =   113.05s Find the "tab-Início" Button
+    t =   113.24s Tap "tab-Início" Button
+    t =   113.24s     Wait for com.precize.app to idle
+    t =   113.26s     Find the "tab-Início" Button
+    t =   113.31s     Check for interrupting elements affecting "tab-Início" Button
+    t =   113.64s     Synthesize event
+    t =   114.01s     Wait for com.precize.app to idle
+    t =   115.61s Waiting 3.0s for "tab-Lançar" Button to exist
+    t =   116.64s     Checking `Expect predicate `existsNoRetry == 1` for object "tab-Lançar" Button`
+    t =   116.64s         Checking existence of `"tab-Lançar" Button`
+    t =   116.73s Find the "tab-Lançar" Button
+    t =   116.83s Tap "tab-Lançar" Button
+    t =   116.83s     Wait for com.precize.app to idle
+    t =   116.85s     Find the "tab-Lançar" Button
+    t =   116.88s     Check for interrupting elements affecting "tab-Lançar" Button
+    t =   117.23s     Synthesize event
+    t =   117.58s     Wait for com.precize.app to idle
+    t =   118.86s Waiting 5.0s for "QUANTO FOI?" StaticText to exist
+    t =   119.93s     Checking `Expect predicate `existsNoRetry == 1` for object "QUANTO FOI?" StaticText`
+    t =   119.93s         Checking existence of `"QUANTO FOI?" StaticText`
+    t =   123.16s Waiting 3.0s for "4" Button to exist
+    t =   124.22s     Checking `Expect predicate `existsNoRetry == 1` for object "4" Button`
+    t =   124.23s         Checking existence of `"4" Button`
+    t =   125.83s Find the "4" Button
+    t =   126.41s Tap "4" Button
+    t =   126.41s     Wait for com.precize.app to idle
+    t =   126.42s     Find the "4" Button
+    t =   126.69s     Check for interrupting elements affecting "4" Button
+    t =   127.40s     Synthesize event
+    t =   127.78s     Wait for com.precize.app to idle
+    t =   127.80s Waiting 3.0s for "5" Button to exist
+    t =   128.87s     Checking `Expect predicate `existsNoRetry == 1` for object "5" Button`
+    t =   128.88s         Checking existence of `"5" Button`
+    t =   129.12s Find the "5" Button
+    t =   129.52s Tap "5" Button
+    t =   129.52s     Wait for com.precize.app to idle
+    t =   129.63s     Find the "5" Button
+    t =   129.90s     Check for interrupting elements affecting "5" Button
+    t =   130.45s     Synthesize event
+    t =   130.87s     Wait for com.precize.app to idle
+    t =   130.89s Waiting 3.0s for "9" Button to exist
+    t =   131.96s     Checking `Expect predicate `existsNoRetry == 1` for object "9" Button`
+    t =   131.96s         Checking existence of `"9" Button`
+    t =   132.32s Find the "9" Button
+    t =   132.62s Tap "9" Button
+    t =   132.62s     Wait for com.precize.app to idle
+    t =   132.64s     Find the "9" Button
+    t =   132.89s     Check for interrupting elements affecting "9" Button
+    t =   133.47s     Synthesize event
+    t =   133.92s     Wait for com.precize.app to idle
+    t =   133.93s Waiting 3.0s for "0" Button to exist
+    t =   135.01s     Checking `Expect predicate `existsNoRetry == 1` for object "0" Button`
+    t =   135.02s         Checking existence of `"0" Button`
+    t =   135.55s Find the "0" Button
+    t =   135.85s Tap "0" Button
+    t =   135.85s     Wait for com.precize.app to idle
+    t =   135.86s     Find the "0" Button
+    t =   136.10s     Check for interrupting elements affecting "0" Button
+    t =   136.66s     Synthesize event
+    t =   137.07s     Wait for com.precize.app to idle
+    t =   137.98s Waiting 3.0s for "Escolha a categoria" Button to exist
+    t =   138.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Escolha a categoria" Button`
+    t =   138.99s         Checking existence of `"Escolha a categoria" Button`
+    t =   139.58s Find the "Escolha a categoria" Button
+    t =   139.81s Tap "Escolha a categoria" Button
+    t =   139.81s     Wait for com.precize.app to idle
+    t =   139.82s     Find the "Escolha a categoria" Button
+    t =   139.98s     Check for interrupting elements affecting "Escolha a categoria" Button
+    t =   140.58s     Synthesize event
+    t =   140.97s     Wait for com.precize.app to idle
+    t =   143.70s Waiting 3.0s for "Mercado" Button to exist
+    t =   144.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Mercado" Button`
+    t =   144.81s         Checking existence of `"Mercado" Button`
+    t =   146.98s         Capturing element debug description
+    t =   146.98s     Checking existence of `"Mercado" Button`
+    t =   153.44s Find the "Mercado" Button
+    t =   158.19s Tap "Mercado" Button
+    t =   158.20s     Wait for com.precize.app to idle
+    t =   158.22s     Find the "Mercado" Button
+    t =   160.37s     Check for interrupting elements affecting "Mercado" Button
+    t =   160.74s     Synthesize event
+    t =   161.10s     Wait for com.precize.app to idle
+    t =   163.18s Waiting 3.0s for "Lançar gasto" Button to exist
+    t =   164.23s     Checking `Expect predicate `existsNoRetry == 1` for object "Lançar gasto" Button`
+    t =   164.23s         Checking existence of `"Lançar gasto" Button`
+    t =   165.83s Find the "Lançar gasto" Button
+    t =   171.41s Tap "Lançar gasto" Button
+    t =   171.41s     Wait for com.precize.app to idle
+    t =   171.42s     Find the "Lançar gasto" Button
+    t =   173.91s     Check for interrupting elements affecting "Lançar gasto" Button
+    t =   177.72s     Synthesize event
+    t =   178.85s     Wait for com.precize.app to idle
+    t =   180.95s Waiting 6.0s for "Saldo em conta" StaticText to exist
+    t =   181.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Saldo em conta" StaticText`
+    t =   181.98s         Checking existence of `"Saldo em conta" StaticText`
+    t =   184.15s Waiting 3.0s for "tab-Extrato" Button to exist
+    t =   185.19s     Checking `Expect predicate `existsNoRetry == 1` for object "tab-Extrato" Button`
+    t =   185.19s         Checking existence of `"tab-Extrato" Button`
+    t =   187.43s         Capturing element debug description
+    t =   187.44s     Checking existence of `"tab-Extrato" Button`
+    t =   208.54s Find the "tab-Extrato" Button
+    t =   218.80s Tap "tab-Extrato" Button
+    t =   218.81s     Wait for com.precize.app to idle
+    t =   218.81s     Find the "tab-Extrato" Button
+    t =   235.98s     Check for interrupting elements affecting "tab-Extrato" Button
+    t =   246.08s     Synthesize event
+    t =   251.24s     Wait for com.precize.app to idle
+    t =   252.59s Waiting 4.0s for Button (First Match) to exist
+    t =   254.02s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   254.02s         Checking existence of `Button (First Match)`
+    t =   256.90s         Capturing element debug description
+    t =   256.90s     Checking existence of `Button (First Match)`
+    t =   288.00s     Checking existence of `Button (First Match)` (retry 1)
+    t =   311.54s Waiting 2.0s for Button (First Match) to exist
+    t =   312.63s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   312.63s         Checking existence of `Button (First Match)`
+    t =   313.90s         Capturing element debug description
+    t =   313.90s     Checking existence of `Button (First Match)`
+    t =   316.83s Checking existence of `Button (First Match)`
+    t =   318.40s Tap Button (First Match)
+    t =   318.40s     Wait for com.precize.app to idle
+    t =   318.41s     Find the Button (First Match)
+    t =   319.72s     Check for interrupting elements affecting "Mercado, Mercado, ·, Pix, −R$ 45,90" Button
+    t =   320.46s     Synthesize event
+    t =   320.69s         Scroll element to visible
+    t =   320.75s         Find the "Mercado, Mercado, ·, Pix, −R$ 45,90" Button
+    t =   322.55s         Computed hit point {-1, -1} after scrolling to visible
+    t =   323.04s     Wait for com.precize.app to idle
+    t =   328.80s Waiting 3.0s for "Entrada" Button to exist
+    t =   329.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Entrada" Button`
+    t =   329.82s         Checking existence of `"Entrada" Button`
+    t =   332.09s         Capturing element debug description
+    t =   332.09s     Checking existence of `"Entrada" Button`
+    t =   335.30s Find the "Entrada" Button
+    t =   336.47s Tap "Entrada" Button
+    t =   336.47s     Wait for com.precize.app to idle
+    t =   336.48s     Find the "Entrada" Button
+    t =   337.51s     Check for interrupting elements affecting "Entrada" Button
+    t =   338.03s     Synthesize event
+    t =   338.42s     Wait for com.precize.app to idle
+    t =   340.61s Waiting 3.0s for "Saída" Button to exist
+    t =   341.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Saída" Button`
+    t =   341.67s         Checking existence of `"Saída" Button`
+    t =   343.56s Find the "Saída" Button
+    t =   344.94s Tap "Saída" Button
+    t =   344.94s     Wait for com.precize.app to idle
+    t =   344.94s     Find the "Saída" Button
+    t =   346.06s     Check for interrupting elements affecting "Saída" Button
+    t =   346.46s     Synthesize event
+    t =   346.87s     Wait for com.precize.app to idle
+    t =   348.34s Swipe down Target Application 'com.precize.app'
+    t =   348.34s     Wait for com.precize.app to idle
+    t =   348.35s     Find the Target Application 'com.precize.app'
+    t =   348.67s     Check for interrupting elements affecting "Precize" Application
+    t =   349.03s     Synthesize event
+    t =   349.46s     Wait for com.precize.app to idle
+    t =   351.08s Checking existence of `"Fechar" Button`
+    t =   354.45s Checking `Expect predicate `isHittable == 1` for object "Buscar" Button`
+    t =   354.47s     Find the "Buscar" Button
+    t =   355.98s Checking existence of `"Buscar" Button`
+    t =   357.62s Find the "Buscar" Button
+    t =   358.65s Tap "Buscar" Button
+    t =   358.65s     Wait for com.precize.app to idle
+    t =   358.66s     Find the "Buscar" Button
+    t =   359.71s     Check for interrupting elements affecting "Buscar" Button
+    t =   360.08s     Synthesize event
+    t =   360.46s     Wait for com.precize.app to idle
+    t =   364.95s Type 'merc' into Target Application 'com.precize.app'
+    t =   364.95s     Wait for com.precize.app to idle
+    t =   369.15s     Find the Target Application 'com.precize.app'
+    t =   372.39s     Check for interrupting elements affecting "Precize" Application
+    t =   373.27s     Synthesize event
+    t =   373.28s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   374.23s     Wait for com.precize.app to idle
+    t =   375.46s Type '
+' into Target Application 'com.precize.app'
+    t =   375.46s     Wait for com.precize.app to idle
+    t =   375.46s     Find the Target Application 'com.precize.app'
+    t =   376.20s     Check for interrupting elements affecting "Precize" Application
+    t =   380.92s     Synthesize event
+    t =   380.95s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   385.67s     Wait for com.precize.app to idle
+    t =   387.50s Waiting 6.0s for "tab-Início" Button to exist
+    t =   388.53s     Checking `Expect predicate `existsNoRetry == 1` for object "tab-Início" Button`
+    t =   388.53s         Checking existence of `"tab-Início" Button`
+    t =   389.15s Waiting 3.0s for "tab-Início" Button to exist
+    t =   390.19s     Checking `Expect predicate `existsNoRetry == 1` for object "tab-Início" Button`
+    t =   390.19s         Checking existence of `"tab-Início" Button`
+    t =   390.70s Find the "tab-Início" Button
+    t =   394.06s Tap "tab-Início" Button
+    t =   394.06s     Wait for com.precize.app to idle
+    t =   394.13s     Find the "tab-Início" Button
+    t =   395.57s     Check for interrupting elements affecting "tab-Início" Button
+    t =   395.89s     Synthesize event
+    t =   396.32s     Wait for com.precize.app to idle
+    t =   397.64s Waiting 3.0s for "Perfil" Button to exist
+    t =   398.69s     Checking `Expect predicate `existsNoRetry == 1` for object "Perfil" Button`
+    t =   398.70s         Checking existence of `"Perfil" Button`
+    t =   400.02s Find the "Perfil" Button
+    t =   400.56s Tap "Perfil" Button
+    t =   400.56s     Wait for com.precize.app to idle
+    t =   400.56s     Find the "Perfil" Button
+    t =   400.94s     Check for interrupting elements affecting "Perfil" Button
+    t =   401.11s     Synthesize event
+    t =   401.47s     Wait for com.precize.app to idle
+    t =   403.56s Swipe up Target Application 'com.precize.app'
+    t =   403.56s     Wait for com.precize.app to idle
+    t =   403.57s     Find the Target Application 'com.precize.app'
+    t =   403.85s     Check for interrupting elements affecting "Precize" Application
+    t =   404.70s     Synthesize event
+    t =   405.25s     Wait for com.precize.app to idle
+    t =   407.42s Waiting 2.0s for "perfil-cats-out" Button to exist
+    t =   408.49s     Checking `Expect predicate `existsNoRetry == 1` for object "perfil-cats-out" Button`
+    t =   408.49s         Checking existence of `"perfil-cats-out" Button`
+    t =   409.20s Tap "perfil-cats-out" Button
+    t =   409.20s     Wait for com.precize.app to idle
+    t =   409.21s     Find the "perfil-cats-out" Button
+    t =   409.90s     Check for interrupting elements affecting "perfil-cats-out" Button
+    t =   410.14s     Synthesize event
+    t =   410.46s     Wait for com.precize.app to idle
+    t =   413.00s Swipe down Target Application 'com.precize.app'
+    t =   413.00s     Wait for com.precize.app to idle
+    t =   413.01s     Find the Target Application 'com.precize.app'
+    t =   413.55s     Check for interrupting elements affecting "Precize" Application
+    t =   413.82s     Synthesize event
+    t =   414.25s     Wait for com.precize.app to idle
+    t =   415.64s Swipe down Target Application 'com.precize.app'
+    t =   415.64s     Wait for com.precize.app to idle
+    t =   415.65s     Find the Target Application 'com.precize.app'
+    t =   415.97s     Check for interrupting elements affecting "Precize" Application
+    t =   416.33s     Synthesize event
+    t =   416.78s     Wait for com.precize.app to idle
+    t =   418.07s Swipe down Target Application 'com.precize.app'
+    t =   418.07s     Wait for com.precize.app to idle
+    t =   418.08s     Find the Target Application 'com.precize.app'
+    t =   418.33s     Check for interrupting elements affecting "Precize" Application
+    t =   418.63s     Synthesize event
+    t =   419.05s     Wait for com.precize.app to idle
+    t =   420.17s Waiting 3.0s for "saldo-card" Button to exist
+    t =   421.24s     Checking `Expect predicate `existsNoRetry == 1` for object "saldo-card" Button`
+    t =   421.24s         Checking existence of `"saldo-card" Button`
+    t =   421.62s Tap "saldo-card" Button
+    t =   421.62s     Wait for com.precize.app to idle
+    t =   421.63s     Find the "saldo-card" Button
+    t =   422.02s     Check for interrupting elements affecting "saldo-card" Button
+    t =   422.25s     Synthesize event
+    t =   422.61s     Wait for com.precize.app to idle
+    t =   424.44s Tear Down
+Test Case '-[PrecizeUITests.PrecizeFlowTests testFluxoCompleto]' passed (425.734 seconds).
+Test Suite 'PrecizeFlowTests' passed at 2026-12-17 18:33:35.991.
+	 Executed 1 test, with 0 failures (0 unexpected) in 425.734 (425.744) seconds
+Test Suite 'PrecizeUITests.xctest' passed at 2026-12-17 18:33:35.996.
+	 Executed 1 test, with 0 failures (0 unexpected) in 425.734 (425.750) seconds
+Test Suite 'All tests' passed at 2026-12-17 18:33:35.997.
+	 Executed 1 test, with 0 failures (0 unexpected) in 425.734 (425.752) seconds
+2026-12-17 18:33:38.334 xcodebuild[18646:54597] [MT] IDETestOperationsObserverDebug: 469.015 elapsed -- Testing started completed.
+2026-12-17 18:33:38.338 xcodebuild[18646:54597] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-17 18:33:38.338 xcodebuild[18646:54597] [MT] IDETestOperationsObserverDebug: 469.015 sec, +469.015 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Precize/Precize/ios/build/sim/Logs/Test/Test-Precize-2026.12.17_18-24-23-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

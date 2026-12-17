@@ -1,0 +1,2 @@
+Test Case '-[PrecizeUITests.PrecizeFlowTests testFluxoCompleto]' passed (425.734 seconds).
+** TEST SUCCEEDED **

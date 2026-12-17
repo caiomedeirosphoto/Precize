@@ -1,0 +1,398 @@
+Command line invocation:
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/xcodebuild -project Precize.xcodeproj -scheme Precize -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = 
+    CODE_SIGNING_ALLOWED = NO
+    CODE_SIGNING_REQUIRED = NO
+    SDKROOT = iphoneos27.3
+
+2026-12-17 18:11:32.530 xcodebuild[2025:9487] [MT] IDESchemeActionsInvocationRecord: Device <DVTiPhonePlaceholder: 0x7573a37e80 (Any iOS Device | undefined_arch)> is missing operatingSystemVersion, operatingSystemVersionWithBuildNumber.
+note: Using codesigning identity override: 
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'Precize' in project 'Precize' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/Precize/Precize/ios/Precize/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 3ae6a1ae99c22f09531900f387ec67f5
+Build description path: /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/XCBuildData/3ae6a1ae99c22f09531900f387ec67f5.xcbuilddata
+CreateBuildDirectory /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex
+
+CreateBuildDirectory /Users/runner/work/Precize/Precize/ios/build/dev/CompilationCache.noindex
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Precize/Precize/ios/build/dev/CompilationCache.noindex
+
+CreateBuildDirectory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products
+
+CreateBuildDirectory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.3.sdk /Users/runner/work/Precize/Precize/ios/build/dev/SDKStatCaches.noindex/iphoneos27.3-24C60-231598324c024a76c0e30bab8fa0da1a.sdkstatcache
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.3.sdk -o /Users/runner/work/Precize/Precize/ios/build/dev/SDKStatCaches.noindex/iphoneos27.3-24C60-231598324c024a76c0e30bab8fa0da1a.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize-97944d80f9402f95ab81b1f3e8244a25-VFS-iphoneos/all-product-headers.yaml
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize-97944d80f9402f95ab81b1f3e8244a25-VFS-iphoneos/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+    cd /Users/runner/work/Precize/Precize/ios/Precize.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize.hmap (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize.DependencyStaticMetadataFileList (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize.DependencyMetadataFileList (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-project-headers.hmap (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-own-target-headers.hmap (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-generated-files.hmap (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-all-target-headers.hmap (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-all-non-framework-target-headers.hmap (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize_const_extract_protocols.json (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.SwiftFileList (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.SwiftConstValuesFileList (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.LinkFileList (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-OutputFileMap.json (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    write-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-OutputFileMap.json
+
+MkDir /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /bin/mkdir -p /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app
+
+MkDir /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_output/thinned (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /bin/mkdir -p /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_output/thinned
+
+MkDir /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_output/unthinned (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /bin/mkdir -p /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_output/unthinned
+
+GenerateAssetSymbols /Users/runner/work/Precize/Precize/ios/Precize/Assets.xcassets (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool /Users/runner/work/Precize/Precize/ios/Precize/Assets.xcassets --compile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_generated_info.plist --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --development-region pt-BR --target-device iphone --target-device ipad --minimum-deployment-target 26.0 --platform iphoneos --bundle-identifier com.precize.app --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app /Users/runner/work/Precize/Precize/ios/Precize/Assets.xcassets (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool /Users/runner/work/Precize/Precize/ios/Precize/Assets.xcassets --compile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --development-region pt-BR --target-device iphone --target-device ipad --minimum-deployment-target 26.0 --platform iphoneos
+/* com.apple.actool.compilation-results */
+/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_output/thinned/Assets.car
+
+
+LinkAssetCatalog /Users/runner/work/Precize/Precize/ios/Precize/Assets.xcassets (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-linkAssetCatalog --thinned /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app --plist-output /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/AppIcon76x76@2x~ipad.png (in target 'Precize' from project 'Precize')
+note: Emplaced /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Assets.car (in target 'Precize' from project 'Precize')
+note: Emplaced /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/AppIcon60x60@2x.png (in target 'Precize' from project 'Precize')
+
+ProcessInfoPlistFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Info.plist /Users/runner/work/Precize/Precize/ios/Precize/Info.plist (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-infoPlistUtility /Users/runner/work/Precize/Precize/ios/Precize/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/assetcatalog_generated_info.plist -requiredArchitecture arm64 -o /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Info.plist
+
+SwiftDriver Precize normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-SwiftDriver -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Precize -O -whole-module-optimization @/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.3.sdk -target arm64-apple-ios26.0 -g -module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos -F /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/Precize/Precize/ios/build/dev/SDKStatCaches.noindex/iphoneos27.3-24C60-231598324c024a76c0e30bab8fa0da1a.sdkstatcache -output-file-map /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-generated-files.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-own-target-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-project-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-Swift.h -working-directory /Users/runner/work/Precize/Precize/ios -no-emit-module-separately-wmo
+
+SwiftDriver\ Compilation Precize normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Precize -O -whole-module-optimization @/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.3.sdk -target arm64-apple-ios26.0 -g -module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos -F /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/Precize/Precize/ios/build/dev/SDKStatCaches.noindex/iphoneos27.3-24C60-231598324c024a76c0e30bab8fa0da1a.sdkstatcache -output-file-map /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-generated-files.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-own-target-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-project-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-Swift.h -working-directory /Users/runner/work/Precize/Precize/ios -no-emit-module-separately-wmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/ptrcheck-5X38A74VJKLSAZI76GBL2KCNZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/ptrauth-470D4XDUR35BT1ILOPH0JHW8B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-4QYW0YCS82197Q0P4H2T457LK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_float-8FG7KCC44LUNSXN8A7JS33PEJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_stdarg-B8CDLG47VOPF5ODHNWL0NSXMU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_AvailabilityInternal-8894C3WBM79HDO9NROGYNKZ9B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_stddef-A6EVPI6WH94RULSGJLMARFIRD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/SwiftShims-38EE6E1E1ZQS4LPAK9WOT7002.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/DeveloperToolsSupport-A270FJ361I3UXKOSHUDXEVXZ9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_DarwinFoundation1-6P8O0CZZTVDTVIHGEORQ5FJ4M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_stdbool-EY2CKZ6N2Q32LNXBOQBY30RBM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_limits-9WTEU5OXC5VP9RQI5Y77M2T7X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_DarwinFoundation2-2AS7LSDGV4BRA0KI4VD6Y5IDA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_stdint-ER94HJ1E7ADP0HSY23179OYHN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/sys_types-7ZG9Q2ME1DUCOIVM1X1CS3SQM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_tgmath-4P5565NOLW1BSMCDDSK5VHT2I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/string_h-8RFO6MBW48U49TRHEJBOGDP1U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_DarwinFoundation3-39TGNQUL93WKWFLW5ANITX12T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_stdatomic-3MJCJJROV7TAZLS9KKJZ5B2KB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_intrinsics-3H10PL0R9KA0XA3CLHLS2ZRJJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_inttypes-2126EM89U9SW5G71ZMFU4PMBI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Darwin-7RWT14G66AQE3AIPZTP4W25IS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/simd-4535Q2JDP572ZF1XGF0WFUOW4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/MachO-45W3YDG1C9QMBT0Y7N8NTS4TM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/ObjectiveC-61E6IDZLA8XWRQ4YJYZC2GJT7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/os_object-B8RPFZC1O4471573ITGBOYFW0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/os_workgroup-6NO2OVKDEREMHI4HCSHQHZATP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Dispatch-4SUD9AK0Q7BROEWGG6JCRZA82.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Spatial-234ETSTRQDBY7NIFIUQ37AHMK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreFoundation-1C5H4C188P9FNAR5C2KUZ6O4M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/XPC-9XSVD3R73UOHHCG9UES13FTTS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/os-37U1FAARHY3DUDDMDZ6E54AL2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Security-BG7RGO65UCB0TWYZ1U1PA17N0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CFNetwork-28JX84Y7NTME6ZAX34B1AP01A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreGraphics-F49N2DCITK35B8NIVZ0LZGH98.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreAudioTypes-6HV21Z32GHAKZI6CWCK41OGF0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Foundation-4QTJNB6I09IDREFNWMMJD6ZRH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreText-WC88NVB13H8EM5BFSHXFGOIY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/ImageIO-AY84G9JUPVTXDBZ46GJ5DJTTA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreAudio-1UU76ZWE5YSE4A25V1I7AKJW6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreTransferable-8FDMMJ086LOFYJL5JPMZWRPY6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/DataDetection-88U4ABG8RMLEUVMGBXB0OV985.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/FileProvider-7OYWOOYVF79SCUNES217OB2H5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/UIUtilities-97OLL70VJ0LZ8PJ3UH7M4RIJE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Symbols-98GD7VUUHFGNO45P48BPY04YO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Accessibility-BEOJX2YMQGA5Y8RTYTO3GLHCH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/OSLog-7MNA7MEEU7Y2JTNNBGRJ1DJVD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-EMCV3XP7JDWLFYQIFQUM0LFZ5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreData-DKWXCVXEHRWH540TZ7DFEG8CS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/UserNotifications-8HTSS29XIKCFOG175L3OVDRA2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_LocationEssentials-C5H2YHJT93TSKSF1WP5YCNT5K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/IOSurface-1UXYJAQBAMY59YSNJ2EKPOAWG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreLocation-338SLAX0ZY2NV5SR0P7IWSCJQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/OpenGLES-34IZAQ2O3NMVV3GD6H7C1ZJAM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Metal-9SA90ZFLX90ACUVS6253UT7J7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreMotion-2PATNIEY56LDH6ZNQO0G0YOQG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreVideo-47IY99479VVHPS5JSZOSOES3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreMedia-8L36FHZOE0D8U5OBUFAJ8G296.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreImage-2BSM25PYVF4P75573B7MJ84FT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/QuartzCore-B1GNEQ7DSWQTKV5XB28MTM9J9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/SwiftUICore-C82I7RB00VB6A5IO4D8XZMV4L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/UIKit-CBSVNQP9DMWY3TFIT57HOXBWW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/SwiftUI-AGI8V9CPUKJIINMHG2VJ1UZXH.pcm
+
+SwiftCompile normal arm64 Compiling\ CategorySheet.swift,\ Components.swift,\ Demo.swift,\ DetailsSheet.swift,\ Emblem.swift,\ EntryDetailView.swift,\ Firebase.swift,\ HomeView.swift,\ JSON.swift,\ Keypad.swift,\ LaunchDone.swift,\ LaunchView.swift,\ LoginView.swift,\ Model.swift,\ Nav.swift,\ PlanView.swift,\ PrecizeApp.swift,\ ProfileView.swift,\ ReportsView.swift,\ RootView.swift,\ SaldoSheet.swift,\ StatementView.swift,\ Store.swift,\ TabBar.swift,\ Theme.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Launch/CategorySheet.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Components.swift /Users/runner/work/Precize/Precize/ios/Precize/Core/Demo.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Launch/DetailsSheet.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Launch/Emblem.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Statement/EntryDetailView.swift /Users/runner/work/Precize/Precize/ios/Precize/Core/Firebase.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Home/HomeView.swift /Users/runner/work/Precize/Precize/ios/Precize/Core/JSON.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Launch/Keypad.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Launch/LaunchDone.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Launch/LaunchView.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Login/LoginView.swift /Users/runner/work/Precize/Precize/ios/Precize/Core/Model.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Nav.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Plan/PlanView.swift /Users/runner/work/Precize/Precize/ios/Precize/PrecizeApp.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Profile/ProfileView.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Reports/ReportsView.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/RootView.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Home/SaldoSheet.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Statement/StatementView.swift /Users/runner/work/Precize/Precize/ios/Precize/Core/Store.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/TabBar.swift /Users/runner/work/Precize/Precize/ios/Precize/UI/Theme.swift /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/GeneratedAssetSymbols.swift /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/UIKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Combine.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/SwiftUICore.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/DeveloperToolsSupport.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Dispatch.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/_Builtin_float.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreMotion.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/_DarwinFoundation2.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Symbols.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Observation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/QuartzCore.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/simd.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreMedia.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Charts.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Metal.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/XPC.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/FileProvider.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Spatial.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/OSLog.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreLocation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Foundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreImage.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/ImageIO.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/System.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreVideo.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreText.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreTransferable.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/ObjectiveC.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/DataDetection.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/UniformTypeIdentifiers.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/_DarwinFoundation3.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/_DarwinFoundation1.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Swift.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/os.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Accessibility.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreFoundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/Darwin.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreData.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/_Concurrency.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreAudio.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/CoreGraphics.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/SwiftUI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.3/_StringProcessing.swiftmodule/arm64e-apple-ios.swiftmodule /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/UserNotifications-8HTSS29XIKCFOG175L3OVDRA2.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/os_object-B8RPFZC1O4471573ITGBOYFW0.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreLocation-338SLAX0ZY2NV5SR0P7IWSCJQ.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/FileProvider-7OYWOOYVF79SCUNES217OB2H5.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/QuartzCore-B1GNEQ7DSWQTKV5XB28MTM9J9.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_DarwinFoundation1-6P8O0CZZTVDTVIHGEORQ5FJ4M.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CFNetwork-28JX84Y7NTME6ZAX34B1AP01A.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_DarwinFoundation3-39TGNQUL93WKWFLW5ANITX12T.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Dispatch-4SUD9AK0Q7BROEWGG6JCRZA82.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreVideo-47IY99479VVHPS5JSZOSOES3.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreImage-2BSM25PYVF4P75573B7MJ84FT.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreFoundation-1C5H4C188P9FNAR5C2KUZ6O4M.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/OpenGLES-34IZAQ2O3NMVV3GD6H7C1ZJAM.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_stdbool-EY2CKZ6N2Q32LNXBOQBY30RBM.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_DarwinFoundation2-2AS7LSDGV4BRA0KI4VD6Y5IDA.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_AvailabilityInternal-8894C3WBM79HDO9NROGYNKZ9B.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Darwin-7RWT14G66AQE3AIPZTP4W25IS.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/os-37U1FAARHY3DUDDMDZ6E54AL2.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreTransferable-8FDMMJ086LOFYJL5JPMZWRPY6.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Accessibility-BEOJX2YMQGA5Y8RTYTO3GLHCH.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_float-8FG7KCC44LUNSXN8A7JS33PEJ.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/DataDetection-88U4ABG8RMLEUVMGBXB0OV985.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-EMCV3XP7JDWLFYQIFQUM0LFZ5.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreData-DKWXCVXEHRWH540TZ7DFEG8CS.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_tgmath-4P5565NOLW1BSMCDDSK5VHT2I.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/ImageIO-AY84G9JUPVTXDBZ46GJ5DJTTA.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/ptrcheck-5X38A74VJKLSAZI76GBL2KCNZ.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/SwiftShims-38EE6E1E1ZQS4LPAK9WOT7002.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreMotion-2PATNIEY56LDH6ZNQO0G0YOQG.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/os_workgroup-6NO2OVKDEREMHI4HCSHQHZATP.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreText-WC88NVB13H8EM5BFSHXFGOIY.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/simd-4535Q2JDP572ZF1XGF0WFUOW4.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/ptrauth-470D4XDUR35BT1ILOPH0JHW8B.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/string_h-8RFO6MBW48U49TRHEJBOGDP1U.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreAudioTypes-6HV21Z32GHAKZI6CWCK41OGF0.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Symbols-98GD7VUUHFGNO45P48BPY04YO.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/XPC-9XSVD3R73UOHHCG9UES13FTTS.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Spatial-234ETSTRQDBY7NIFIUQ37AHMK.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/IOSurface-1UXYJAQBAMY59YSNJ2EKPOAWG.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_inttypes-2126EM89U9SW5G71ZMFU4PMBI.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/MachO-45W3YDG1C9QMBT0Y7N8NTS4TM.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_limits-9WTEU5OXC5VP9RQI5Y77M2T7X.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_stdint-ER94HJ1E7ADP0HSY23179OYHN.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-4QYW0YCS82197Q0P4H2T457LK.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Metal-9SA90ZFLX90ACUVS6253UT7J7.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_stdarg-B8CDLG47VOPF5ODHNWL0NSXMU.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Security-BG7RGO65UCB0TWYZ1U1PA17N0.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_stdatomic-3MJCJJROV7TAZLS9KKJZ5B2KB.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreMedia-8L36FHZOE0D8U5OBUFAJ8G296.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/DeveloperToolsSupport-A270FJ361I3UXKOSHUDXEVXZ9.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/SwiftUICore-C82I7RB00VB6A5IO4D8XZMV4L.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_intrinsics-3H10PL0R9KA0XA3CLHLS2ZRJJ.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/sys_types-7ZG9Q2ME1DUCOIVM1X1CS3SQM.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/OSLog-7MNA7MEEU7Y2JTNNBGRJ1DJVD.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/ObjectiveC-61E6IDZLA8XWRQ4YJYZC2GJT7.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/UIUtilities-97OLL70VJ0LZ8PJ3UH7M4RIJE.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_LocationEssentials-C5H2YHJT93TSKSF1WP5YCNT5K.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/SwiftUI-AGI8V9CPUKJIINMHG2VJ1UZXH.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/_Builtin_stddef-A6EVPI6WH94RULSGJLMARFIRD.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreAudio-1UU76ZWE5YSE4A25V1I7AKJW6.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/CoreGraphics-F49N2DCITK35B8NIVZ0LZGH98.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/UIKit-CBSVNQP9DMWY3TFIT57HOXBWW.pcm /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules/Foundation-4QTJNB6I09IDREFNWMMJD6ZRH.pcm /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-dependencies-1.json (in target 'Precize' from project 'Precize')
+
+SwiftCompile normal arm64 (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling CategorySheet.swift, Components.swift, Demo.swift, DetailsSheet.swift, Emblem.swift, EntryDetailView.swift, Firebase.swift, HomeView.swift, JSON.swift, Keypad.swift, LaunchDone.swift, LaunchView.swift, LoginView.swift, Model.swift, Nav.swift, PlanView.swift, PrecizeApp.swift, ProfileView.swift, ReportsView.swift, RootView.swift, SaldoSheet.swift, StatementView.swift, Store.swift, TabBar.swift, Theme.swift, GeneratedAssetSymbols.swift (in target 'Precize' from project 'Precize')
+
+SwiftDriver\ Compilation\ Requirements Precize normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Precize -O -whole-module-optimization @/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.3.sdk -target arm64-apple-ios26.0 -g -module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos -F /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/Precize/Precize/ios/build/dev/SDKStatCaches.noindex/iphoneos27.3-24C60-231598324c024a76c0e30bab8fa0da1a.sdkstatcache -output-file-map /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Precize/Precize/ios/build/dev/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-generated-files.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-own-target-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize-project-headers.hmap -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-Swift.h -working-directory /Users/runner/work/Precize/Precize/ios -no-emit-module-separately-wmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/Precize-Swift.h /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-Swift.h (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize-Swift.h -o /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/DerivedSources/Precize-Swift.h
+
+Copy /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.swiftdoc (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.swiftdoc /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.swiftmodule (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.swiftmodule /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.swiftmodule/arm64-apple-ios.abi.json /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.abi.json (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.abi.json /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.swiftsourceinfo (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.swiftsourceinfo /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+Ld /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Precize normal (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0 -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.3.sdk -Os -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos -F/Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos -filelist /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.LinkFileList -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.swiftmodule -o /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Precize
+
+CopySwiftLibs /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Precize --scan-folder /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Frameworks --scan-folder /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/PlugIns --scan-folder /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/SystemExtensions --scan-folder /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Extensions --platform iphoneos --toolchain /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Precize --sdk-root /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 26.0 --bundle-identifier com.precize.app --output /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app --target-triple arm64-apple-ios26.0 --binary-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Precize --dependency-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize_dependency_info.dat --stringsdata-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.SwiftFileList --metadata-file-list /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Objects-normal/arm64/Precize.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-17 18:13:01.155 appintentsmetadataprocessor[4309:16015] Starting App Intents metadata extraction
+2026-12-17 18:13:01.176 appintentsmetadataprocessor[4309:16015] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+GenerateDSYMFile /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app.dSYM /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Precize (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    export PATH\=/Applications/Xcode_27.3_Release_Candidate.app/Contents/SharedFrameworks/SwiftBuild.framework/Versions/A/PlugIns/SWBBuildService.bundle/Contents/PlugIns/SWBUniversalPlatformPlugin.bundle/Contents/Frameworks/SWBUniversalPlatform.framework/Resources:/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/local/bin:/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec:/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/usr/bin:/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/usr/local/bin:/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin:/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/local/bin:/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin:/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/local/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/lib/ruby/gems/3.4.0/bin:/opt/homebrew/opt/ruby@3.4/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Precize -o /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app.dSYM
+
+AppIntentsSSUTraining (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Info.plist --temp-dir-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/ssu --bundle-id com.precize.app --product-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app --extracted-metadata-path /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Metadata.appintents --metadata-file-list /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/Precize.build/Release-iphoneos/Precize.build/Precize.DependencyMetadataFileList --source-file /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app/Info.plist --archive-ssu-assets
+2026-12-17 18:13:01.248 appintentsnltrainingprocessor[4311:16018] Parsing options for appintentsnltrainingprocessor
+2026-12-17 18:13:01.249 appintentsnltrainingprocessor[4311:16018] Starting AppIntents SSU YAML Generation
+2026-12-17 18:13:01.255 appintentsnltrainingprocessor[4311:16018] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app
+
+Validate /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    builtin-validationUtility /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app -shallow-bundle -infoplist-subpath Info.plist
+warning: All interface orientations must be supported unless the app requires full screen. (in target 'Precize' from project 'Precize')
+
+Touch /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app (in target 'Precize' from project 'Precize')
+    cd /Users/runner/work/Precize/Precize/ios
+    /usr/bin/touch -c /Users/runner/work/Precize/Precize/ios/build/dev/Build/Products/Release-iphoneos/Precize.app
+
+PruneExplicitPrecompiledModules /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/Precize/Precize/ios/build/dev/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/Precize/Precize/ios/build/dev/SDKExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+

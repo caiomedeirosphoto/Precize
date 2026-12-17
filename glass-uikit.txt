@@ -1,0 +1,59 @@
+187:/// Set this property to `YES` to prevent the standard shared background (typically using the Glass effect)
+1:#if (defined(USE_UIKIT_PUBLIC_HEADERS) && USE_UIKIT_PUBLIC_HEADERS) || !__has_include(<UIKitCore/UIGlassEffect.h>)
+3://  UIGlassEffect.h
+15:typedef NS_ENUM(NSInteger, UIGlassEffectStyle) {
+16:    /// Standard glass effect style.
+17:    UIGlassEffectStyleRegular,
+18:    /// Clear glass effect style.
+19:    UIGlassEffectStyleClear
+20:} API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(visionos, watchos) NS_SWIFT_NAME(UIGlassEffect.Style);
+22:/// A visual effect that renders a glass material.
+26:@interface UIGlassEffect : UIVisualEffect
+28:/// Enables interactive behavior for the glass effect.
+31:/// A tint color applied to the glass.
+34:/// Creates a glass effect with the specified style.
+35:+ (UIGlassEffect *)effectWithStyle:(UIGlassEffectStyle)style NS_SWIFT_NAME(init(style:));
+39:/// A `UIGlassContainerEffect` renders multiple glass elements into a combined effect.
+41:/// When using `UIGlassContainerEffect` with a `UIVisualEffectView` you can
+42:/// add individual glass elements to the visual effect view's contentView by nesting `UIVisualEffectView`'s
+43:/// configured with `UIGlassEffect`. In that configuration, the glass container will render all glass elements
+48:@interface UIGlassContainerEffect : UIVisualEffect
+57:#import <UIKitCore/UIGlassEffect.h>
+2623:- Name: UIAccessibilityReduceTransparencyStatusDidChangeNotification
+2624:  SwiftName: UIAccessibility.reduceTransparencyStatusDidChangeNotification
+2983:- Name: UIAccessibilityIsReduceTransparencyEnabled
+2984:  SwiftName: "getter:UIAccessibility.isReduceTransparencyEnabled()"
+3734:  - Name: UIAccessibilityReduceTransparencyStatusDidChangeNotification
+3735:    SwiftName: UIAccessibilityReduceTransparencyStatusDidChange
+4036:  - Name: UIAccessibilityIsReduceTransparencyEnabled
+4037:    SwiftName: UIAccessibilityIsReduceTransparencyEnabled
+839:/// text into an image with a transparent background. Install the image in a
+890:/// text into an image with a transparent background. Install the image in a
+67:/// Configures the color of the background. A nil value uses the view's tint color; use `clearColor` for no color (transparent).
+84:/// Configures the color of the stroke. A nil value uses the view's tint color; use `clearColor` for no color (transparent).
+21:    UISearchBarIconSearch, // The magnifying glass
+20: • Avoid alpha values < 1 - By default, when a view is partially transparent, the system composites that view and all of its subviews in an offscreen render pass to get the correct translucency. However, UIVisualEffects require being composited as part of the content they are logically layered on top of to look correct. If alpha is less than 1 on the UIVisualEffectView or any of its superviews, many effects will look incorrect or won't show up at all. Setting the alpha on views placed inside the contentView is supported.
+17:/// Any descendants of this view that should affect the shape of the edge effect, such as labels, images, glass views, and controls, will automatically do so.
+185: * `separatorColor` may be partially transparent, so it can go on top of any content.
+86:@property(nullable, nonatomic,strong) UIView              *leftView;        // e.g. magnifying glass
+43:/// Reset background and shadow properties to be transparent.
+44:- (void)configureWithTransparentBackground;
+314: a UIScrollView to track. If none is found, the relevant bar will be transparent unless
+784:    UIContainerBackgroundStyleGlass,
+136:/// If this returns YES, the focus item is considered transparent in terms of occlusion. Items that are behind it are focusable.
+137:/// This value is ignored when the item is focusable, in which case the item is never considered transparent.
+138:@property (nonatomic, readonly) BOOL isTransparentFocusItem API_AVAILABLE(ios(15.0), tvos(18.0)) API_UNAVAILABLE(watchos);
+67:// if YES, the UIImageView's focused appearance will support transparency in the image.
+71:// Supporting transparency affects performance, so only set this when needed.
+561:// Returns whether the system preference for reduce transparency is enabled
+562:UIKIT_EXTERN BOOL UIAccessibilityIsReduceTransparencyEnabled(void) API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR;
+563:UIKIT_EXTERN NSNotificationName const UIAccessibilityReduceTransparencyStatusDidChangeNotification API_AVAILABLE(ios(8.0)) API_UNAVAILABLE(watchos) NS_SWIFT_NONISOLATED;
+56:// Including this constant string in the array of strings returned by sectionIndexTitlesForTableView: will cause a magnifying glass icon to be displayed at that location in the index.
+44:    UIViewContentModeScaleAspectFit,      // contents scaled to fit with fixed aspect. remainder is transparent
+328:@property(nonatomic)                 BOOL              clearsContextBeforeDrawing; // default is YES. ignored for opaque views. for non-opaque views causes the active CGContext in drawRect: to be pre-filled with transparent pixels
+96:#import <UIKit/UIGlassEffect.h>
+67:/// Configures the color of the stroke. A nil value uses the view's tint color; use `clearColor` for no color (transparent).
+93:+ (instancetype)glassButtonConfiguration API_AVAILABLE(ios(26.0), tvos(26.0)) API_UNAVAILABLE(watchos, visionos);
+94:+ (instancetype)prominentGlassButtonConfiguration API_AVAILABLE(ios(26.0), tvos(26.0)) API_UNAVAILABLE(watchos, visionos);
+95:+ (instancetype)clearGlassButtonConfiguration API_AVAILABLE(ios(26.0), tvos(26.0)) API_UNAVAILABLE(watchos, visionos);
+96:+ (instancetype)prominentClearGlassButtonConfiguration API_AVAILABLE(ios(26.0), tvos(26.0)) API_UNAVAILABLE(watchos, visionos);
