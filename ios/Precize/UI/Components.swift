@@ -559,23 +559,6 @@ struct GlassField: View {
 
 // MARK: - Recursos do iOS 27 (entram sozinhos quando o iPhone está no iOS 27)
 
-/// Barra de título que encolhe ao rolar para baixo e volta ao chegar no topo
-private struct ShrinkingNavBar: ViewModifier {
-    func body(content: Content) -> some View {
-        #if compiler(>=6.4)
-        if #available(iOS 27, *) {
-            content
-                .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
-                .toolbarMinimizationRestoration(.atScrollEdge, for: .navigationBar)
-        } else {
-            content
-        }
-        #else
-        content
-        #endif
-    }
-}
-
 /// Deslizar nas linhas fora de List (pagar / apagar) — iOS 27
 private struct SwipeContainer: ViewModifier {
     func body(content: Content) -> some View {
@@ -592,7 +575,6 @@ private struct SwipeContainer: ViewModifier {
 }
 
 extension View {
-    func shrinkingNavBar() -> some View { modifier(ShrinkingNavBar()) }
     func swipeContainer() -> some View { modifier(SwipeContainer()) }
 }
 
