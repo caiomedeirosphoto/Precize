@@ -75,11 +75,17 @@ struct MainTabs: View {
             GlassTabBar()
                 .padding(.bottom, -8)
                 .ignoresSafeArea(.keyboard)
+                .opacity(nav.searchActive ? 0 : 1)
+                .offset(y: nav.searchActive ? 24 : 0)
+                .blur(radius: nav.searchActive ? 6 : 0)
+                .allowsHitTesting(!nav.searchActive)
+                .animation(.smooth(duration: 0.32), value: nav.searchActive)
         }
         .environment(\.zoomNS, zoom)
         .tint(.white)
         .onChange(of: nav.tab) { _, novo in
             nav.barCompact = false
+            nav.searchActive = false
             visited.insert(novo)
             switchToken += 1
             let token = switchToken

@@ -10,6 +10,8 @@ struct SaldoSheet: View {
     @State private var texto = ""
     @State private var confirmarParar = false
     @FocusState private var foco: Bool
+    /// Altura congelada ao salvar/parar: a folha não muda de tamanho enquanto desce
+    @State private var alturaFixa: CGFloat?
 
     private var valor: Int? { Fmt.parse(texto) }
     private var esperado: Int? { store.saldoHoje }
@@ -18,25 +20,28 @@ struct SaldoSheet: View {
         return v - e
     }
     private var primeiraVez: Bool { esperado == nil }
+    private var altura: CGFloat { alturaFixa ?? (primeiraVez ? 236 : 292) }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 14) {
+            // tudo junto, logo abaixo do título: a folha é do tamanho do conteúdo e encosta no teclado
+            VStack(spacing: 12) {
                 amountField
                 info
-                Spacer(minLength: 8)
                 if !primeiraVez {
                     Button { confirmarParar = true } label: {
                         Text("Parar de acompanhar o saldo")
                             .font(.app(13, .semibold))
                             .foregroundStyle(Theme.text3)
-                            .frame(height: 36)
-                            .contentShape(Rectangle())
+                            .padding(.horizontal, 12)
+                            .frame(height: 32)
+                            .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .confirmDialog("Parar de acompanhar o saldo?", isPresented: $confirmarParar,
                                    message: "O Início volta a somar só o que entrou e saiu.", confirmTitle: "Parar",
                                    symbol: "wallet.bifold") {
+                        alturaFixa = altura
                         store.editConfig(["saldo"]) { $0.setSaldo(nil) }
                         nav.show("Paramos de acompanhar o saldo", symbol: "info.circle.fill", tint: Theme.text2)
                         dismiss()
@@ -44,8 +49,8 @@ struct SaldoSheet: View {
                 }
             }
             .padding(.horizontal, Theme.pad)
-            .padding(.top, 8)
-            .padding(.bottom, 6)
+            .padding(.top, 4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .animation(Theme.spring, value: diferenca)
             .navigationTitle(primeiraVez ? "Informar saldo" : "Ajustar saldo")
             .navigationBarTitleDisplayMode(.inline)
@@ -65,7 +70,8 @@ struct SaldoSheet: View {
             // pulinho tátil quando o valor digitado bate com o do app
             .sensoryFeedback(.selection, trigger: diferenca == 0) { _, igual in igual }
         }
-        .presentationDetents([.medium])
+        // folha compacta, do tamanho do conteúdo (sem o vão vazio no meio), já com o teclado numérico
+        .presentationDetents([.height(altura)])
         .presentationDragIndicator(.visible)
         .onAppear {
             guard !Demo.isOn else { return }
@@ -131,6 +137,7 @@ struct SaldoSheet: View {
     private func salvar() {
         guard let v = valor else { return }
         let primeira = primeiraVez
+        alturaFixa = altura
         let ajuste = store.ajustarSaldo(v)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         foco = false

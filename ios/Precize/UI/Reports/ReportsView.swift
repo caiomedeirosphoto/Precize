@@ -28,10 +28,21 @@ struct ReportsView: View {
                 VStack(spacing: 18) {
                     ScreenHeader(title: "Relatórios")
                     MonthSwitcher(ym: $nav.relatoriosYM)
-                    SegmentedPill(options: RptSection.allCases.map { ($0, $0.rawValue) }, selection: $section)
-                    sectionContent
-                        .id(section)
-                        .transition(sectionTransition)
+                    // segmentado nativo do sistema (thumb de vidro do iOS 26)
+                    Picker("Relatório", selection: $section) {
+                        ForEach(RptSection.allCases, id: \.self) { s in
+                            Text(s.rawValue).tag(s)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .sensoryFeedback(.selection, trigger: section)
+                    // seções se sobrepõem na troca (a que sai não empurra a que entra)
+                    ZStack(alignment: .top) {
+                        sectionContent
+                            .id(section)
+                            .transition(sectionTransition)
+                    }
                 }
                 .padding(.horizontal, Theme.pad)
                 .padding(.bottom, 24)
@@ -48,7 +59,9 @@ struct ReportsView: View {
 
     /// Troca de seção: entra subindo de leve e some sem empurrar o resto (só esmaece com Reduzir Movimento)
     private var sectionTransition: AnyTransition {
-        reduceMotion ? AnyTransition.opacity : AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity)
+        reduceMotion ? AnyTransition.opacity
+            : AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)),
+                                       removal: AnyTransition.opacity.animation(.easeOut(duration: 0.12)))
     }
 
     @ViewBuilder
@@ -79,6 +92,8 @@ private struct RptCategoriesSection: View {
     @State private var kind: Kind = .out
     @State private var selectedAngle: Double?
     @State private var lockedCat: String?
+    /// tátil só quando a escolha vem do gráfico (botões já vibram ao toque)
+    @State private var chartTick = 0
 
     private var totals: [CatTotal] { store.porCategoria(ym, kind) }
 
@@ -100,8 +115,14 @@ private struct RptCategoriesSection: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            SegmentedPill(options: [(Kind.out, "Saídas"), (Kind.in, "Entradas")], selection: $kind, height: 36)
-                .frame(maxWidth: 240)
+            Picker("Tipo", selection: $kind) {
+                Text("Saídas").tag(Kind.out)
+                Text("Entradas").tag(Kind.in)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(maxWidth: 240)
+            .sensoryFeedback(.selection, trigger: kind)
             if totals.isEmpty {
                 EmptyState(symbol: "chart.pie", title: kind == .out ? "Nenhum gasto neste mês" : "Nenhuma entrada neste mês",
                            message: "Os lançamentos de \(Fmt.monthTitle(ym).lowercased()) aparecem aqui, separados por categoria.")
@@ -124,9 +145,10 @@ private struct RptCategoriesSection: View {
             let c = cat(for: novo)
             if c != lockedCat {
                 withAnimation(Theme.snappy) { lockedCat = c }
+                chartTick += 1
             }
         }
-        .sensoryFeedback(.selection, trigger: lockedCat)
+        .sensoryFeedback(.selection, trigger: chartTick)
     }
 
     private var donutCard: some View {
@@ -143,11 +165,22 @@ private struct RptCategoriesSection: View {
             .animation(Theme.spring, value: lockedCat)
             .animation(Theme.spring, value: kind)
 
-            centerLabel
-                .frame(width: 150)
-                .onTapGesture {
+            if lockedCat != nil {
+                // toque no centro volta ao total
+                Button {
                     withAnimation(Theme.snappy) { lockedCat = nil }
+                } label: {
+                    centerLabel
+                        .frame(width: 150)
+                        .contentShape(Circle())
                 }
+                .buttonStyle(.pressSoft)
+                .accessibilityHint("Toque para ver o total")
+            } else {
+                centerLabel
+                    .frame(width: 150)
+                    .allowsHitTesting(false)
+            }
         }
         .padding(.vertical, 20)
         .padding(.horizontal, 16)
@@ -494,7 +527,6 @@ private struct RptCalendarSection: View {
             }
             .padding(14)
             .surface()
-            .sensoryFeedback(.selection, trigger: selectedDay)
 
             summary(st, maxOut: maxOut)
 

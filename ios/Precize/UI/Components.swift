@@ -89,6 +89,8 @@ struct PressStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? scale : 1)
             .opacity(configuration.isPressed ? 0.85 : 1)
             .animation(.spring(response: 0.22, dampingFraction: 0.7), value: configuration.isPressed)
+            // toque leve no dedo ao encostar (todo botão do app responde, como nos apps nativos)
+            .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: configuration.isPressed) { _, novo in novo }
     }
 }
 
@@ -153,9 +155,10 @@ struct GlassIconButton: View {
     var tint: Color? = nil
     var label: String = ""
     let action: () -> Void
+    @State private var taps = 0
 
     var body: some View {
-        Button(action: action) {
+        Button { taps += 1; action() } label: {
             Glyph(symbol: symbol, size: size * 0.46)
                 .foregroundStyle(.white)
                 .frame(width: size, height: size)
@@ -163,6 +166,7 @@ struct GlassIconButton: View {
         }
         .buttonStyle(.plain)
         .glassCircle(tint: tint, interactive: true)
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: taps)
         .accessibilityLabel(label.isEmpty ? symbol : label)
     }
 }
@@ -646,6 +650,7 @@ struct GlassField: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
+                .sensoryFeedback(.selection, trigger: mostrar)
                 .accessibilityLabel(mostrar ? "Esconder senha" : "Mostrar senha")
             }
         }

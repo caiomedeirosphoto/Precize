@@ -31,6 +31,8 @@ final class Nav {
     }
     /// aba que está saindo; fica inteira por baixo enquanto a nova aparece
     var leavingTab: AppTab?
+    /// busca do Extrato aberta (campo embaixo, sobre o teclado): a barra de abas sai de cena
+    var searchActive = false
     /// barra de abas menor enquanto a pessoa rola para baixo (volta ao puxar para cima)
     var barCompact = false
     var launch: LaunchRequest?

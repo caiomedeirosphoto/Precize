@@ -6,6 +6,7 @@ struct StatementView: View {
     @Environment(Nav.self) private var nav
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var query = ""
+    /// campo de busca embaixo (sobre o teclado) visível
     @State private var searching = false
     @State private var hapticTick = 0
     @FocusState private var searchFocus: Bool
@@ -22,100 +23,201 @@ struct StatementView: View {
                                 filterMenu
                             }
                         }
-                        if searching {
-                            searchField
-                                .transition(.move(edge: .top).combined(with: .opacity))
+                        if !searching && !trimmedQuery.isEmpty {
+                            queryPill
+                                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.9, anchor: .topLeading)))
                         }
                     }
                     MonthSwitcher(ym: $nav.extratoYM)
                         .padding(.top, 2)
                     TotalsStrip(t: store.totals(nav.extratoYM), onSaldo: { nav.openSaldo() })
-                    filterChips
+                    filterPicker
+                    pendingSummary
                     listContent
+                    // espaço para o campo de busca que fica sobre o teclado
+                    if searching {
+                        Color.clear.frame(height: 64)
+                    }
                 }
                 .padding(.horizontal, Theme.pad)
                 .padding(.bottom, 24)
                 .animation(Theme.spring, value: nav.extratoFilter)
                 .animation(Theme.spring, value: nav.extratoYM)
-                .animation(Theme.spring, value: searching)
+                .animation(searchAnimation, value: searching)
             }
             .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.immediately)
+            .scrollDismissesKeyboard(.interactively)
             .reportsTabScroll()
             .topFade()
             .background(ScreenBackground())
             .swipeContainer()
+            // busca embaixo, colada no teclado (como Mail/Música no iOS 26): a barra de abas sai de cena
+            .overlay(alignment: .bottom) {
+                if searching {
+                    bottomSearchBar
+                        .ignoresSafeArea(.container, edges: .bottom)
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
+            }
             .toolbar(.hidden, for: .navigationBar)
             .refreshable { await store.pull() }
             .sensoryFeedback(.impact(weight: .medium), trigger: hapticTick)
+            .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: searching) { _, novo in novo }
+        }
+        // teclado desceu (rolar, tecla Buscar, tocar fora): o campo some e a barra volta
+        .onChange(of: searchFocus) { _, focado in
+            if !focado && searching { endSearch(clear: false) }
+        }
+        // a raiz zera a busca ao trocar de aba: fecha o teclado junto
+        .onChange(of: nav.searchActive) { _, ativo in
+            if !ativo && searching {
+                searchFocus = false
+                withAnimation(searchAnimation) { searching = false }
+            }
+        }
+        .onChange(of: nav.tab) { _, aba in
+            if aba != .extrato && searching { endSearch(clear: false) }
+        }
+        .onDisappear {
+            if searching { endSearch(clear: false) }
         }
     }
 
     // MARK: busca
 
+    private var searchAnimation: Animation {
+        reduceMotion ? Animation.easeOut(duration: 0.2) : Theme.spring
+    }
+
+    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespaces) }
+
     private func toggleSearch() {
         if searching {
-            closeSearch()
+            endSearch(clear: false)
         } else {
-            withAnimation(reduceMotion ? Animation.easeOut(duration: 0.2) : Theme.spring) { searching = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { searchFocus = true }
+            openSearch()
         }
     }
 
-    private func closeSearch() {
+    private func openSearch() {
+        withAnimation(searchAnimation) {
+            searching = true
+            nav.searchActive = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { searchFocus = true }
+    }
+
+    /// Fecha o campo; com `clear` (botão ✕) apaga o texto, senão o filtro da busca continua valendo
+    private func endSearch(clear: Bool) {
         searchFocus = false
-        withAnimation(reduceMotion ? Animation.easeOut(duration: 0.2) : Theme.spring) {
-            query = ""
+        withAnimation(searchAnimation) {
+            if clear || trimmedQuery.isEmpty { query = "" }
             searching = false
+            nav.searchActive = false
         }
     }
 
-    private var searchField: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.text2)
-                TextField("", text: $query, prompt: Text("Buscar lançamentos").foregroundStyle(Theme.text3))
-                    .font(.app(16)).tracking(-0.16)
-                    .foregroundStyle(.white)
-                    .focused($searchFocus)
-                    .submitLabel(.search)
-                    .autocorrectionDisabled()
-                    .onSubmit { searchFocus = false }
-                if !query.isEmpty {
-                    Button {
-                        withAnimation(Theme.snappy) { query = "" }
-                        searchFocus = true
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 16, weight: .regular))
-                            .foregroundStyle(Theme.text3)
-                            .frame(width: 28, height: 28)
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Limpar busca")
-                    .transition(.opacity.combined(with: .scale(scale: 0.8)))
-                }
-            }
-            .padding(.leading, 16)
-            .padding(.trailing, 10)
-            .frame(height: 46)
-            .surfacePill(fill: Theme.s2)
-            .contentShape(Capsule())
-            .onTapGesture { searchFocus = true }
-            .animation(Theme.snappy, value: query.isEmpty)
+    private func clearQuery() {
+        withAnimation(searchAnimation) { query = "" }
+    }
 
-            Button { closeSearch() } label: {
-                Text("Cancelar")
-                    .font(.app(16, .medium)).tracking(-0.16)
-                    .foregroundStyle(.white)
-                    .frame(height: 46)
+    /// Campo de busca de vidro sobre o teclado, com o ✕ redondo ao lado
+    private var bottomSearchBar: some View {
+        GlassEffectContainer(spacing: 10) {
+            HStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.text2)
+                    TextField("", text: $query, prompt: Text("Buscar lançamentos").foregroundStyle(Theme.text3))
+                        .font(.app(17)).tracking(-0.17)
+                        .foregroundStyle(.white)
+                        .focused($searchFocus)
+                        .submitLabel(.search)
+                        .autocorrectionDisabled()
+                        .onSubmit { searchFocus = false }
+                        .accessibilityLabel("Buscar lançamentos")
+                    if !query.isEmpty {
+                        Button {
+                            withAnimation(Theme.snappy) { query = "" }
+                            searchFocus = true
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 17, weight: .regular))
+                                .foregroundStyle(Theme.text3)
+                                .frame(width: 32, height: 32)
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.pressSoft)
+                        .accessibilityLabel("Limpar busca")
+                        .transition(.opacity.combined(with: .scale(scale: 0.8)))
+                    }
+                }
+                .padding(.leading, 16)
+                .padding(.trailing, 8)
+                .frame(height: 50)
+                .contentShape(Capsule())
+                .onTapGesture { searchFocus = true }
+                .animation(Theme.snappy, value: query.isEmpty)
+                .glassCapsule()
+
+                Button { endSearch(clear: true) } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 50, height: 50)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .glassCircle(interactive: true)
+                .accessibilityLabel("Fechar busca")
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 8)
+    }
+
+    /// Busca aplicada com o teclado fechado: pílula de vidro no alto (toque reabre, ✕ limpa)
+    private var queryPill: some View {
+        let n = filtered.count
+        return HStack(spacing: 0) {
+            Button { openSearch() } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.text2)
+                    Text("“\(trimmedQuery)”")
+                        .font(.app(14, .semibold)).tracking(-0.14)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text("\(n)")
+                        .font(.app(13, .semibold))
+                        .foregroundStyle(Theme.text3)
+                        .contentTransition(.numericText(value: Double(n)))
+                }
+                .padding(.leading, 14)
+                .padding(.trailing, 6)
+                .frame(height: 38)
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.pressSoft)
+            .accessibilityLabel("Busca: \(trimmedQuery), \(n) \(n == 1 ? "resultado" : "resultados")")
+            .accessibilityHint("Toque para editar a busca")
+
+            Button { clearQuery() } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Theme.text2)
+                    .frame(width: 34, height: 38)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.press)
+            .buttonStyle(.pressSoft)
+            .accessibilityLabel("Limpar busca")
         }
+        .padding(.trailing, 4)
+        .glassCapsule(interactive: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var filterMenu: some View {
@@ -144,34 +246,59 @@ struct StatementView: View {
 
     // MARK: filtros
 
-    private var filterChips: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(StatementFilter.allCases, id: \.self) { f in
-                    Chip(text: chipText(f), selected: nav.extratoFilter == f) {
-                        withAnimation(Theme.snappy) { nav.extratoFilter = f }
-                    }
-                }
+    /// Segmentado nativo do sistema (thumb de vidro do iOS 26)
+    private var filterPicker: some View {
+        @Bindable var nav = nav
+        return Picker("Mostrar", selection: $nav.extratoFilter) {
+            ForEach(StatementFilter.allCases, id: \.self) { f in
+                Text(f.rawValue).tag(f)
             }
-            .padding(.horizontal, 2)
         }
-        .scrollIndicators(.hidden)
-        .scrollClipDisabled()
+        .pickerStyle(.segmented)
+        .labelsHidden()
         .sensoryFeedback(.selection, trigger: nav.extratoFilter)
     }
 
-    private func chipText(_ f: StatementFilter) -> String {
-        if f == .pendentes {
-            let n = store.live(nav.extratoYM).filter { !$0.paid }.count
-            return n > 0 ? "Pendentes · \(n)" : "Pendentes"
+    /// Em "Pendentes": quantos são e quanto falta pagar/receber (a contagem saiu do segmentado)
+    @ViewBuilder
+    private var pendingSummary: some View {
+        if nav.extratoFilter == .pendentes {
+            let lista = filtered
+            if !lista.isEmpty {
+                let aPagar = lista.reduce(0) { $0 + ($1.kind == .out ? $1.v : 0) }
+                let aReceber = lista.reduce(0) { $0 + ($1.kind == .in ? $1.v : 0) }
+                HStack(spacing: 8) {
+                    Image(systemName: "clock")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.yellow)
+                    Text("\(lista.count) \(lista.count == 1 ? "pendente" : "pendentes")")
+                        .font(.app(14, .semibold)).tracking(-0.14)
+                        .foregroundStyle(.white)
+                        .contentTransition(.numericText(value: Double(lista.count)))
+                    Spacer(minLength: 8)
+                    if aPagar > 0 {
+                        Text("A pagar \(Fmt.money(aPagar))")
+                            .font(.app(13, .medium))
+                            .foregroundStyle(Theme.text2)
+                    }
+                    if aReceber > 0 {
+                        Text("A receber \(Fmt.money(aReceber))")
+                            .font(.app(13, .medium))
+                            .foregroundStyle(Theme.text2)
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 6)
+                .transition(.opacity)
+            }
         }
-        return f.rawValue
     }
 
     // MARK: lista
 
     private var filtered: [Entry] {
-        let q = query.trimmingCharacters(in: .whitespaces)
+        let q = trimmedQuery
         let filtro = nav.extratoFilter
         return store.live(nav.extratoYM).filter { e in
             switch filtro {

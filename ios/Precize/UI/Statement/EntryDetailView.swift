@@ -12,7 +12,13 @@ struct EntryDetailView: View {
     @State private var amountText: String
     @State private var editingAmount = false
     @State private var confirmDelete = false
+    @State private var confirmDiscard = false
     @State private var tick = 0
+    /// Já resolvido por um botão (salvar, descartar, apagar, duplicar): o fechar não salva de novo
+    @State private var finished = false
+    /// Altura da folha: abre na metade; depois de subir, puxar para baixo fecha direto (sem parar no meio)
+    @State private var detent: PresentationDetent = .medium
+    @State private var expanded = false
     @FocusState private var focus: EdtField?
 
     init(entry: Entry) {
@@ -25,21 +31,26 @@ struct EntryDetailView: View {
         String(format: "%d,%02d", c / 100, c % 100)
     }
 
-    private var dirty: Bool { draft != original }
+    /// Só o que a pessoa realmente mudou (não depende de chaves vazias no registro)
+    private var dirty: Bool {
+        draft.kind != original.kind || draft.v != original.v || draft.desc != original.desc ||
+        draft.cat != original.cat || draft.d != original.d || draft.met != original.met ||
+        draft.paid != original.paid || draft.area != original.area || draft.obs != original.obs
+    }
+
+    private var detents: Set<PresentationDetent> {
+        expanded ? [.tall] : [.medium, .tall]
+    }
+
+    private var amountColor: Color { draft.kind == .in ? Theme.inSoft : Theme.outSoft }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 18) {
                     header
-                    // segmentado nativo (vidro do sistema), igual aos apps da Apple
-                    Picker("Tipo", selection: $draft.kind) {
-                        Text("Saída").tag(Kind.out)
-                        Text("Entrada").tag(Kind.in)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .frame(maxWidth: 240)
+                    // segmentado de vidro: vermelho suave na saída, verde suave na entrada
+                    KindSwitch(kind: $draft.kind)
                     mainFields
                     extraFields
                     actions
@@ -54,8 +65,11 @@ struct EntryDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                    Button { close() } label: { Image(systemName: "xmark") }
                         .accessibilityLabel("Fechar")
+                        .confirmDialog("Descartar alterações?", isPresented: $confirmDiscard,
+                                       message: "O que você mudou neste lançamento não será salvo.",
+                                       confirmTitle: "Descartar", symbol: "xmark", action: { discard() })
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     // menu nativo de vidro: duplicar e apagar (a confirmação nasce dele)
@@ -104,11 +118,16 @@ struct EntryDetailView: View {
             .sensoryFeedback(.selection, trigger: draft.area)
             .sensoryFeedback(.impact(weight: .light), trigger: tick)
         }
-        // folha nativa de vidro: abre na metade e sobe para a tela toda
-        .presentationDetents([.medium, .tall])
+        // folha nativa de vidro: abre na metade e sobe para a tela toda. Depois de subir,
+        // a meia altura sai da lista: puxar pela barrinha fecha de uma vez, sem parar no meio.
+        .presentationDetents(detents, selection: $detent)
         .presentationBackgroundInteraction(.disabled)
         .presentationDragIndicator(.visible)
-        .interactiveDismissDisabled(dirty)
+        .onChange(of: detent) { _, d in
+            if d == .tall && !expanded { expanded = true }
+        }
+        // fechar puxando para baixo guarda o que mudou (como no Notas), com "Desfazer" no aviso
+        .onDisappear { commitOnClose() }
     }
 
     // MARK: cabeçalho
@@ -150,7 +169,8 @@ struct EntryDetailView: View {
                 TextField("0,00", text: $amountText)
                     .keyboardType(.decimalPad)
                     .font(.app(44, .bold)).tracking(-0.88)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(amountColor)
+                    .animation(Theme.snappy, value: draft.kind)
                     .multilineTextAlignment(.center)
                     .fixedSize()
                     .focused($focus, equals: .amount)
@@ -161,7 +181,7 @@ struct EntryDetailView: View {
             Button {
                 withAnimation(Theme.snappy) { editingAmount = true }
             } label: {
-                AmountText(cents: draft.v, size: 44, color: draft.kind == .in ? Theme.green : .white)
+                AmountText(cents: draft.v, size: 44, color: amountColor)
                     .animation(Theme.snappy, value: draft.kind)
             }
             .buttonStyle(.press)
@@ -319,14 +339,47 @@ struct EntryDetailView: View {
         if let c = Fmt.parse(amountText), c > 0, editingAmount { draft.v = c }
         guard draft.v > 0 else { return }
         focus = nil
-        if dirty {
-            var e = draft
-            if e.desc.trimmingCharacters(in: .whitespaces).isEmpty { e.desc = e.cat }
-            store.applyEdit(original: original, edited: e)
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-            nav.show("Lançamento atualizado", symbol: "checkmark.circle.fill")
-        }
+        finished = true
+        if dirty { commit() }
         dismiss()
+    }
+
+    /// X: sem mudanças fecha direto; com mudanças pergunta antes de descartar
+    private func close() {
+        focus = nil
+        if dirty {
+            confirmDiscard = true
+        } else {
+            finished = true
+            dismiss()
+        }
+    }
+
+    private func discard() {
+        finished = true
+        dismiss()
+    }
+
+    /// Folha fechada puxando para baixo (nenhum botão resolveu): guarda o que mudou
+    private func commitOnClose() {
+        guard !finished else { return }
+        finished = true
+        if let c = Fmt.parse(amountText), c > 0, editingAmount { draft.v = c }
+        guard dirty, draft.v > 0, store.find(original.id) != nil else { return }
+        commit()
+    }
+
+    /// Aplica a edição e mostra o aviso com "Desfazer" (volta ao que era antes)
+    private func commit() {
+        var e = draft
+        if e.desc.trimmingCharacters(in: .whitespaces).isEmpty { e.desc = e.cat }
+        store.applyEdit(original: original, edited: e)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        let antes = original
+        let depois = e
+        nav.show("Lançamento atualizado", symbol: "checkmark.circle.fill", action: {
+            store.applyEdit(original: depois, edited: antes)
+        })
     }
 
     private func duplicate() {
@@ -334,6 +387,7 @@ struct EntryDetailView: View {
                           paid: true, d: Clock.today(), area: draft.area, obs: draft.obs, cartao: draft.cartaoId)
         store.add(c)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        finished = true
         dismiss()
         nav.show("Duplicado para hoje", symbol: "plus.square.on.square.fill", action: {
             store.remove(c)
@@ -344,10 +398,61 @@ struct EntryDetailView: View {
         let atual = store.find(original.id) ?? original
         store.delete(atual)
         tick += 1
+        finished = true
         dismiss()
         nav.show("Lançamento apagado", symbol: "trash.fill", tint: Theme.red, action: {
             store.restore(atual)
         })
+    }
+}
+
+/// Saída / Entrada em vidro líquido: a pílula selecionada desliza com mola e leva a cor
+/// (vermelho suave na saída, verde suave na entrada); os textos ficam brancos nos dois.
+private struct KindSwitch: View {
+    @Binding var kind: Kind
+    @Namespace private var ns
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GlassEffectContainer(spacing: 8) {
+            HStack(spacing: 0) {
+                option(.out, "Saída", Theme.outSoft)
+                option(.in, "Entrada", Theme.inSoft)
+            }
+            .padding(4)
+            .background(
+                Capsule().fill(Color.white.opacity(0.07))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.6))
+            )
+        }
+        .frame(width: 240)
+    }
+
+    private func option(_ k: Kind, _ title: String, _ color: Color) -> some View {
+        let on = kind == k
+        return Button {
+            guard kind != k else { return }
+            withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : Theme.spring) { kind = k }
+        } label: {
+            Text(title)
+                .font(.app(15, .semibold)).tracking(-0.15)
+                .foregroundStyle(Color.white.opacity(on ? 1 : 0.7))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+                .frame(height: 36)
+                .background {
+                    if on {
+                        Capsule()
+                            .fill(Color.clear)
+                            .glass(Capsule(), tint: color.opacity(0.55), interactive: true)
+                            .matchedGeometryEffect(id: "kind-thumb", in: ns)
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 

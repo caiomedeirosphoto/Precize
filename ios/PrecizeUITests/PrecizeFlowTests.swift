@@ -88,7 +88,20 @@ final class PrecizeFlowTests: XCTestCase {
         XCTAssertTrue(novo.waitForExistence(timeout: 2), "O gasto novo não apareceu no Extrato")
         if novo.exists {
             novo.tap(); pause(1.0); shot("editar-lancamento")
+            // Saída vermelha / Entrada verde no seletor e no valor (volta para Saída: sem mudança)
+            tapButton("Entrada"); pause(0.7); shot("editar-entrada")
+            tapButton("Saída"); pause(0.5)
+            // puxar para baixo fecha de vez (sem ficar preso na metade)
             app.swipeDown(velocity: .fast); pause(0.8)
+            if !app.buttons["Buscar"].firstMatch.isHittable { app.swipeDown(velocity: .fast); pause(0.8) }
+        }
+
+        // busca do extrato: campo embaixo, sobre o teclado; barra de abas some e volta
+        let busca = app.buttons["Buscar"].firstMatch
+        if busca.waitForExistence(timeout: 3) {
+            busca.tap(); pause(0.8)
+            app.typeText("merc"); pause(0.8); shot("busca")
+            app.typeText("\n"); pause(0.9); shot("busca-aplicada")
         }
 
         // perfil

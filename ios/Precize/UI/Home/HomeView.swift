@@ -82,6 +82,7 @@ struct SyncBadge: View {
     @Environment(Store.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var done = 0
+    @State private var taps = 0
 
     private var syncing: Bool { store.status == .syncing }
 
@@ -113,7 +114,10 @@ struct SyncBadge: View {
     }
 
     var body: some View {
-        Button { Task { await store.pull() } } label: {
+        Button {
+            taps += 1
+            Task { await store.pull() }
+        } label: {
             Image(systemName: symbol)
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(color)
@@ -126,11 +130,47 @@ struct SyncBadge: View {
         }
         .buttonStyle(.plain)
         .glassCircle(interactive: true)
+        // o vidro já reage ao toque; o tátil leve confirma que o pedido foi feito
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: taps)
         .onChange(of: store.status) { antes, agora in
             if antes == .syncing && agora == .idle && !reduceMotion { done += 1 }
         }
         .accessibilityLabel("Sincronizar")
         .accessibilityValue(statusText)
+    }
+}
+
+// MARK: - Título de seção
+
+/// Título de seção do Início com o atalho em pílula de vidro nativa (brilha e cresce no toque,
+/// como os botões do sistema). O tátil vem da troca de aba (RootView), um só por toque.
+private struct HomeSectionHeader: View {
+    let title: String
+    let action: String
+    let onAction: () -> Void
+
+    var body: some View {
+        HStack(alignment: .center) {
+            Text(title)
+                .font(.app(20, .bold)).tracking(-0.4)
+                .foregroundStyle(.white)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            Button(action: onAction) {
+                HStack(spacing: 4) {
+                    Text(action)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .bold))
+                }
+                .font(.app(14, .semibold)).tracking(-0.14)
+                .foregroundStyle(Color.white.opacity(0.85))
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.capsule)
+            .controlSize(.small)
+            .accessibilityLabel(action)
+        }
+        .padding(.leading, 4)
     }
 }
 
@@ -259,7 +299,7 @@ private struct MonthSpendCard: View {
         let total = cats.reduce(0) { $0 + $1.v }
         let qtd = cats.reduce(0) { $0 + $1.n }
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Gastos de \(Fmt.monthNames[(Int(ym.suffix(2)) ?? 1) - 1])", action: "Relatório") {
+            HomeSectionHeader(title: "Gastos de \(Fmt.monthNames[(Int(ym.suffix(2)) ?? 1) - 1])", action: "Relatório") {
                 nav.tab = .relatorios
             }
             if cats.isEmpty {
@@ -367,7 +407,7 @@ private struct UpcomingSection: View {
         let lista = Array(store.proximos().prefix(10))
         if !lista.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeader(title: "Próximos", action: "Ver tudo") {
+                HomeSectionHeader(title: "Próximos", action: "Ver tudo") {
                     nav.extratoFilter = .pendentes
                     nav.tab = .extrato
                 }
@@ -457,7 +497,7 @@ private struct RecentSection: View {
     var body: some View {
         let itens = store.recentes(5)
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Últimos lançamentos", action: "Extrato") {
+            HomeSectionHeader(title: "Últimos lançamentos", action: "Extrato") {
                 nav.extratoFilter = .tudo
                 nav.extratoYM = Clock.ymNow()
                 nav.tab = .extrato

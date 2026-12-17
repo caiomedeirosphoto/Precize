@@ -32,6 +32,9 @@ enum Theme {
     /// começo dos degradês verdes suaves (barras, anéis, interruptores)
     static let greenSoftStart = Color(hex: "#1C9A63")
     static let red = Color(hex: "#FF4D5A")
+    /// vermelho/verde suaves para valores e seleção de Saída/Entrada (nem fortes, nem apagados)
+    static let outSoft = Color(hex: "#FF6B72")
+    static let inSoft = Color(hex: "#3FE296")
     static let yellow = Color(hex: "#FFC447")
     static let blue = Color(hex: "#6E8BFA")
     static let text = Color.white

@@ -18,7 +18,16 @@ struct PlanView: View {
                     ScreenHeader(title: "Planejar") {
                         GlassIconButton(symbol: "ic-plus", label: addLabel) { add() }
                     }
-                    SegmentedPill(options: PlanSection.allCases.map { ($0, $0.rawValue) }, selection: $nav.planSection)
+                    // segmentado nativo do iOS 26 (lente de Liquid Glass do sistema)
+                    Picker("Seção", selection: $nav.planSection) {
+                        ForEach(PlanSection.allCases, id: \.self) { s in
+                            Text(s.rawValue).tag(s)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .controlSize(.large)
+                    .sensoryFeedback(.selection, trigger: nav.planSection)
                     PlanSectionContent(section: nav.planSection, sheet: $sheet)
                         .id(nav.planSection)
                         .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity))
@@ -188,20 +197,57 @@ private struct PlanEmptyCard: View {
     var body: some View {
         VStack(spacing: 4) {
             EmptyState(symbol: symbol, title: title, message: message)
-            Button(action: action) {
-                Label(button, systemImage: "plus")
-                    .font(.app(15, .semibold)).tracking(-0.15)
-                    .foregroundStyle(.black)
-                    .padding(.horizontal, 20)
-                    .frame(height: 44)
-                    .background(Capsule().fill(Theme.green))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.press)
-            .padding(.bottom, 22)
+            PlanGlassButton(title: button, symbol: "plus", size: .large, action: action)
+                .padding(.bottom, 22)
         }
         .frame(maxWidth: .infinity)
         .surface()
+    }
+}
+
+/// Botão nativo de vidro do iOS 26: principal verde (`.glassProminent`) ou secundário
+/// neutro (`.glass`). O sistema anima o toque (afunda e brilha); o iPhone dá um toque leve.
+private struct PlanGlassButton: View {
+    let title: String
+    var symbol: String? = nil
+    var prominent: Bool = true
+    var size: ControlSize = .regular
+    let action: () -> Void
+    @State private var taps = 0
+
+    var body: some View {
+        Group {
+            if prominent {
+                Button(action: tap) { content(.black) }
+                    .buttonStyle(.glassProminent)
+                    .tint(Theme.green)
+            } else {
+                Button(action: tap) { content(.white) }
+                    .buttonStyle(.glass)
+            }
+        }
+        .buttonBorderShape(.capsule)
+        .controlSize(size)
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: taps)
+    }
+
+    private func tap() {
+        taps += 1
+        action()
+    }
+
+    private func content(_ color: Color) -> some View {
+        let big = size == .large
+        return HStack(spacing: 6) {
+            if let symbol {
+                Image(systemName: symbol).font(.system(size: big ? 15 : 13, weight: .bold))
+            }
+            Text(title)
+                .font(.app(big ? 16 : 14, .semibold)).tracking(big ? -0.16 : -0.14)
+                .lineLimit(1)
+        }
+        .foregroundStyle(color)
+        .padding(.horizontal, big ? 6 : 2)
     }
 }
 
@@ -512,28 +558,27 @@ private struct PlanLimitSuggestions: View {
                 SectionHeader(title: "Sem limite")
                     .padding(.top, 10)
                 ForEach(sem) { c in
-                    Button { sheet = .budget(c.cat) } label: {
-                        HStack(spacing: 12) {
-                            CatIcon(cat: c.cat, size: 34)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(c.cat).font(.app(15, .semibold)).tracking(-0.15).foregroundStyle(.white)
-                                Text("\(Fmt.money0(c.v)) gastos este mês")
-                                    .font(.app(12))
-                                    .foregroundStyle(Theme.text2)
+                    HStack(spacing: 12) {
+                        Button { sheet = .budget(c.cat) } label: {
+                            HStack(spacing: 12) {
+                                CatIcon(cat: c.cat, size: 34)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(c.cat).font(.app(15, .semibold)).tracking(-0.15).foregroundStyle(.white)
+                                    Text("\(Fmt.money0(c.v)) gastos este mês")
+                                        .font(.app(12))
+                                        .foregroundStyle(Theme.text2)
+                                }
+                                Spacer(minLength: 8)
                             }
-                            Spacer(minLength: 8)
-                            Text("Definir")
-                                .font(.app(14, .semibold)).tracking(-0.14)
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 14)
-                                .frame(height: 34)
-                                .background(Capsule().fill(Theme.s3))
+                            .contentShape(Rectangle())
                         }
-                        .padding(12)
-                        .surface()
-                        .contentShape(Rectangle())
+                        .buttonStyle(.pressSoft)
+                        // botão nativo de vidro (anima e vibra de leve)
+                        PlanGlassButton(title: "Definir", prominent: false) { sheet = .budget(c.cat) }
+                            .accessibilityLabel("Definir limite de \(c.cat)")
                     }
-                    .buttonStyle(.pressSoft)
+                    .padding(12)
+                    .surface()
                 }
             }
         }
@@ -870,11 +915,13 @@ private struct PlanCardSheet: View {
                     }
                     .pickerStyle(.menu)
                     .planRow()
+                    .sensoryFeedback(.selection, trigger: fech)
                     Picker("Vence no dia", selection: $venc) {
                         ForEach(1...31, id: \.self) { d in Text("\(d)").tag(d) }
                     }
                     .pickerStyle(.menu)
                     .planRow()
+                    .sensoryFeedback(.selection, trigger: venc)
                 } header: {
                     Text("Datas da fatura")
                 }
@@ -923,12 +970,11 @@ private struct PlanCardSheet: View {
                         .frame(maxWidth: .infinity)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel("Cor \(c)")
             }
         }
         .padding(.vertical, 4)
-        .sensoryFeedback(.selection, trigger: cor)
     }
 
     private func save() {
@@ -1157,6 +1203,7 @@ private struct PlanFixedSheet: View {
                         .planRow()
                     Toggle("O valor muda todo mês", isOn: $varia.animation(Theme.snappy))
                         .planRow()
+                        .sensoryFeedback(.selection, trigger: varia)
                 } header: {
                     Text(kind == .in ? "Entrada fixa" : "Conta fixa")
                 }
@@ -1166,6 +1213,7 @@ private struct PlanFixedSheet: View {
                     }
                     .pickerStyle(.menu)
                     .planRow()
+                    .sensoryFeedback(.selection, trigger: dia)
                     Picker("Categoria", selection: $cat) {
                         ForEach(cats, id: \.self) { c in
                             Label(c, systemImage: Cats.outline(Cats.style(c).symbol)).tag(c)
@@ -1173,6 +1221,7 @@ private struct PlanFixedSheet: View {
                     }
                     .pickerStyle(.menu)
                     .planRow()
+                    .sensoryFeedback(.selection, trigger: cat)
                 } header: {
                     Text("Quando e onde")
                 } footer: {
@@ -1359,35 +1408,12 @@ private struct PlanGoalCard: View {
                     .foregroundStyle(batida ? Theme.green : Theme.text2)
                     .lineLimit(2)
                 Spacer(minLength: 8)
-                PlanPillButton(title: "Guardar", symbol: "plus", action: onDeposit)
+                PlanGlassButton(title: "Guardar", symbol: "plus", action: onDeposit)
                     .accessibilityLabel("Guardar em \(goal.nome)")
             }
         }
         .padding(16)
         .surface()
-    }
-}
-
-/// Botão secundário em pílula (neutro), igual em todas as metas
-private struct PlanPillButton: View {
-    let title: String
-    var symbol: String? = nil
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                if let symbol { Image(systemName: symbol).font(.system(size: 13, weight: .bold)) }
-                Text(title).font(.app(14, .semibold)).tracking(-0.14)
-            }
-            .foregroundStyle(Theme.green2)
-            .padding(.horizontal, 16)
-            .frame(height: 36)
-            .background(Capsule().fill(Theme.green.opacity(0.15)))
-            .overlay(Capsule().strokeBorder(Theme.green.opacity(0.28), lineWidth: 0.6))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.press)
     }
 }
 
@@ -1434,11 +1460,13 @@ private struct PlanGoalSheet: View {
                 Section {
                     Toggle("Tem prazo", isOn: $temPrazo.animation(Theme.snappy))
                         .planRow()
+                        .sensoryFeedback(.selection, trigger: temPrazo)
                     if temPrazo {
                         DatePicker("Até", selection: $prazo, displayedComponents: .date)
                             .tint(Theme.green)
                             .environment(\.locale, Locale(identifier: "pt_BR"))
                             .planRow()
+                            .sensoryFeedback(.selection, trigger: prazo)
                     }
                 } footer: {
                     Text(hint)

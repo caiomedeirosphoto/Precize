@@ -175,6 +175,7 @@ struct GlassTabBar: View {
         }
         .buttonStyle(.plain)
         .glass(Circle(), interactive: true)
+        .sensoryFeedback(.impact(weight: .medium, intensity: 0.7), trigger: nav.launch != nil) { _, aberto in aberto }
         .accessibilityLabel("Lançar")
         .accessibilityIdentifier("tab-Lançar")
     }
@@ -209,11 +210,18 @@ extension View {
     func reportsTabScroll() -> some View { modifier(TabScrollReporter()) }
 
     /// Conteúdo da aba: esconde a barra do sistema e reserva o espaço da barra própria
-    func underGlassTabBar() -> some View {
-        self
+    func underGlassTabBar() -> some View { modifier(UnderGlassTabBar()) }
+}
+
+/// Reserva embaixo o espaço da barra de abas; durante a busca (barra escondida) libera,
+/// para o campo de busca encostar no teclado
+private struct UnderGlassTabBar: ViewModifier {
+    @Environment(Nav.self) private var nav
+    func body(content: Content) -> some View {
+        content
             .toolbar(.hidden, for: .tabBar)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                Color.clear.frame(height: GlassTabBar.fullHeight + 6).allowsHitTesting(false)
+                Color.clear.frame(height: nav.searchActive ? 0 : GlassTabBar.fullHeight + 6).allowsHitTesting(false)
             }
     }
 }
