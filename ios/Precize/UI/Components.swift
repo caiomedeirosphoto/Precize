@@ -43,6 +43,21 @@ extension View {
                 .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.line, lineWidth: 0.6))
         )
     }
+    /// Grupo/cartão DENTRO de folha de vidro: branco translúcido (deixa o vidro aparecer, nunca cinza opaco)
+    func sheetSurface(_ radius: CGFloat = 26) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(Color.white.opacity(0.07))
+                .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 0.6))
+        )
+    }
+    /// Mesmo, em pílula (campos e linhas soltas dentro de folhas de vidro)
+    func sheetPill() -> some View {
+        background(
+            Capsule().fill(Color.white.opacity(0.08))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.07), lineWidth: 0.6))
+        )
+    }
     /// Mesma superfície, em pílula (linhas soltas, campos, botões)
     func surfacePill(fill: Color = Theme.s2) -> some View {
         background(
