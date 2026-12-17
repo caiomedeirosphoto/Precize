@@ -107,7 +107,7 @@ struct GlassTabBar: View {
                 }
         )
         .sensoryFeedback(.selection, trigger: hovered) { _, novo in novo != nil && dragging }
-        .glass(Capsule(), interactive: true, clear: true)
+        .glass(Capsule(), tint: Color.black.opacity(0.22), interactive: true, clear: true)
     }
 
     private func tabCell(_ item: TabItem, index i: Int, compact: Bool, height: CGFloat) -> some View {
@@ -174,7 +174,7 @@ struct GlassTabBar: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .glass(Circle(), interactive: true, clear: true)
+        .glass(Circle(), tint: Color.black.opacity(0.22), interactive: true, clear: true)
         .accessibilityLabel("Lançar")
         .accessibilityIdentifier("tab-Lançar")
     }
