@@ -18,7 +18,7 @@ struct StatementView: View {
                     VStack(spacing: 12) {
                         ScreenHeader(title: "Extrato") {
                             HStack(spacing: 10) {
-                                GlassIconButton(symbol: "magnifyingglass", label: "Buscar") { toggleSearch() }
+                                GlassIconButton(symbol: "ic-busca", label: "Buscar") { toggleSearch() }
                                 filterMenu
                             }
                         }
@@ -41,6 +41,7 @@ struct StatementView: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.immediately)
+            .reportsTabScroll()
             .topFade()
             .background(ScreenBackground())
             .swipeContainer()
@@ -127,8 +128,7 @@ struct StatementView: View {
                 }
             }
         } label: {
-            Image(systemName: "line.3.horizontal.decrease")
-                .font(.system(size: 17, weight: .semibold))
+            Glyph(symbol: "ic-filtro", size: 21)
                 .foregroundStyle(ativo ? Color.black : Color.white)
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(ativo ? Color.white : Color.clear))

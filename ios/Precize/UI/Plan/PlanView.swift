@@ -16,7 +16,7 @@ struct PlanView: View {
             ScrollView {
                 VStack(spacing: 18) {
                     ScreenHeader(title: "Planejar") {
-                        GlassIconButton(symbol: "plus", label: addLabel) { add() }
+                        GlassIconButton(symbol: "ic-plus", label: addLabel) { add() }
                     }
                     SegmentedPill(options: PlanSection.allCases.map { ($0, $0.rawValue) }, selection: $nav.planSection)
                     PlanSectionContent(section: nav.planSection, sheet: $sheet)
@@ -28,6 +28,7 @@ struct PlanView: View {
                 .animation(Theme.spring, value: nav.planSection)
             }
             .scrollIndicators(.hidden)
+            .reportsTabScroll()
             .topFade()
             .background { ScreenBackground() }
             .toolbar(.hidden, for: .navigationBar)

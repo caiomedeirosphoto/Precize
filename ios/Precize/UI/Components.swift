@@ -108,6 +108,26 @@ struct PrimaryButton: View {
 }
 
 /// Botão redondo de vidro (fechar, voltar, ações da barra)
+/// Ícone do app: os desenhos próprios ("ic-…", traço cheinho) ou um SF Symbol
+struct Glyph: View {
+    let symbol: String
+    var size: CGFloat = 20
+    var weight: Font.Weight = .semibold
+    var body: some View {
+        if symbol.hasPrefix("ic-") {
+            Image(symbol)
+                .renderingMode(.template)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: size, height: size)
+        } else {
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.86, weight: weight))
+        }
+    }
+}
+
 struct GlassIconButton: View {
     let symbol: String
     var size: CGFloat = 44
@@ -117,8 +137,7 @@ struct GlassIconButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: size * 0.38, weight: .semibold))
+            Glyph(symbol: symbol, size: size * 0.46)
                 .foregroundStyle(.white)
                 .frame(width: size, height: size)
                 .contentShape(Circle())
@@ -182,8 +201,7 @@ struct TintIcon: View {
             .fill(color.opacity(0.15))
             .overlay(Circle().strokeBorder(color.opacity(0.22), lineWidth: 0.7))
             .overlay(
-                Image(systemName: symbol)
-                    .font(.system(size: size * 0.42, weight: .semibold))
+                Glyph(symbol: symbol, size: size * 0.46)
                     .foregroundStyle(color)
             )
             .frame(width: size, height: size)

@@ -25,6 +25,8 @@ struct Toast: Identifiable, Equatable {
 @MainActor @Observable
 final class Nav {
     var tab: AppTab = .home
+    /// barra de abas menor enquanto a pessoa rola para baixo (volta ao puxar para cima)
+    var barCompact = false
     var launch: LaunchRequest?
     var editing: Entry?
     var showProfile = false

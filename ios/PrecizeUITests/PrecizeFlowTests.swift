@@ -26,14 +26,9 @@ final class PrecizeFlowTests: XCTestCase {
     private func pause(_ s: Double = 0.9) { Thread.sleep(forTimeInterval: s) }
 
     private func tapTab(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
-        let inBar = app.tabBars.buttons[label]
-        if inBar.waitForExistence(timeout: 2) && inBar.isHittable { inBar.tap(); return }
-        // barra encolhida (só a aba atual aparece): um toque nela abre de novo
-        let bar = app.tabBars.firstMatch
-        if bar.exists && bar.buttons.count > 0 {
-            bar.buttons.element(boundBy: 0).tap(); pause(0.8)
-            if inBar.waitForExistence(timeout: 2) && inBar.isHittable { inBar.tap(); return }
-        }
+        // barra própria de vidro: cada aba tem o identificador "tab-<nome>"
+        let b = app.buttons["tab-\(label)"].firstMatch
+        if b.waitForExistence(timeout: 3) && b.isHittable { b.tap(); return }
         XCTFail("Aba \(label) não encontrada", file: file, line: line)
     }
 

@@ -36,43 +36,23 @@ struct MainTabs: View {
     @Environment(\.scenePhase) private var phase
     @Namespace private var zoom
 
-    private var selection: Binding<AppTab> {
-        Binding(
-            get: { nav.tab },
-            set: { novo in
-                if novo == .add { nav.openLaunch(.out) } else { nav.tab = novo }
-            }
-        )
-    }
-
-    /// iOS 27: o "+" vira a aba de destaque de verdade (separada à direita, com estilo próprio).
-    /// No iOS 26 usa o lugar da busca, que fica no mesmo canto.
-    private var addRole: TabRole {
-        #if compiler(>=6.4)
-        if #available(iOS 27, *) { return .prominent }
-        #endif
-        return .search
-    }
-
-    private func tabLabel(_ title: String, _ symbol: String, _ tab: AppTab) -> some View {
-        Label(title, systemImage: symbol)
-            .environment(\.symbolVariants, nav.tab == tab ? .fill : .none)
-    }
-
     var body: some View {
         @Bindable var nav = nav
-        TabView(selection: selection) {
-            Tab(value: AppTab.home) { HomeView().tint(Theme.green) } label: { tabLabel("Início", "house", .home) }
-            Tab(value: AppTab.extrato) { StatementView().tint(Theme.green) } label: { tabLabel("Extrato", "list.bullet.rectangle.portrait", .extrato) }
-            Tab(value: AppTab.relatorios) { ReportsView().tint(Theme.green) } label: { tabLabel("Relatórios", "chart.pie", .relatorios) }
-            Tab(value: AppTab.planejar) { PlanView().tint(Theme.green) } label: { tabLabel("Planejar", "target", .planejar) }
-            Tab("Lançar", systemImage: "plus", value: AppTab.add, role: addRole) { Color.clear }
+        TabView(selection: $nav.tab) {
+            Tab(value: AppTab.home) { HomeView().tint(Theme.green).underGlassTabBar() }
+            Tab(value: AppTab.extrato) { StatementView().tint(Theme.green).underGlassTabBar() }
+            Tab(value: AppTab.relatorios) { ReportsView().tint(Theme.green).underGlassTabBar() }
+            Tab(value: AppTab.planejar) { PlanView().tint(Theme.green).underGlassTabBar() }
+        }
+        // barra própria de vidro (encolhe de leve ao rolar e volta ao puxar para cima)
+        .overlay(alignment: .bottom) {
+            GlassTabBar()
+                .padding(.bottom, -8)
+                .ignoresSafeArea(.keyboard)
         }
         .environment(\.zoomNS, zoom)
-        // aba escolhida em branco (ícone cheio); as outras com o ícone vazado
         .tint(.white)
-        // a barra fica sempre inteira: sem encolher e demorar para voltar
-        .tabBarMinimizeBehavior(.never)
+        .onChange(of: nav.tab) { _, _ in nav.barCompact = false }
         .sensoryFeedback(.selection, trigger: nav.tab)
         .fullScreenCover(item: $nav.launch) { req in
             LaunchView(kind: req.kind).tint(Theme.green).toggleStyle(SoftToggleStyle())

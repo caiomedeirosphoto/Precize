@@ -38,6 +38,7 @@ struct ReportsView: View {
                 .animation(Theme.spring, value: section)
             }
             .scrollIndicators(.hidden)
+            .reportsTabScroll()
             .topFade()
             .background(ScreenBackground())
             .toolbar(.hidden, for: .navigationBar)

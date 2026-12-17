@@ -22,6 +22,7 @@ struct HomeView: View {
                     .padding(.bottom, 28)
                 }
                 .scrollIndicators(.hidden)
+                .reportsTabScroll()
                 .topFade()
                 .refreshable { await store.pull() }
                 .onAppear {
@@ -168,8 +169,8 @@ private struct BalanceCard: View {
                     .foregroundStyle(Theme.text2)
                     .padding(.top, 4)
                 HStack(spacing: 10) {
-                    BalanceStat(title: "Entrou", value: t.entrou, symbol: "arrow.down.left", tint: Theme.green)
-                    BalanceStat(title: "Saiu", value: t.saiu, symbol: "arrow.up.right", tint: Theme.red)
+                    BalanceStat(title: "Entrou", value: t.entrou, symbol: "ic-entrada", tint: Theme.green)
+                    BalanceStat(title: "Saiu", value: t.saiu, symbol: "ic-saida", tint: Theme.red)
                 }
                 .padding(.top, 18)
             }
@@ -253,10 +254,10 @@ private struct QuickActions: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            QuickButton(title: "Saída", symbol: "arrow.up.right", color: Theme.red) { nav.openLaunch(.out) }
-            QuickButton(title: "Entrada", symbol: "arrow.down.left", color: Theme.green) { nav.openLaunch(.in) }
-            QuickButton(title: "Saldo", symbol: "checkmark.seal", color: Theme.blue) { nav.openSaldo() }
-            QuickButton(title: "Fixas", symbol: "calendar", color: Theme.yellow) {
+            QuickButton(title: "Saída", symbol: "ic-saida", color: Theme.red) { nav.openLaunch(.out) }
+            QuickButton(title: "Entrada", symbol: "ic-entrada", color: Theme.green) { nav.openLaunch(.in) }
+            QuickButton(title: "Saldo", symbol: "ic-saldo", color: Theme.blue) { nav.openSaldo() }
+            QuickButton(title: "Fixas", symbol: "ic-fixas", color: Theme.yellow) {
                 nav.planSection = .fixas
                 nav.tab = .planejar
             }
