@@ -179,7 +179,7 @@ struct ToastView: View {
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, 12)
                                 .frame(height: 30)
-                                .background(Capsule().fill(Theme.green))
+                                .background(Capsule().fill(Color.white))
                         }
                         .buttonStyle(.press)
                     }
