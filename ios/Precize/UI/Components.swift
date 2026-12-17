@@ -680,101 +680,19 @@ extension ScreenHeader where Trailing == EmptyView {
     }
 }
 
-// MARK: - Confirmação (apagar, sair): fundo desfocado e cartão que cresce com mola
-
-struct ConfirmDialog: ViewModifier {
-    @Binding var isPresented: Bool
-    let title: String
-    var message: String = ""
-    var confirmTitle: String = "Apagar"
-    var symbol: String = "trash"
-    var destructive = true
-    let action: () -> Void
-
-    func body(content: Content) -> some View {
-        content
-            .overlay {
-                ZStack {
-                    if isPresented {
-                        Rectangle()
-                            .fill(.ultraThinMaterial)
-                            .overlay(Color.black.opacity(0.32))
-                            .ignoresSafeArea()
-                            .onTapGesture { isPresented = false }
-                            .transition(.opacity)
-                            .accessibilityHidden(true)
-                        card
-                            .transition(.scale(scale: 0.88).combined(with: .opacity))
-                            .accessibilityAction(.escape) { isPresented = false }
-                    }
-                }
-                .animation(.spring(response: 0.34, dampingFraction: 0.84), value: isPresented)
-            }
-            .sensoryFeedback(.warning, trigger: isPresented) { _, novo in novo && destructive }
-    }
-
-    private var card: some View {
-        VStack(spacing: 16) {
-            NeutralIcon(symbol: symbol, size: 56, tint: destructive ? Theme.red : .white)
-            VStack(spacing: 6) {
-                Text(title)
-                    .font(.app(19, .semibold)).tracking(-0.19)
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-                if !message.isEmpty {
-                    Text(message)
-                        .font(.app(14))
-                        .foregroundStyle(Theme.text2)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            HStack(spacing: 10) {
-                Button { isPresented = false } label: {
-                    Text("Cancelar")
-                        .font(.app(16, .semibold))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(Capsule().fill(Theme.s3))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.press)
-                Button {
-                    isPresented = false
-                    action()
-                } label: {
-                    Text(confirmTitle)
-                        .font(.app(16, .semibold))
-                        .foregroundStyle(destructive ? Color.white : Color.black)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(Capsule().fill(destructive ? Theme.red : Color.white))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.press)
-            }
-            .padding(.top, 4)
-        }
-        .padding(22)
-        .frame(maxWidth: 340)
-        .background(
-            RoundedRectangle(cornerRadius: 32, style: .continuous)
-                .fill(Theme.s1)
-                .overlay(RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 0.7))
-                .shadow(color: .black.opacity(0.45), radius: 30, y: 16)
-        )
-        .padding(.horizontal, 28)
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isModal)
-    }
-}
+// MARK: - Confirmação (apagar, sair): diálogo nativo do iOS em Liquid Glass
 
 extension View {
-    /// Pede confirmação com o fundo desfocado (use no topo da tela ou da folha, para cobrir tudo)
+    /// Pede confirmação com o diálogo nativo (vidro líquido, sai do botão que chamou).
+    /// Use no próprio botão para o balão nascer dele.
     func confirmDialog(_ title: String, isPresented: Binding<Bool>, message: String = "", confirmTitle: String = "Apagar",
                        symbol: String = "trash", destructive: Bool = true, action: @escaping () -> Void) -> some View {
-        modifier(ConfirmDialog(isPresented: isPresented, title: title, message: message, confirmTitle: confirmTitle,
-                               symbol: symbol, destructive: destructive, action: action))
+        confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible) {
+            Button(confirmTitle, role: destructive ? .destructive : nil) { action() }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            if !message.isEmpty { Text(message) }
+        }
+        .sensoryFeedback(.warning, trigger: isPresented.wrappedValue) { _, novo in novo && destructive }
     }
 }

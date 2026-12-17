@@ -30,7 +30,6 @@ struct ProfileView: View {
                 .padding(.bottom, 36)
             }
             .scrollIndicators(.hidden)
-            .background { ScreenBackground() }
             .navigationTitle("Perfil")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -397,7 +396,6 @@ private struct ProfileMethodsEditor: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background { ScreenBackground() }
         .navigationTitle("Formas de pagamento")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { EditButton() }
@@ -467,7 +465,6 @@ private struct ProfileTrashView: View {
             .animation(Theme.spring, value: itens.map(\.id))
         }
         .scrollIndicators(.hidden)
-        .background { ScreenBackground() }
         .navigationTitle("Lixeira")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -525,7 +522,6 @@ private struct ProfileAboutView: View {
             .padding(.bottom, 30)
         }
         .scrollIndicators(.hidden)
-        .background { ScreenBackground() }
         .navigationTitle("Sobre")
         .navigationBarTitleDisplayMode(.inline)
     }

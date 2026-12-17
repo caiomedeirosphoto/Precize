@@ -44,7 +44,6 @@ struct EntryDetailView: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            .background(ScreenBackground())
             .navigationTitle("Lançamento")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -52,6 +51,20 @@ struct EntryDetailView: View {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
                         .accessibilityLabel("Fechar")
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    // menu nativo de vidro: duplicar e apagar (a confirmação nasce dele)
+                    Menu {
+                        Button { duplicate() } label: { Label("Duplicar para hoje", systemImage: "plus.square.on.square") }
+                        Button(role: .destructive) { confirmDelete = true } label: { Label("Apagar", systemImage: "trash") }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                    }
+                    .accessibilityLabel("Mais opções")
+                    .confirmDialog("Apagar este lançamento?", isPresented: $confirmDelete,
+                                   message: "Dá para desfazer logo em seguida.",
+                                   confirmTitle: "Apagar", action: { deleteEntry() })
+                }
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { save() } label: { Image(systemName: "checkmark") }
                         .buttonStyle(.glassProminent)
@@ -83,11 +96,9 @@ struct EntryDetailView: View {
             .sensoryFeedback(.selection, trigger: draft.cat)
             .sensoryFeedback(.impact(weight: .light), trigger: tick)
         }
-        // confirmação no topo da folha: o desfoque cobre a folha inteira
-        .confirmDialog("Apagar este lançamento?", isPresented: $confirmDelete,
-                       message: "Ele vai para a lixeira e dá para desfazer logo em seguida.",
-                       confirmTitle: "Apagar", action: { deleteEntry() })
-        .presentationDetents([.large])
+        // folha nativa de vidro: abre na metade e sobe para a tela toda
+        .presentationDetents([.medium, .large])
+        .presentationBackgroundInteraction(.disabled)
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(dirty)
     }
@@ -266,33 +277,6 @@ struct EntryDetailView: View {
 
     private var actions: some View {
         VStack(spacing: 12) {
-            if dirty {
-                PrimaryButton(title: "Salvar alterações", symbol: "checkmark", enabled: draft.v > 0) { save() }
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
-            }
-            HStack(spacing: 12) {
-                Button { duplicate() } label: {
-                    Label("Duplicar", systemImage: "plus.square.on.square")
-                        .font(.app(15, .semibold)).tracking(-0.15)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .surfacePill(fill: Theme.s2)
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.press)
-
-                Button { confirmDelete = true } label: {
-                    Label("Apagar", systemImage: "trash")
-                        .font(.app(15, .semibold)).tracking(-0.15)
-                        .foregroundStyle(Theme.red)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .tonal(Capsule(), Theme.red, 0.1)
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.press)
-            }
             if !original.ts.isEmpty, let d = Clock.date(original.ts) {
                 Text("Lançado em \(d.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(Locale(identifier: "pt_BR"))))")
                     .font(.app(12))
@@ -300,7 +284,6 @@ struct EntryDetailView: View {
                     .padding(.top, 4)
             }
         }
-        .animation(Theme.spring, value: dirty)
     }
 
     private func save() {

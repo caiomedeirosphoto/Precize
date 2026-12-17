@@ -324,7 +324,6 @@ struct CategoryEditor: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Theme.bg.ignoresSafeArea())
         .navigationTitle("Categorias")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

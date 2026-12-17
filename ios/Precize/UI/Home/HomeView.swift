@@ -477,6 +477,22 @@ private struct RecentSection: View {
                         }
                         .buttonStyle(.pressSoft)
                         .zoomSource("rec-\(e.id)")
+                        // segurar: menu nativo de vidro com as ações rápidas
+                        .contextMenu {
+                            Button { nav.open(e, from: "rec-\(e.id)") } label: { Label("Abrir", systemImage: "arrow.up.left.and.arrow.down.right") }
+                            Button {
+                                store.togglePaid(e)
+                                nav.show(e.paid ? "Marcado como pendente" : (e.kind == .in ? "Marcado como recebido" : "Marcado como pago"))
+                            } label: {
+                                Label(e.paid ? "Marcar como pendente" : (e.kind == .in ? "Recebi" : "Paguei"),
+                                      systemImage: e.paid ? "clock" : "checkmark.circle")
+                            }
+                            Button(role: .destructive) {
+                                let atual = store.find(e.id) ?? e
+                                store.delete(atual)
+                                nav.show("Lançamento apagado", symbol: "trash.fill", tint: Theme.red) { store.restore(atual) }
+                            } label: { Label("Apagar", systemImage: "trash") }
+                        }
                         if i < itens.count - 1 && itens[i + 1].d == e.d { Divider2() }
                     }
                 }

@@ -20,58 +20,56 @@ struct SaldoSheet: View {
     private var primeiraVez: Bool { esperado == nil }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
+        NavigationStack {
             VStack(spacing: 14) {
                 amountField
                 info
-            }
-            .padding(.top, 18)
-            Spacer(minLength: 16)
-            PrimaryButton(title: primeiraVez ? "Salvar saldo" : "Ajustar saldo", symbol: "checkmark",
-                          enabled: valor != nil && diferenca != 0) { salvar() }
-            if !primeiraVez {
-                Button { confirmarParar = true } label: {
-                    Text("Parar de acompanhar o saldo")
-                        .font(.app(13, .semibold))
-                        .foregroundStyle(Theme.text3)
-                        .frame(height: 36)
-                        .contentShape(Rectangle())
+                Spacer(minLength: 8)
+                if !primeiraVez {
+                    Button { confirmarParar = true } label: {
+                        Text("Parar de acompanhar o saldo")
+                            .font(.app(13, .semibold))
+                            .foregroundStyle(Theme.text3)
+                            .frame(height: 36)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .confirmDialog("Parar de acompanhar o saldo?", isPresented: $confirmarParar,
+                                   message: "O Início volta a somar só o que entrou e saiu.", confirmTitle: "Parar",
+                                   symbol: "wallet.bifold") {
+                        store.editConfig(["saldo"]) { $0.setSaldo(nil) }
+                        nav.show("Paramos de acompanhar o saldo", symbol: "info.circle.fill", tint: Theme.text2)
+                        dismiss()
+                    }
                 }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
+            }
+            .padding(.horizontal, Theme.pad)
+            .padding(.top, 8)
+            .padding(.bottom, 6)
+            .animation(Theme.spring, value: diferenca)
+            .navigationTitle(primeiraVez ? "Informar saldo" : "Ajustar saldo")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("Fechar")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { salvar() } label: { Image(systemName: "checkmark") }
+                        .buttonStyle(.glassProminent)
+                        .tint(Theme.green)
+                        .disabled(valor == nil || diferenca == 0)
+                        .accessibilityLabel(primeiraVez ? "Salvar saldo" : "Ajustar saldo")
+                }
             }
         }
-        .padding(.horizontal, Theme.pad)
-        .padding(.top, 14)
-        .padding(.bottom, 10)
-        .animation(Theme.spring, value: diferenca)
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
-        .confirmDialog("Parar de acompanhar o saldo?", isPresented: $confirmarParar,
-                       message: "O Início volta a somar só o que entrou e saiu.", confirmTitle: "Parar",
-                       symbol: "wallet.bifold") {
-            store.editConfig(["saldo"]) { $0.setSaldo(nil) }
-            nav.show("Paramos de acompanhar o saldo", symbol: "info.circle.fill", tint: Theme.text2)
-            dismiss()
-        }
         .onAppear {
             guard !Demo.isOn else { return }
             foco = true
             // garante o teclado mesmo se a folha ainda estiver subindo
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { foco = true }
-        }
-    }
-
-    private var header: some View {
-        ZStack {
-            Text(primeiraVez ? "Informar saldo" : "Ajustar saldo")
-                .font(.app(17, .semibold)).tracking(-0.17)
-                .foregroundStyle(.white)
-            HStack {
-                GlassIconButton(symbol: "xmark", size: 40, label: "Fechar") { dismiss() }
-                Spacer()
-            }
         }
     }
 
