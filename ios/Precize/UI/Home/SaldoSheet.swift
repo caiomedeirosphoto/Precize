@@ -21,19 +21,19 @@ struct SaldoSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Abra o app do banco e veja quanto você tem agora. O Precize usa esse valor para acompanhar o seu saldo daqui pra frente.")
-                        .font(.mont(15)).tracking(-0.3)
+                        .font(.app(15)).tracking(-0.15)
                         .foregroundStyle(Theme.text2)
                         .fixedSize(horizontal: false, vertical: true)
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Saldo de hoje")
-                            .font(.mont(13, .semibold)).tracking(-0.26)
+                            .font(.app(13, .semibold))
                             .foregroundStyle(Theme.text2)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("R$").font(.mont(22, .semibold)).tracking(-0.66).foregroundStyle(Theme.text2)
+                            Text("R$").font(.app(22, .semibold)).tracking(-0.44).foregroundStyle(Theme.text2)
                             TextField("0,00", text: $texto)
                                 .keyboardType(.decimalPad)
-                                .font(.mont(40, .bold)).tracking(-1.2)
+                                .font(.app(40, .bold)).tracking(-0.8)
                                 .foregroundStyle(.white)
                                 .focused($foco)
                         }
@@ -48,7 +48,7 @@ struct SaldoSheet: View {
                                 .foregroundStyle(d == 0 ? Theme.green : Theme.yellow)
                             Text(d == 0 ? "Bateu certinho com o que o app tinha." :
                                     "O app esperava \(Fmt.money(esperado ?? 0)). A diferença é de \(Fmt.money(abs(d))) a \(d > 0 ? "mais" : "menos"). Ao salvar, dá para lançar um ajuste.")
-                                .font(.mont(14)).tracking(-0.28)
+                                .font(.app(14)).tracking(-0.14)
                                 .foregroundStyle(.white)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -58,7 +58,7 @@ struct SaldoSheet: View {
                         .transition(.blurReplace)
                     } else if store.config.saldo == nil {
                         Text("Depois, é só voltar aqui de vez em quando para conferir se bate.")
-                            .font(.mont(13)).tracking(-0.26)
+                            .font(.app(13))
                             .foregroundStyle(Theme.text3)
                     }
 
@@ -72,7 +72,7 @@ struct SaldoSheet: View {
                             dismiss()
                         } label: {
                             Text("Parar de acompanhar o saldo")
-                                .font(.mont(15, .semibold)).tracking(-0.3)
+                                .font(.app(15, .semibold)).tracking(-0.15)
                                 .foregroundStyle(Theme.red)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 44)

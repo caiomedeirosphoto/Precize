@@ -165,7 +165,7 @@ struct LaunchView: View {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 14, weight: .semibold))
                     Text("Mais detalhes")
-                        .font(.mont(15, .semibold)).tracking(-0.3)
+                        .font(.app(15, .semibold)).tracking(-0.15)
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 16)
@@ -195,7 +195,7 @@ struct LaunchView: View {
     private var amountBlock: some View {
         VStack(spacing: 6) {
             Text(draft.kind == .out ? "QUANTO FOI?" : "QUANTO ENTROU?")
-                .font(.mont(12, .semibold))
+                .font(.app(12, .semibold))
                 .tracking(1.2)
                 .foregroundStyle(Theme.text3)
             AmountText(cents: draft.cents, size: 58, color: draft.cents == 0 ? Theme.text3 : .white)
@@ -229,7 +229,7 @@ struct LaunchView: View {
                 Image(systemName: "chevron.down")
                     .font(.system(size: 10, weight: .bold))
             }
-            .font(.mont(14, .medium)).tracking(-0.28)
+            .font(.app(14, .medium)).tracking(-0.14)
             .foregroundStyle(Theme.text2)
             .padding(.horizontal, 14)
             .frame(height: 32)
@@ -258,7 +258,7 @@ struct LaunchView: View {
                 .focused($descFocused)
                 .submitLabel(.done)
                 .onSubmit { descFocused = false }
-                .font(.mont(17)).tracking(-0.34)
+                .font(.app(17)).tracking(-0.17)
                 .foregroundStyle(.white)
                 .textInputAutocapitalization(.sentences)
             if !draft.desc.isEmpty {
@@ -306,10 +306,10 @@ struct LaunchView: View {
                 categoryIcon
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Categoria")
-                        .font(.mont(12, .medium)).tracking(-0.24)
+                        .font(.app(12, .medium))
                         .foregroundStyle(Theme.text3)
                     Text(draft.cat ?? "Escolha a categoria")
-                        .font(.mont(16, .semibold)).tracking(-0.32)
+                        .font(.app(16, .semibold)).tracking(-0.16)
                         .foregroundStyle(draft.cat == nil ? Theme.text2 : .white)
                         .lineLimit(1)
                         .contentTransition(.interpolate)

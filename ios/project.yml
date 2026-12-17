@@ -51,7 +51,6 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true
         ITSAppUsesNonExemptEncryption: false
         CFBundleDevelopmentRegion: pt-BR
-        UIAppFonts: [Montserrat-Medium.ttf, Montserrat-SemiBold.ttf, Montserrat-Bold.ttf, Montserrat-ExtraBold.ttf]
   PrecizeUITests:
     type: bundle.ui-testing
     platform: iOS

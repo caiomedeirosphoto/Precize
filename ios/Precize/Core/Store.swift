@@ -33,6 +33,8 @@ final class Store {
     var ready = false
     var demo = false
     var lastSync: Date?
+    /// nome da pessoa (o mesmo da web); vazio = ainda não escolheu
+    var accountName = ""
     /// muda a cada alteração local ou remota (as telas usam para animar números)
     var revision = 0
 
@@ -70,13 +72,16 @@ final class Store {
         if demo {
             Demo.fill(self)
             session = Session(uid: "demo", email: "alex@precize.app", refreshToken: "")
+            accountName = "Alex"
             ready = true
             return
         }
         session = await AuthClient.shared.current()
         if let s = session {
             loadCache(uid: s.uid)
+            loadName(uid: s.uid)
             ready = true
+            Task { await syncName() }
             await pull()
         } else {
             ready = true
@@ -89,7 +94,58 @@ final class Store {
         resetLocal()
         session = s
         loadCache(uid: s.uid)
+        loadName(uid: s.uid)
+        Task { await syncName() }
         await pull()
+    }
+
+    // MARK: - Nome da pessoa (displayName da conta, igual na web e no iPhone)
+
+    private func loadName(uid: String) {
+        let d = UserDefaults.standard
+        if let n = d.string(forKey: "perfil.nome.\(uid)") {
+            accountName = n
+        } else if let antigo = d.string(forKey: "perfil.nome"), !antigo.isEmpty {
+            // nome escolhido na versão anterior (só no aparelho): passa a valer para a conta
+            accountName = antigo
+            d.set(antigo, forKey: "perfil.nome.\(uid)")
+            d.set(true, forKey: "perfil.nome.pendente.\(uid)")
+            d.removeObject(forKey: "perfil.nome")
+        } else {
+            accountName = ""
+        }
+    }
+
+    /// Envia o nome mudado aqui ou traz o nome mudado na web
+    func syncName() async {
+        guard !demo, let uid = session?.uid else { return }
+        let d = UserDefaults.standard
+        let pendente = "perfil.nome.pendente.\(uid)"
+        do {
+            if d.bool(forKey: pendente) {
+                let enviado = accountName
+                try await AuthClient.shared.updateName(enviado)
+                guard session?.uid == uid else { return }
+                if accountName == enviado { d.set(false, forKey: pendente) }
+            } else {
+                let remoto = try await AuthClient.shared.lookupName()
+                guard session?.uid == uid, !d.bool(forKey: pendente), remoto != accountName else { return }
+                accountName = remoto
+                d.set(remoto, forKey: "perfil.nome.\(uid)")
+            }
+        } catch {
+            // sem internet: tenta de novo na próxima abertura
+        }
+    }
+
+    func setName(_ nome: String) {
+        let n = nome.trimmingCharacters(in: .whitespacesAndNewlines)
+        accountName = n
+        guard !demo, let uid = session?.uid else { return }
+        let d = UserDefaults.standard
+        d.set(n, forKey: "perfil.nome.\(uid)")
+        d.set(true, forKey: "perfil.nome.pendente.\(uid)")
+        Task { await syncName() }
     }
 
     func signOut() async {
@@ -109,6 +165,7 @@ final class Store {
         dirtyMonths = []; dirtyConfig = []; versions = [:]
         cfgBase = [:]; cfgSynced = false; cfgExisted = false; pushAgain = false
         status = .idle; lastSync = nil
+        accountName = ""
         revision += 1
     }
 

@@ -86,18 +86,29 @@ enum StatementFilter: String, CaseIterable, Hashable {
 
 /// Nome mostrado no app (guardado só neste iPhone)
 enum Profile {
-    static var name: String {
-        get {
-            if let n = UserDefaults.standard.string(forKey: "perfil.nome"), !n.isEmpty { return n }
-            return ""
+    private static let ligacoes: Set<String> = ["da", "de", "do", "das", "dos", "e", "di", "du", "van", "von"]
+
+    /// Nome para a saudação: primeiro nome, e o segundo junto só se couber sem ficar comprido
+    static func short(_ nome: String) -> String {
+        let partes = nome.split(whereSeparator: { $0 == " " }).map(String.init)
+        guard let primeiro = partes.first else { return "" }
+        let curto = primeiro.count > 14 ? String(primeiro.prefix(14)) : primeiro
+        if partes.count > 1 {
+            let segundo = partes[1]
+            if !ligacoes.contains(segundo.lowercased()), curto.count + 1 + segundo.count <= 16 {
+                return curto + " " + segundo
+            }
         }
-        set { UserDefaults.standard.set(newValue, forKey: "perfil.nome") }
+        return curto
     }
-    static func display(email: String) -> String {
-        if !name.isEmpty { return name }
-        let base = email.split(separator: "@").first.map(String.init) ?? "Você"
-        let limpo = base.split(whereSeparator: { ".-_0123456789".contains($0) }).first.map(String.init) ?? base
-        return limpo.prefix(1).uppercased() + limpo.dropFirst()
+
+    /// Nome completo para o perfil; sem nome escolhido, mostra um convite
+    static func full(_ nome: String) -> String { nome.isEmpty ? "Seu nome" : nome }
+
+    /// Letra do avatar
+    static func initial(_ nome: String, email: String) -> String {
+        if let c = nome.first { return String(c).uppercased() }
+        return email.first.map { String($0).uppercased() } ?? "P"
     }
 }
 

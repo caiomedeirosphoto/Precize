@@ -18,21 +18,25 @@ extension Color {
     }
 }
 
+/// Visual neutro (preto, branco e cinzas) com cor só onde ajuda a ler:
+/// verde = marca, ação principal e dinheiro entrando; vermelho = apagar e estouro; amarelo = pendente.
 enum Theme {
-    static let bg = Color(hex: "#06080A")
-    static let s1 = Color(hex: "#111417")
-    static let s2 = Color(hex: "#171B1F")
-    static let s3 = Color(hex: "#20252B")
+    static let bg = Color(hex: "#09090A")
+    static let s1 = Color(hex: "#151517")
+    static let s2 = Color(hex: "#1D1D20")
+    static let s3 = Color(hex: "#28282C")
     static let line = Color.white.opacity(0.08)
-    static let green = Color(hex: "#2FD889")
-    static let green2 = Color(hex: "#74F7AE")
-    static let greenDeep = Color(hex: "#12B563")
-    static let red = Color(hex: "#FF4D5E")
-    static let yellow = Color(hex: "#F5C04A")
-    static let blue = Color(hex: "#5B7CFA")
+    static let green = Color(hex: "#34D98B")
+    static let green2 = Color(hex: "#7BEAB2")
+    static let greenDeep = Color(hex: "#1FB870")
+    static let red = Color(hex: "#FF5A5F")
+    static let yellow = Color(hex: "#F2C14E")
+    static let blue = Color(hex: "#7F95F5")
     static let text = Color.white
-    static let text2 = Color.white.opacity(0.62)
-    static let text3 = Color.white.opacity(0.38)
+    static let text2 = Color.white.opacity(0.6)
+    static let text3 = Color.white.opacity(0.36)
+    /// fundo dos ícones neutros (categorias, formas de pagamento, ajustes)
+    static let iconBg = Color(hex: "#232327")
 
     static let greenGradient = LinearGradient(colors: [greenDeep, green, green2], startPoint: .bottomLeading, endPoint: .topTrailing)
 
@@ -40,7 +44,8 @@ enum Theme {
     static let snappy = Animation.spring(response: 0.28, dampingFraction: 0.82)
     static let bouncy = Animation.spring(response: 0.42, dampingFraction: 0.68)
 
-    static let radius: CGFloat = 26
+    /// só dois formatos no app: pílula (Capsule) para controles e este canto para cartões
+    static let radius: CGFloat = 28
     static let pad: CGFloat = 20
 }
 
@@ -69,7 +74,7 @@ enum Cats {
         "Transportation": ("#22C3B5", "car.fill"), "Health": ("#34C759", "heart.fill"), "Entertainment": ("#9B6BFF", "gamecontroller.fill"),
         "Subscriptions": ("#F5B83D", "arrow.triangle.2.circlepath"), "Salary": ("#2FD889", "banknote.fill"), "Other": ("#8E8E93", "square.grid.2x2.fill")
     ]
-    private static let palette = ["#FF4D6D", "#5B7CFA", "#22C3B5", "#9B6BFF", "#F5B83D", "#3B9BFF", "#FF7A45", "#14B8A6", "#EC4899", "#F59E0B", "#34C759", "#06B6D4"]
+    private static let palette = ["#8FA2F7", "#7CCFB5", "#EDB47E", "#BC9BF2", "#EE8C86", "#85BDE3", "#DCC774", "#A9C68F", "#E9A1C0", "#9FAABA", "#8ACB9E", "#CFA58A"]
     private static let keywords: [(String, String)] = [
         ("comida", "fork.knife"), ("aliment", "fork.knife"), ("restaur", "fork.knife"), ("mercad", "cart.fill"), ("carro", "car.fill"),
         ("uber", "car.fill"), ("gasol", "fuelpump.fill"), ("saúde", "heart.fill"), ("médic", "stethoscope"), ("academ", "dumbbell.fill"),
@@ -83,14 +88,35 @@ enum Cats {
         ("delivery", "takeoutbag.and.cup.and.straw.fill"), ("ifood", "takeoutbag.and.cup.and.straw.fill"), ("sal", "banknote.fill")
     ]
 
+    /// Cor suave da categoria (gráficos e barras) e ícone vazado (sem ".fill")
     static func style(_ name: String) -> CatStyle {
-        if let m = map[name] { return CatStyle(color: Color(hex: m.0), symbol: m.1) }
-        let low = name.lowercased()
-        var h: UInt32 = 5381
-        for u in name.unicodeScalars { h = (h &* 33) ^ u.value }
-        let color = Color(hex: palette[Int(h % UInt32(palette.count))])
-        if let k = keywords.first(where: { low.contains($0.0) }) { return CatStyle(color: color, symbol: k.1) }
-        return CatStyle(color: color, symbol: "tag.fill")
+        let symbol: String
+        let hex: String
+        if let m = map[name] {
+            symbol = m.1
+            hex = soft[m.0] ?? m.0
+        } else {
+            let low = name.lowercased()
+            var h: UInt32 = 5381
+            for u in name.unicodeScalars { h = (h &* 33) ^ u.value }
+            hex = palette[Int(h % UInt32(palette.count))]
+            symbol = keywords.first(where: { low.contains($0.0) })?.1 ?? "tag"
+        }
+        return CatStyle(color: Color(hex: hex), symbol: outline(symbol))
+    }
+
+    /// cores vivas do mapa antigo trocadas pelos tons suaves da paleta
+    private static let soft: [String: String] = [
+        "#FF4D6D": "#EE8C86", "#2FD889": "#8ACB9E", "#5B7CFA": "#8FA2F7", "#22C3B5": "#7CCFB5", "#34C759": "#A9C68F",
+        "#9B6BFF": "#BC9BF2", "#F5B83D": "#DCC774", "#3B9BFF": "#85BDE3", "#FF7A45": "#EDB47E", "#14B8A6": "#7CCFB5",
+        "#EC4899": "#E9A1C0", "#F59E0B": "#EDB47E", "#06B6D4": "#85BDE3", "#F43F5E": "#EE8C86", "#94A3B8": "#9FAABA",
+        "#8E8E93": "#9FAABA", "#34D399": "#8ACB9E", "#60A5FA": "#85BDE3", "#A3E635": "#A9C68F", "#F97316": "#EDB47E",
+        "#EAB308": "#DCC774", "#A855F7": "#BC9BF2", "#3B82F6": "#8FA2F7", "#C08457": "#CFA58A"
+    ]
+
+    /// Versão vazada do símbolo (o app usa ícones de contorno; preenchido só no que está selecionado)
+    static func outline(_ symbol: String) -> String {
+        symbol.hasSuffix(".fill") ? String(symbol.dropLast(5)) : symbol
     }
 
     static func color(_ name: String) -> Color { style(name).color }
@@ -99,13 +125,13 @@ enum Cats {
 enum Methods {
     static func symbol(_ m: String) -> String {
         switch m {
-        case "Pix": return "bolt.fill"
+        case "Pix": return "bolt"
         case "Débito", "Debit": return "creditcard"
-        case "Crédito", "Credit": return "creditcard.fill"
+        case "Crédito", "Credit": return "creditcard.and.123"
         case "Dinheiro", "Cash": return "banknote"
         case "Boleto", "Check": return "barcode"
         case "Transferência", "Transfer": return "arrow.left.arrow.right"
-        default: return "creditcard.fill"
+        default: return "creditcard"
         }
     }
 }
@@ -202,37 +228,14 @@ enum Fmt {
     }
 }
 
-// MARK: - Tipografia (Montserrat em todo o app)
-
-enum Mont {
-    /// Um passo mais forte que o peso do sistema: o app fica com cara de Montserrat Bold
-    static func name(_ w: Font.Weight) -> String {
-        switch w {
-        case .medium: return "Montserrat-SemiBold"
-        case .semibold: return "Montserrat-Bold"
-        case .bold, .heavy, .black: return "Montserrat-ExtraBold"
-        default: return "Montserrat-Medium"
-        }
-    }
-    static func ui(_ size: CGFloat, _ w: Font.Weight) -> UIFont {
-        UIFont(name: name(w), size: size) ?? .systemFont(ofSize: size, weight: w == .bold ? .heavy : .bold)
-    }
-    /// Títulos das barras de navegação e abas também em Montserrat, letras juntinhas
-    @MainActor static func applyAppearance() {
-        let nav = UINavigationBar.appearance()
-        nav.largeTitleTextAttributes = [.font: ui(32, .bold), .kern: -1.0]
-        nav.titleTextAttributes = [.font: ui(17, .semibold), .kern: -0.4]
-        let tab = UITabBarItem.appearance()
-        tab.setTitleTextAttributes([.font: ui(10, .semibold)], for: .normal)
-        tab.setTitleTextAttributes([.font: ui(10, .semibold)], for: .selected)
-    }
-}
+// MARK: - Tipografia (fonte do iPhone, SF Pro)
 
 extension Font {
-    static func mont(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .custom(Mont.name(weight), fixedSize: size)
+    /// Fonte do sistema com um pouco mais de corpo: o texto comum sai em "medium" em vez de "regular".
+    /// Títulos e valores continuam semibold/bold, como nos apps grandes (sem exagerar no negrito).
+    static func app(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: size, weight: weight == .regular ? .medium : weight)
     }
-    static func num(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font { mont(size, weight) }
-    static func rounded(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font { mont(size, weight) }
+    static func num(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font { app(size, weight) }
+    static func rounded(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font { app(size, weight) }
 }
-

@@ -109,7 +109,7 @@ struct EntryDetailView: View {
                     Text(draft.kind == .in ? "A receber" : "A pagar").foregroundStyle(Theme.yellow)
                 }
             }
-            .font(.mont(14, .medium)).tracking(-0.28)
+            .font(.app(14, .medium)).tracking(-0.14)
             .foregroundStyle(Theme.text2)
         }
         .padding(.top, 6)
@@ -120,11 +120,11 @@ struct EntryDetailView: View {
         if editingAmount {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("R$")
-                    .font(.mont(20, .semibold)).tracking(-0.6)
+                    .font(.app(20, .semibold)).tracking(-0.4)
                     .foregroundStyle(Theme.text2)
                 TextField("0,00", text: $amountText)
                     .keyboardType(.decimalPad)
-                    .font(.mont(44, .bold)).tracking(-1.32)
+                    .font(.app(44, .bold)).tracking(-0.88)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .fixedSize()
@@ -250,7 +250,7 @@ struct EntryDetailView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text("Observação")
-                    .font(.mont(13, .semibold)).tracking(-0.26)
+                    .font(.app(13, .semibold))
                     .foregroundStyle(Theme.text2)
                     .padding(.horizontal, 6)
                 TextField("Anote algo sobre esse lançamento", text: $draft.obs, axis: .vertical)
@@ -274,7 +274,7 @@ struct EntryDetailView: View {
             HStack(spacing: 12) {
                 Button { duplicate() } label: {
                     Label("Duplicar", systemImage: "plus.square.on.square")
-                        .font(.mont(15, .semibold)).tracking(-0.3)
+                        .font(.app(15, .semibold)).tracking(-0.15)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
@@ -285,7 +285,7 @@ struct EntryDetailView: View {
 
                 Button { confirmDelete = true } label: {
                     Label("Apagar", systemImage: "trash")
-                        .font(.mont(15, .semibold)).tracking(-0.3)
+                        .font(.app(15, .semibold)).tracking(-0.15)
                         .foregroundStyle(Theme.red)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
@@ -296,7 +296,7 @@ struct EntryDetailView: View {
             }
             if !original.ts.isEmpty, let d = Clock.date(original.ts) {
                 Text("Lançado em \(d.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(Locale(identifier: "pt_BR"))))")
-                    .font(.mont(12)).tracking(-0.24)
+                    .font(.app(12))
                     .foregroundStyle(Theme.text3)
                     .padding(.top, 4)
             }
@@ -357,13 +357,13 @@ private struct EdtRow<Trailing: View>: View {
                 .foregroundStyle(Theme.text2)
                 .frame(width: 24)
             Text(title)
-                .font(.mont(16, .medium)).tracking(-0.32)
+                .font(.app(16, .medium)).tracking(-0.16)
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .layoutPriority(1)
             Spacer(minLength: 10)
             trailing
-                .font(.mont(16)).tracking(-0.32)
+                .font(.app(16)).tracking(-0.16)
         }
         .frame(minHeight: 52)
         .contentShape(Rectangle())

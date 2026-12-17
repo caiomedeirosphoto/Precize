@@ -39,6 +39,25 @@ extension View {
                 .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.line, lineWidth: 0.6))
         )
     }
+    /// Mesma superfície, em pílula (linhas soltas, campos, botões)
+    func surfacePill(fill: Color = Theme.s2) -> some View {
+        background(
+            Capsule().fill(fill)
+                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 0.6))
+        )
+    }
+    /// O conteúdo some suavemente sob a barra de status (telas sem barra de navegação)
+    func topFade(_ height: CGFloat = 56) -> some View {
+        mask {
+            VStack(spacing: 0) {
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .clear, location: 0.5), .init(color: .black, location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: height)
+                Color.black
+            }
+            .ignoresSafeArea()
+        }
+    }
 }
 
 // MARK: - Botões
@@ -71,17 +90,15 @@ struct PrimaryButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let symbol { Image(systemName: symbol).font(.system(size: 17, weight: .bold)) }
-                Text(title).font(.mont(17, .semibold)).tracking(-0.34)
+                Text(title).font(.app(17, .semibold)).tracking(-0.17)
                     .contentTransition(.interpolate)
             }
             .foregroundStyle(enabled ? Color.black : Theme.text2)
             .frame(maxWidth: .infinity)
             .frame(height: 56)
-            .background(
-                Capsule().fill(enabled ? AnyShapeStyle(LinearGradient(colors: [tint, tint.opacity(0.85)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Theme.s3))
-            )
-            .overlay(Capsule().strokeBorder(.white.opacity(enabled ? 0.25 : 0.06), lineWidth: 0.8).blendMode(.plusLighter))
-            .shadow(color: enabled ? tint.opacity(0.35) : .clear, radius: 18, y: 8)
+            .background(Capsule().fill(enabled ? AnyShapeStyle(tint) : AnyShapeStyle(Theme.s3)))
+            .overlay(Capsule().strokeBorder(.white.opacity(enabled ? 0.2 : 0.06), lineWidth: 0.7).blendMode(.plusLighter))
+            .shadow(color: enabled ? tint.opacity(0.18) : .clear, radius: 12, y: 6)
             .contentShape(Capsule())
         }
         .buttonStyle(.press)
@@ -114,38 +131,43 @@ struct GlassIconButton: View {
 
 // MARK: - Ícones
 
+/// Ícone da categoria: círculo neutro com o símbolo vazado (cor só nos gráficos)
 struct CatIcon: View {
     let cat: String
     var size: CGFloat = 42
     var body: some View {
-        let st = Cats.style(cat)
-        RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-            .fill(LinearGradient(colors: [st.color, st.color.opacity(0.78)], startPoint: .top, endPoint: .bottom))
-            .overlay(
-                RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0.02)], startPoint: .top, endPoint: .bottom), lineWidth: 0.8)
-            )
-            .overlay(
-                Image(systemName: st.symbol)
-                    .font(.system(size: size * 0.44, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.15), radius: 1, y: 1)
-            )
-            .frame(width: size, height: size)
-            .shadow(color: st.color.opacity(0.28), radius: 8, y: 4)
+        NeutralIcon(symbol: Cats.style(cat).symbol, size: size)
     }
 }
 
+/// Ícone da forma de pagamento; cartão de crédito ganha um toque da cor do cartão
 struct MetIcon: View {
     let met: String
     var cards: [Card] = []
     var size: CGFloat = 34
     var body: some View {
         let card = cards.first { $0.nome == met }
-        let color = card.map { Color(hex: $0.cor) } ?? Color(hex: "#3A3F46")
-        RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-            .fill(color)
-            .overlay(Image(systemName: card != nil ? "creditcard.fill" : Methods.symbol(met)).font(.system(size: size * 0.44, weight: .semibold)).foregroundStyle(.white))
+        NeutralIcon(symbol: card != nil ? "creditcard" : Methods.symbol(met), size: size,
+                    tint: card.map { Color(hex: $0.cor) } ?? .white)
+    }
+}
+
+/// Base de todos os ícones redondos do app: fundo cinza, borda fininha, símbolo de contorno
+struct NeutralIcon: View {
+    let symbol: String
+    var size: CGFloat = 40
+    var tint: Color = .white
+    var filled = false
+    var body: some View {
+        Circle()
+            .fill(filled ? Color.white : Theme.iconBg)
+            .overlay(Circle().strokeBorder(Color.white.opacity(filled ? 0 : 0.07), lineWidth: 0.6))
+            .overlay(
+                Image(systemName: Cats.outline(symbol))
+                    .symbolVariant(filled ? .fill : .none)
+                    .font(.system(size: size * 0.42, weight: .medium))
+                    .foregroundStyle(filled ? Color.black : tint.opacity(0.92))
+            )
             .frame(width: size, height: size)
     }
 }
@@ -157,8 +179,8 @@ struct Avatar: View {
     var body: some View {
         Circle()
             .fill(LinearGradient(colors: [Color(hex: "#2B3138"), Color(hex: "#14181C")], startPoint: .top, endPoint: .bottom))
-            .overlay(Text(String(name.prefix(1)).uppercased()).font(.mont(size * 0.42, .semibold)).tracking(-(size * 0.42) * 0.025).foregroundStyle(Theme.green2))
-            .overlay(Circle().strokeBorder(Theme.green.opacity(0.45), lineWidth: 1))
+            .overlay(Text(String(name.prefix(1)).uppercased()).font(.app(size * 0.42, .semibold)).tracking(-(size * 0.42) * 0.015).foregroundStyle(.white))
+            .overlay(Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
             .frame(width: size, height: size)
     }
 }
@@ -174,10 +196,10 @@ struct AmountText: View {
     var body: some View {
         let p = Fmt.parts(cents)
         HStack(alignment: .firstTextBaseline, spacing: size * 0.06) {
-            Text(p.0).font(.mont(size * 0.42, .semibold)).tracking(-size * 0.42 * 0.03).foregroundStyle(color.opacity(0.6))
+            Text(p.0).font(.app(size * 0.42, .semibold)).tracking(-(size * 0.42) * 0.015).foregroundStyle(color.opacity(0.6))
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(p.1).font(.mont(size, .bold)).tracking(-size * 0.045)
-                if showCents { Text(p.2).font(.mont(size * 0.5, .semibold)).tracking(-size * 0.5 * 0.03).foregroundStyle(color.opacity(0.6)) }
+                Text(p.1).font(.app(size, .bold)).tracking(-(size) * 0.015)
+                if showCents { Text(p.2).font(.app(size * 0.5, .semibold)).tracking(-(size * 0.5) * 0.015).foregroundStyle(color.opacity(0.6)) }
             }
         }
         .foregroundStyle(color)
@@ -193,7 +215,7 @@ struct EntryAmount: View {
     var size: CGFloat = 16
     var body: some View {
         Text((e.kind == .in ? "+" : "−") + Fmt.money(e.v))
-            .font(.mont(size, .semibold)).tracking(-(size) * 0.025)
+            .font(.app(size, .semibold)).tracking(-(size) * 0.015)
             .foregroundStyle(e.kind == .in ? Theme.green : .white)
             .opacity(e.paid ? 1 : 0.55)
     }
@@ -211,19 +233,19 @@ struct EntryRow: View {
             CatIcon(cat: e.cat, size: 42)
             VStack(alignment: .leading, spacing: 3) {
                 Text(e.desc.isEmpty ? e.cat : e.desc)
-                    .font(.mont(16, .semibold)).tracking(-0.32)
+                    .font(.app(16, .semibold)).tracking(-0.16)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 HStack(spacing: 5) {
                     Text(showDate ? Fmt.dayShort(e.d) : e.cat)
                     if !e.met.isEmpty { Text("·"); Text(e.met) }
                     if let n = e.parcelaN, let t = e.parcelaT {
-                        Text("\(n)/\(t)").font(.mont(11, .bold)).tracking(-0.22)
+                        Text("\(n)/\(t)").font(.app(11, .bold))
                             .padding(.horizontal, 5).padding(.vertical, 1)
                             .background(Capsule().fill(Theme.s3))
                     }
                 }
-                .font(.mont(13)).tracking(-0.26)
+                .font(.app(13))
                 .foregroundStyle(Theme.text2)
                 .lineLimit(1)
             }
@@ -232,7 +254,7 @@ struct EntryRow: View {
                 EntryAmount(e: e)
                 if !e.paid {
                     Text(e.kind == .in ? "A receber" : "A pagar")
-                        .font(.mont(11, .semibold)).tracking(-0.22)
+                        .font(.app(11, .semibold))
                         .foregroundStyle(Theme.yellow)
                 }
             }
@@ -249,7 +271,7 @@ struct SectionHeader: View {
     var onAction: (() -> Void)? = nil
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(.mont(20, .bold)).tracking(-0.6).foregroundStyle(.white)
+            Text(title).font(.app(20, .bold)).tracking(-0.4).foregroundStyle(.white)
             Spacer()
             if let action, let onAction {
                 Button(action: onAction) {
@@ -257,7 +279,7 @@ struct SectionHeader: View {
                         Text(action)
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold))
                     }
-                    .font(.mont(15, .semibold)).tracking(-0.3)
+                    .font(.app(15, .semibold)).tracking(-0.15)
                     .foregroundStyle(Theme.green)
                 }
                 .buttonStyle(.press)
@@ -273,7 +295,7 @@ struct RowGroup<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) { content }
             .padding(.horizontal, 16)
-            .surface(22)
+            .surface()
     }
 }
 
@@ -294,12 +316,10 @@ struct SettingRow: View {
     var destructive = false
     var body: some View {
         HStack(spacing: 14) {
-            RoundedRectangle(cornerRadius: 9, style: .continuous).fill(color)
-                .overlay(Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white))
-                .frame(width: 32, height: 32)
-            Text(title).font(.mont(16, .medium)).tracking(-0.32).foregroundStyle(destructive ? Theme.red : .white)
+            NeutralIcon(symbol: symbol, size: 34, tint: destructive ? Theme.red : .white)
+            Text(title).font(.app(16, .medium)).tracking(-0.16).foregroundStyle(destructive ? Theme.red : .white)
             Spacer(minLength: 6)
-            if let value { Text(value).font(.mont(15)).tracking(-0.3).foregroundStyle(Theme.text2).lineLimit(1) }
+            if let value { Text(value).font(.app(15)).tracking(-0.15).foregroundStyle(Theme.text2).lineLimit(1) }
             if chevron { Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text3) }
         }
         .frame(minHeight: 54)
@@ -325,7 +345,7 @@ struct SegmentedPill<T: Hashable>: View {
                     withAnimation(Theme.snappy) { selection = value }
                 } label: {
                     Text(label)
-                        .font(.mont(14, .semibold)).tracking(-0.28)
+                        .font(.app(14, .semibold)).tracking(-0.14)
                         .foregroundStyle(on ? Color.black : Theme.text2)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
@@ -350,13 +370,13 @@ struct Chip: View {
     let text: String
     var symbol: String? = nil
     var selected = false
-    var color: Color = Theme.green
+    var color: Color = .white
     let action: () -> Void
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let symbol { Image(systemName: symbol).font(.system(size: 12, weight: .bold)) }
-                Text(text).font(.mont(14, .semibold)).tracking(-0.28).lineLimit(1)
+                Text(text).font(.app(14, .semibold)).tracking(-0.14).lineLimit(1)
             }
             .foregroundStyle(selected ? Color.black : .white)
             .padding(.horizontal, 14)
@@ -374,7 +394,7 @@ struct Chip: View {
 
 struct ProgressBar: View {
     let value: Double
-    var color: Color = Theme.green
+    var color: Color = .white
     var height: CGFloat = 8
     var body: some View {
         GeometryReader { g in
@@ -393,7 +413,7 @@ struct ProgressBar: View {
 
 struct Ring: View {
     let value: Double
-    var color: Color = Theme.green
+    var color: Color = .white
     var lineWidth: CGFloat = 8
     var body: some View {
         ZStack {
@@ -409,13 +429,13 @@ struct Ring: View {
 
 // MARK: - Fundo e estados vazios
 
+/// Fundo quase preto com uma luz bem discreta no alto (sem verde nem azul espalhado)
 struct ScreenBackground: View {
-    var glow: Color = Theme.green
+    var glow: Color = .white
     var body: some View {
         ZStack {
             Theme.bg
-            RadialGradient(colors: [glow.opacity(0.16), .clear], center: .init(x: 0.85, y: -0.05), startRadius: 10, endRadius: 420)
-            RadialGradient(colors: [Theme.blue.opacity(0.06), .clear], center: .init(x: 0.0, y: 0.35), startRadius: 10, endRadius: 380)
+            RadialGradient(colors: [glow.opacity(glow == .white ? 0.055 : 0.09), .clear], center: .init(x: 0.8, y: -0.06), startRadius: 10, endRadius: 440)
         }
         .ignoresSafeArea()
     }
@@ -427,84 +447,15 @@ struct EmptyState: View {
     var message: String = ""
     var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(Theme.green)
-                .frame(width: 64, height: 64)
-                .tonal(Circle(), Theme.green)
-            Text(title).font(.mont(17, .semibold)).tracking(-0.34).foregroundStyle(.white)
+            NeutralIcon(symbol: symbol, size: 64)
+            Text(title).font(.app(17, .semibold)).tracking(-0.17).foregroundStyle(.white)
             if !message.isEmpty {
-                Text(message).font(.mont(14)).tracking(-0.28).foregroundStyle(Theme.text2).multilineTextAlignment(.center)
+                Text(message).font(.app(14)).tracking(-0.14).foregroundStyle(Theme.text2).multilineTextAlignment(.center)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 28)
         .padding(.horizontal, 20)
-    }
-}
-
-// MARK: - Emblema 3D do Precize
-
-struct EmblemView: View {
-    var size: CGFloat = 150
-    var glow = true
-    var animate = true
-    @State private var t = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        ZStack {
-            if glow {
-                Circle()
-                    .fill(RadialGradient(colors: [Theme.green.opacity(0.55), Theme.green.opacity(0.0)], center: .center, startRadius: 0, endRadius: size * 0.75))
-                    .frame(width: size * 1.6, height: size * 1.6)
-                    .blur(radius: 20)
-                    .scaleEffect(t ? 1.06 : 0.94)
-                    .opacity(t ? 0.95 : 0.7)
-            }
-            Image("Emblem")
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: size, height: size)
-                .shadow(color: Theme.green.opacity(glow ? 0.55 : 0), radius: 18)
-                .shadow(color: .black.opacity(0.5), radius: 16, y: 18)
-                .rotation3DEffect(.degrees(t ? -14 : -22), axis: (x: 0.2, y: 1, z: 0), perspective: 0.6)
-                .offset(y: t ? -4 : 4)
-        }
-        .onAppear {
-            guard animate, !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: true)) { t = true }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Partículas verdes brilhando em volta do emblema
-struct Particles: View {
-    var count = 46
-    var spread: CGFloat = 150
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { tl in
-            Canvas { ctx, size in
-                let t = tl.date.timeIntervalSinceReferenceDate
-                let c = CGPoint(x: size.width / 2, y: size.height / 2)
-                for i in 0..<count {
-                    let seed = Double(i) * 12.9898
-                    let a = (seed.truncatingRemainder(dividingBy: 6.283)) + t * (0.05 + Double(i % 5) * 0.012)
-                    let r = spread * (0.35 + (sin(seed) * 0.5 + 0.5) * 0.85)
-                    let x = c.x + cos(a) * r * 1.25
-                    let y = c.y + sin(a) * r * 0.8 + sin(t * 0.8 + seed) * 6
-                    let s = 1.2 + Double(i % 4) * 0.7
-                    let o = 0.25 + 0.75 * (sin(t * 1.6 + seed) * 0.5 + 0.5)
-                    ctx.opacity = o
-                    ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: s, height: s)), with: .color(Theme.green2))
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 
@@ -519,7 +470,7 @@ struct MonthSwitcher: View {
             }
             .buttonStyle(.plain)
             Text(Fmt.monthTitle(ym))
-                .font(.mont(16, .semibold)).tracking(-0.32)
+                .font(.app(16, .semibold)).tracking(-0.16)
                 .frame(minWidth: 120)
                 .contentTransition(.numericText())
             Button { withAnimation(Theme.snappy) { ym = Clock.ymAdd(ym, 1) } } label: {
@@ -551,16 +502,16 @@ struct TotalsStrip: View {
             .disabled(onSaldo == nil)
         }
         .padding(.vertical, 14)
-        .surface(22)
+        .surface()
     }
 
     private func cell(_ label: String, _ value: String, _ color: Color, _ sub: String?) -> some View {
         VStack(spacing: 4) {
-            Text(label).font(.mont(12, .medium)).tracking(-0.24).foregroundStyle(Theme.text2)
-            Text(value).font(.mont(16, .bold)).tracking(-0.32).foregroundStyle(color)
+            Text(label).font(.app(12, .medium)).foregroundStyle(Theme.text2)
+            Text(value).font(.app(16, .bold)).tracking(-0.16).foregroundStyle(color)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
-            Text(sub ?? " ").font(.mont(10.5, .medium)).tracking(-0.21).foregroundStyle(Theme.text3).lineLimit(1).minimumScaleFactor(0.7)
+            Text(sub ?? " ").font(.app(10.5, .medium)).foregroundStyle(Theme.text3).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 4)
@@ -588,7 +539,7 @@ struct GlassField: View {
             .textInputAutocapitalization(literal ? .never : .sentences)
             .autocorrectionDisabled(literal)
             .foregroundStyle(.white)
-            .font(.mont(17)).tracking(-0.34)
+            .font(.app(17)).tracking(-0.17)
             if secure {
                 Button { mostrar.toggle() } label: {
                     Image(systemName: mostrar ? "eye.slash.fill" : "eye.fill")
@@ -599,9 +550,10 @@ struct GlassField: View {
                 .accessibilityLabel(mostrar ? "Esconder senha" : "Mostrar senha")
             }
         }
-        .padding(.horizontal, 18)
+        .padding(.leading, 20)
+        .padding(.trailing, secure ? 6 : 20)
         .frame(height: 56)
-        .tonal(RoundedRectangle(cornerRadius: 18, style: .continuous), .white, 0.06)
+        .tonal(Capsule(), .white, 0.06)
     }
 }
 
@@ -642,4 +594,131 @@ private struct SwipeContainer: ViewModifier {
 extension View {
     func shrinkingNavBar() -> some View { modifier(ShrinkingNavBar()) }
     func swipeContainer() -> some View { modifier(SwipeContainer()) }
+}
+
+
+// MARK: - Título das telas (alinhado com o conteúdo, no alto, com ações à direita)
+
+struct ScreenHeader<Trailing: View>: View {
+    let title: String
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            Text(title)
+                .font(.app(32, .bold)).tracking(-0.64)
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            trailing
+        }
+        .frame(minHeight: 48)
+        .padding(.top, 6)
+    }
+}
+
+extension ScreenHeader where Trailing == EmptyView {
+    init(title: String) {
+        self.init(title: title) { EmptyView() }
+    }
+}
+
+// MARK: - Confirmação (apagar, sair): fundo desfocado e cartão que cresce com mola
+
+struct ConfirmDialog: ViewModifier {
+    @Binding var isPresented: Bool
+    let title: String
+    var message: String = ""
+    var confirmTitle: String = "Apagar"
+    var symbol: String = "trash"
+    var destructive = true
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                ZStack {
+                    if isPresented {
+                        Rectangle()
+                            .fill(.ultraThinMaterial)
+                            .overlay(Color.black.opacity(0.32))
+                            .ignoresSafeArea()
+                            .onTapGesture { isPresented = false }
+                            .transition(.opacity)
+                            .accessibilityHidden(true)
+                        card
+                            .transition(.scale(scale: 0.88).combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(response: 0.34, dampingFraction: 0.84), value: isPresented)
+            }
+            .sensoryFeedback(.warning, trigger: isPresented) { _, novo in novo && destructive }
+    }
+
+    private var card: some View {
+        VStack(spacing: 16) {
+            NeutralIcon(symbol: symbol, size: 56, tint: destructive ? Theme.red : .white)
+            VStack(spacing: 6) {
+                Text(title)
+                    .font(.app(19, .semibold)).tracking(-0.19)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                if !message.isEmpty {
+                    Text(message)
+                        .font(.app(14))
+                        .foregroundStyle(Theme.text2)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            HStack(spacing: 10) {
+                Button { isPresented = false } label: {
+                    Text("Cancelar")
+                        .font(.app(16, .semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(Capsule().fill(Theme.s3))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.press)
+                Button {
+                    isPresented = false
+                    action()
+                } label: {
+                    Text(confirmTitle)
+                        .font(.app(16, .semibold))
+                        .foregroundStyle(destructive ? Color.white : Color.black)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(Capsule().fill(destructive ? Theme.red : Color.white))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.press)
+            }
+            .padding(.top, 4)
+        }
+        .padding(22)
+        .frame(maxWidth: 340)
+        .background(
+            RoundedRectangle(cornerRadius: 32, style: .continuous)
+                .fill(Theme.s1)
+                .overlay(RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 0.7))
+                .shadow(color: .black.opacity(0.45), radius: 30, y: 16)
+        )
+        .padding(.horizontal, 28)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+    }
+}
+
+extension View {
+    /// Pede confirmação com o fundo desfocado (use no topo da tela ou da folha, para cobrir tudo)
+    func confirmDialog(_ title: String, isPresented: Binding<Bool>, message: String = "", confirmTitle: String = "Apagar",
+                       symbol: String = "trash", destructive: Bool = true, action: @escaping () -> Void) -> some View {
+        modifier(ConfirmDialog(isPresented: isPresented, title: title, message: message, confirmTitle: confirmTitle,
+                               symbol: symbol, destructive: destructive, action: action))
+    }
 }

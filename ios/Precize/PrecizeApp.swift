@@ -5,7 +5,6 @@ struct PrecizeApp: App {
     @State private var store = Store(demo: Demo.isOn)
     @State private var nav = Nav()
 
-    init() { Mont.applyAppearance() }
 
     var body: some Scene {
         WindowGroup {
@@ -13,7 +12,7 @@ struct PrecizeApp: App {
                 .environment(store)
                 .environment(nav)
                 .preferredColorScheme(.dark)
-                .font(.mont(16))
+                .font(.app(16))
                 .tint(Theme.green)
                 .task {
                     await store.bootstrap()

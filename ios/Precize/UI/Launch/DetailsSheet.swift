@@ -110,12 +110,12 @@ struct DetailsSheet: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(draft.parcelas <= 1 ? "À vista" : "\(draft.parcelas)x")
-                        .font(.mont(17, .semibold)).tracking(-0.34)
+                        .font(.app(17, .semibold)).tracking(-0.17)
                         .foregroundStyle(.white)
                         .contentTransition(.numericText())
                     if draft.parcelas > 1 && draft.cents > 0 {
                         Text("de \(Fmt.money(draft.cents / draft.parcelas)) por mês")
-                            .font(.mont(13)).tracking(-0.26)
+                            .font(.app(13))
                             .foregroundStyle(Theme.text2)
                             .contentTransition(.numericText())
                     }
@@ -161,7 +161,7 @@ struct DetailsSheet: View {
             DetailsTitle(text: "Observação")
             TextField("", text: $draft.obs, prompt: Text("Algum detalhe para lembrar depois").foregroundStyle(Theme.text3), axis: .vertical)
                 .lineLimit(1...4)
-                .font(.mont(16)).tracking(-0.32)
+                .font(.app(16)).tracking(-0.16)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
@@ -183,7 +183,7 @@ private struct DetailsTitle: View {
     let text: String
     var body: some View {
         Text(text)
-            .font(.mont(14, .semibold)).tracking(-0.28)
+            .font(.app(14, .semibold)).tracking(-0.14)
             .foregroundStyle(Theme.text2)
             .padding(.leading, 4)
     }
@@ -198,7 +198,7 @@ private struct DetailsMethodChip: View {
         HStack(spacing: 8) {
             MetIcon(met: met, cards: cards, size: 24)
             Text(met)
-                .font(.mont(14, .semibold)).tracking(-0.28)
+                .font(.app(14, .semibold)).tracking(-0.14)
                 .foregroundStyle(on ? Color.black : .white)
                 .lineLimit(1)
         }
@@ -229,10 +229,10 @@ private struct DetailsToggleLabel: View {
                 .frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.mont(16, .medium)).tracking(-0.32)
+                    .font(.app(16, .medium)).tracking(-0.16)
                     .foregroundStyle(.white)
                 Text(subtitle)
-                    .font(.mont(12.5)).tracking(-0.25)
+                    .font(.app(12.5))
                     .foregroundStyle(Theme.text2)
             }
         }

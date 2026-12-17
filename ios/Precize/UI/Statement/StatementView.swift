@@ -224,11 +224,11 @@ private struct StmtDaySection: View {
         let net = group.net
         return HStack {
             Text(Fmt.day(group.id))
-                .font(.mont(13, .semibold)).tracking(-0.26)
+                .font(.app(13, .semibold))
                 .foregroundStyle(Theme.text2)
             Spacer()
             Text(net == 0 ? Fmt.money(0) : (net > 0 ? "+" : "−") + Fmt.money(abs(net)))
-                .font(.mont(13, .semibold)).tracking(-0.26)
+                .font(.app(13, .semibold))
                 .foregroundStyle(net > 0 ? Theme.green : Theme.text2)
         }
         .padding(.horizontal, 6)

@@ -8,7 +8,6 @@ struct ProfileView: View {
     @Environment(Nav.self) private var nav
     @Environment(\.dismiss) private var dismiss
     @AppStorage("pref.haptics") private var haptics: Bool = true
-    @State private var nome: String = Profile.name
     @State private var editingName = false
     @State private var nameDraft = ""
     @State private var confirmSignOut = false
@@ -48,7 +47,7 @@ struct ProfileView: View {
                 Button("Cancelar", role: .cancel) {}
                 Button("Salvar") { saveName() }
             } message: {
-                Text("Esse nome aparece só neste iPhone.")
+                Text("Aparece no Início e também no Precize da web.")
             }
             .confirmationDialog("Sair da conta?", isPresented: $confirmSignOut, titleVisibility: .visible) {
                 Button("Sair", role: .destructive) { signOut() }
@@ -63,20 +62,20 @@ struct ProfileView: View {
     // MARK: Partes
 
     private var email: String { store.session?.email ?? "" }
-    private var displayName: String { nome.isEmpty ? Profile.display(email: email) : nome }
+    private var displayName: String { Profile.full(store.accountName) }
 
     private var header: some View {
         VStack(spacing: 10) {
-            Avatar(name: displayName, size: 92)
+            Avatar(name: Profile.initial(store.accountName, email: email), size: 92)
                 .shadow(color: Theme.green.opacity(0.25), radius: 20)
                 .padding(.top, 10)
             Button {
-                nameDraft = nome.isEmpty ? displayName : nome
+                nameDraft = store.accountName
                 editingName = true
             } label: {
                 HStack(spacing: 7) {
                     Text(displayName)
-                        .font(.mont(26, .bold)).tracking(-0.78)
+                        .font(.app(26, .bold)).tracking(-0.52)
                         .lineLimit(1)
                     Image(systemName: "pencil")
                         .font(.system(size: 14, weight: .semibold))
@@ -88,7 +87,7 @@ struct ProfileView: View {
             .accessibilityLabel("Editar nome")
             if !email.isEmpty {
                 Text(email)
-                    .font(.mont(15)).tracking(-0.3)
+                    .font(.app(15)).tracking(-0.15)
                     .foregroundStyle(Theme.text2)
                     .lineLimit(1)
             }
@@ -96,7 +95,7 @@ struct ProfileView: View {
                 Circle().fill(statusColor).frame(width: 7, height: 7)
                 Text(statusShort)
             }
-            .font(.mont(12, .semibold)).tracking(-0.24)
+            .font(.app(12, .semibold))
             .foregroundStyle(Theme.text2)
             .padding(.horizontal, 12)
             .frame(height: 28)
@@ -109,7 +108,7 @@ struct ProfileView: View {
     private var contaGroup: some View {
         ProfileGroup(title: "Conta") {
             Button {
-                nameDraft = nome.isEmpty ? displayName : nome
+                nameDraft = store.accountName
                 editingName = true
             } label: {
                 SettingRow(symbol: "person.fill", color: Theme.blue, title: "Nome", value: displayName)
@@ -159,7 +158,7 @@ struct ProfileView: View {
             HStack(spacing: 14) {
                 ProfileIconBox(symbol: "iphone.radiowaves.left.and.right", color: Color(hex: "#FF9F0A"))
                 Toggle("Vibração", isOn: $haptics)
-                    .font(.mont(16, .medium)).tracking(-0.32)
+                    .font(.app(16, .medium)).tracking(-0.16)
                     .foregroundStyle(.white)
                     .tint(Theme.green)
             }
@@ -212,7 +211,7 @@ struct ProfileView: View {
                 .frame(width: 26, height: 26)
                 .opacity(0.7)
             Text("Precize \(ProfileAboutView.versionText)")
-                .font(.mont(12, .medium)).tracking(-0.24)
+                .font(.app(12, .medium))
                 .foregroundStyle(Theme.text3)
         }
         .padding(.top, 4)
@@ -242,8 +241,7 @@ struct ProfileView: View {
 
     private func saveName() {
         let n = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        Profile.name = n
-        withAnimation(Theme.snappy) { nome = n }
+        withAnimation(Theme.snappy) { store.setName(n) }
     }
 
     private func openSaldo() {
@@ -271,7 +269,7 @@ private struct ProfileGroup<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title.uppercased())
-                .font(.mont(12, .semibold))
+                .font(.app(12, .semibold))
                 .tracking(0.4)
                 .foregroundStyle(Theme.text3)
                 .padding(.leading, 16)
@@ -307,10 +305,10 @@ private struct ProfileSyncRow: View {
             ProfileIconBox(symbol: "arrow.triangle.2.circlepath", color: Theme.greenDeep)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Sincronização")
-                    .font(.mont(16, .medium)).tracking(-0.32)
+                    .font(.app(16, .medium)).tracking(-0.16)
                     .foregroundStyle(.white)
                 Text(detail)
-                    .font(.mont(13)).tracking(-0.26)
+                    .font(.app(13))
                     .foregroundStyle(detailColor)
                     .lineLimit(2)
             }
@@ -324,7 +322,7 @@ private struct ProfileSyncRow: View {
                         ProgressView().controlSize(.small).tint(.white)
                     } else {
                         Text("Sincronizar")
-                            .font(.mont(14, .semibold)).tracking(-0.28)
+                            .font(.app(14, .semibold)).tracking(-0.14)
                             .foregroundStyle(Theme.green)
                     }
                 }
@@ -376,7 +374,7 @@ private struct ProfileMethodsEditor: View {
                 ForEach(mets, id: \.self) { m in
                     HStack(spacing: 12) {
                         MetIcon(met: m, size: 30)
-                        Text(m).font(.mont(16, .medium)).tracking(-0.32)
+                        Text(m).font(.app(16, .medium)).tracking(-0.16)
                     }
                 }
                 .onDelete { idx in
@@ -447,7 +445,7 @@ private struct ProfileTrashView: View {
                         .surface()
                 } else {
                     Text("Toque na seta para trazer um lançamento de volta.")
-                        .font(.mont(13)).tracking(-0.26)
+                        .font(.app(13))
                         .foregroundStyle(Theme.text2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 4)
@@ -510,19 +508,19 @@ private struct ProfileAboutView: View {
                 .frame(height: 220)
                 .padding(.top, 10)
                 Text("Precize")
-                    .font(.mont(32, .bold)).tracking(-0.96)
+                    .font(.app(32, .bold)).tracking(-0.64)
                     .foregroundStyle(.white)
                 Text("Versão \(ProfileAboutView.versionText)")
-                    .font(.mont(14, .medium)).tracking(-0.28)
+                    .font(.app(14, .medium)).tracking(-0.14)
                     .foregroundStyle(Theme.text2)
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Seu dinheiro, claro e no controle.")
-                        .font(.mont(17, .semibold)).tracking(-0.34)
+                        .font(.app(17, .semibold)).tracking(-0.17)
                         .foregroundStyle(.white)
                     Text("Lance o que entra e o que sai em segundos, acompanhe o saldo de verdade, os limites, os cartões e as metas.")
                     Text("Seus dados ficam na sua conta e sincronizam com o Precize na web. Tudo o que você fizer aqui aparece lá, e vice-versa.")
                 }
-                .font(.mont(15)).tracking(-0.3)
+                .font(.app(15)).tracking(-0.15)
                 .foregroundStyle(Theme.text2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)

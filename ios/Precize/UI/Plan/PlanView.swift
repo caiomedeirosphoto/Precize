@@ -194,7 +194,7 @@ private struct PlanEmptyCard: View {
             EmptyState(symbol: symbol, title: title, message: message)
             Button(action: action) {
                 Label(button, systemImage: "plus")
-                    .font(.mont(15, .semibold)).tracking(-0.3)
+                    .font(.app(15, .semibold)).tracking(-0.15)
                     .foregroundStyle(.black)
                     .padding(.horizontal, 20)
                     .frame(height: 44)
@@ -217,12 +217,12 @@ private struct PlanStatCell: View {
     var body: some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(.mont(12, .medium)).tracking(-0.24)
+                .font(.app(12, .medium))
                 .foregroundStyle(Theme.text2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(value)
-                .font(.mont(17, .bold)).tracking(-0.34)
+                .font(.app(17, .bold)).tracking(-0.17)
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -320,25 +320,25 @@ private struct PlanLimitsSummary: View {
                     .frame(width: 86, height: 86)
                 VStack(spacing: 0) {
                     Text(String(Int((ratio * 100).rounded())) + "%")
-                        .font(.mont(20, .bold)).tracking(-0.6)
+                        .font(.app(20, .bold)).tracking(-0.4)
                         .contentTransition(.numericText())
-                    Text("usado").font(.mont(11, .medium)).tracking(-0.22).foregroundStyle(Theme.text2)
+                    Text("usado").font(.app(11, .medium)).foregroundStyle(Theme.text2)
                 }
                 .foregroundStyle(.white)
             }
             VStack(alignment: .leading, spacing: 5) {
                 Text(livre >= 0 ? "Ainda pode gastar em \(Fmt.monthTitle(ym).lowercased())" : "Passou do total em \(Fmt.monthTitle(ym).lowercased())")
-                    .font(.mont(13, .medium)).tracking(-0.26)
+                    .font(.app(13, .medium))
                     .foregroundStyle(Theme.text2)
                     .lineLimit(2)
                 AmountText(cents: abs(livre), size: 28, color: livre >= 0 ? .white : Theme.red)
                 Text("\(Fmt.money0(gasto)) de \(Fmt.money0(total))")
-                    .font(.mont(13, .medium)).tracking(-0.26)
+                    .font(.app(13, .medium))
                     .foregroundStyle(Theme.text3)
                 if estourados > 0 {
                     Label(estourados == 1 ? "1 categoria passou do limite" : "\(estourados) categorias passaram do limite",
                           systemImage: "exclamationmark.triangle.fill")
-                        .font(.mont(12, .semibold)).tracking(-0.24)
+                        .font(.app(12, .semibold))
                         .foregroundStyle(Theme.red)
                 }
             }
@@ -362,18 +362,18 @@ private struct PlanLimitRow: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(cat)
-                        .font(.mont(16, .semibold)).tracking(-0.32)
+                        .font(.app(16, .semibold)).tracking(-0.16)
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     Text("\(Fmt.money0(spent)) de \(Fmt.money0(limit))")
-                        .font(.mont(13, .medium)).tracking(-0.26)
+                        .font(.app(13, .medium))
                         .foregroundStyle(Theme.text2)
                         .lineLimit(1)
                 }
                 ProgressBar(value: ratio, color: planRatioColor(ratio))
                 Text(rest >= 0 ? "Faltam \(Fmt.money(rest))" : "Passou \(Fmt.money(-rest))")
-                    .font(.mont(12, .medium)).tracking(-0.24)
+                    .font(.app(12, .medium))
                     .foregroundStyle(rest >= 0 ? Theme.text3 : Theme.red)
             }
         }
@@ -400,14 +400,14 @@ private struct PlanLimitSuggestions: View {
                         HStack(spacing: 12) {
                             CatIcon(cat: c.cat, size: 34)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(c.cat).font(.mont(15, .semibold)).tracking(-0.3).foregroundStyle(.white)
+                                Text(c.cat).font(.app(15, .semibold)).tracking(-0.15).foregroundStyle(.white)
                                 Text("\(Fmt.money0(c.v)) gastos este mês")
-                                    .font(.mont(12)).tracking(-0.24)
+                                    .font(.app(12))
                                     .foregroundStyle(Theme.text2)
                             }
                             Spacer(minLength: 8)
                             Text("Definir")
-                                .font(.mont(14, .semibold)).tracking(-0.28)
+                                .font(.app(14, .semibold)).tracking(-0.14)
                                 .foregroundStyle(Theme.green)
                         }
                         .padding(12)
@@ -431,7 +431,7 @@ private struct PlanCatChoice: View {
             VStack(spacing: 6) {
                 CatIcon(cat: cat, size: 36)
                 Text(cat)
-                    .font(.mont(12, .medium)).tracking(-0.24)
+                    .font(.app(12, .medium))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -468,7 +468,7 @@ private struct PlanBudgetSheet: View {
                 Section {
                     TextField("R$ 0,00", text: $valor)
                         .keyboardType(.decimalPad)
-                        .font(.mont(28, .bold)).tracking(-0.84)
+                        .font(.app(28, .bold)).tracking(-0.56)
                 } header: {
                     Text("Limite por mês")
                 } footer: {
@@ -497,7 +497,7 @@ private struct PlanBudgetSheet: View {
             Section {
                 HStack(spacing: 12) {
                     CatIcon(cat: c, size: 34)
-                    Text(c).font(.mont(17, .semibold)).tracking(-0.34)
+                    Text(c).font(.app(17, .semibold)).tracking(-0.17)
                 }
             } header: {
                 Text("Categoria")
@@ -596,7 +596,7 @@ private struct PlanCreditCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center) {
                 Text(card.nome)
-                    .font(.mont(19, .bold)).tracking(-0.38)
+                    .font(.app(19, .bold)).tracking(-0.19)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Spacer()
@@ -607,7 +607,7 @@ private struct PlanCreditCard: View {
             PlanCardChip().padding(.top, 14)
             Spacer(minLength: 14)
             Text("Fatura aberta")
-                .font(.mont(12, .medium)).tracking(-0.24)
+                .font(.app(12, .medium))
                 .foregroundStyle(.white.opacity(0.75))
             AmountText(cents: fatura, size: 30)
             ProgressBar(value: uso, color: .white, height: 6)
@@ -617,7 +617,7 @@ private struct PlanCreditCard: View {
                 Spacer(minLength: 8)
                 Text(card.limite > 0 ? "Livre \(Fmt.money0(max(0, card.limite - fatura)))" : "Sem limite")
             }
-            .font(.mont(12, .medium)).tracking(-0.24)
+            .font(.app(12, .medium))
             .foregroundStyle(.white.opacity(0.82))
             .lineLimit(1)
             .minimumScaleFactor(0.75)
@@ -891,11 +891,11 @@ private struct PlanAutoToggle: View {
                     .overlay(Image(systemName: "calendar.badge.clock").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Lançar sozinhas no começo do mês")
-                        .font(.mont(15, .semibold)).tracking(-0.3)
+                        .font(.app(15, .semibold)).tracking(-0.15)
                         .foregroundStyle(.white)
                         .lineLimit(2)
                     Text("Entram como pendentes, uma vez por mês.")
-                        .font(.mont(12)).tracking(-0.24)
+                        .font(.app(12))
                         .foregroundStyle(Theme.text2)
                 }
             }
@@ -916,18 +916,18 @@ private struct PlanFixedRow: View {
             CatIcon(cat: f.cat, size: 42)
             VStack(alignment: .leading, spacing: 3) {
                 Text(f.nome)
-                    .font(.mont(16, .semibold)).tracking(-0.32)
+                    .font(.app(16, .semibold)).tracking(-0.16)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text(sub)
-                    .font(.mont(13)).tracking(-0.26)
+                    .font(.app(13))
                     .foregroundStyle(Theme.text2)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 4) {
                 Text(valor)
-                    .font(.mont(16, .semibold)).tracking(-0.32)
+                    .font(.app(16, .semibold)).tracking(-0.16)
                     .foregroundStyle(f.kind == .in ? Theme.green : .white)
                 PlanFixedStatus(f: f, e: lancado)
             }
@@ -955,7 +955,7 @@ private struct PlanFixedStatus: View {
             Image(systemName: symbol).font(.system(size: 10, weight: .bold))
             Text(text)
         }
-        .font(.mont(11, .semibold)).tracking(-0.22)
+        .font(.app(11, .semibold))
         .foregroundStyle(color)
     }
 
@@ -1141,7 +1141,7 @@ private struct PlanGoalsSummary: View {
         let batidas = metas.filter { $0.alvo > 0 && $0.guardado >= $0.alvo }.count
         VStack(alignment: .leading, spacing: 10) {
             Text("Você já guardou")
-                .font(.mont(13, .medium)).tracking(-0.26)
+                .font(.app(13, .medium))
                 .foregroundStyle(Theme.text2)
             AmountText(cents: guardado, size: 34)
             ProgressBar(value: ratio, color: Theme.green, height: 8)
@@ -1150,7 +1150,7 @@ private struct PlanGoalsSummary: View {
                 Spacer()
                 Text(batidas == 0 ? "\(metas.count) \(metas.count == 1 ? "meta" : "metas")" : "\(batidas) de \(metas.count) batidas")
             }
-            .font(.mont(12, .medium)).tracking(-0.24)
+            .font(.app(12, .medium))
             .foregroundStyle(Theme.text3)
         }
         .padding(18)
@@ -1177,18 +1177,18 @@ private struct PlanGoalCard: View {
                                 .foregroundStyle(Theme.green)
                         } else {
                             Text(String(Int((goal.progresso * 100).rounded())) + "%")
-                                .font(.mont(15, .bold)).tracking(-0.3)
+                                .font(.app(15, .bold)).tracking(-0.15)
                                 .foregroundStyle(.white)
                         }
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(goal.nome)
-                            .font(.mont(17, .semibold)).tracking(-0.34)
+                            .font(.app(17, .semibold)).tracking(-0.17)
                             .foregroundStyle(.white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                         Text("\(Fmt.money0(goal.guardado)) de \(Fmt.money0(goal.alvo))")
-                            .font(.mont(14, .medium)).tracking(-0.28)
+                            .font(.app(14, .medium)).tracking(-0.14)
                             .foregroundStyle(Theme.text2)
                     }
                     Spacer(minLength: 0)
@@ -1202,13 +1202,13 @@ private struct PlanGoalCard: View {
 
             HStack(spacing: 10) {
                 Text(planGoalHint(goal))
-                    .font(.mont(13, .medium)).tracking(-0.26)
+                    .font(.app(13, .medium))
                     .foregroundStyle(goal.progresso >= 1 ? Theme.green : Theme.text2)
                     .lineLimit(2)
                 Spacer(minLength: 8)
                 Button(action: onDeposit) {
                     Label("Guardar", systemImage: "plus")
-                        .font(.mont(14, .semibold)).tracking(-0.28)
+                        .font(.app(14, .semibold)).tracking(-0.14)
                         .foregroundStyle(.black)
                         .padding(.horizontal, 14)
                         .frame(height: 34)
@@ -1363,12 +1363,12 @@ private struct PlanDepositSheet: View {
                             Ring(value: atual.progresso, color: Theme.green, lineWidth: 7)
                                 .frame(width: 54, height: 54)
                             Text(String(Int((atual.progresso * 100).rounded())) + "%")
-                                .font(.mont(13, .bold)).tracking(-0.26)
+                                .font(.app(13, .bold))
                         }
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(atual.nome).font(.mont(17, .semibold)).tracking(-0.34)
+                            Text(atual.nome).font(.app(17, .semibold)).tracking(-0.17)
                             Text("\(Fmt.money0(atual.guardado)) de \(Fmt.money0(atual.alvo))")
-                                .font(.mont(14)).tracking(-0.28)
+                                .font(.app(14)).tracking(-0.14)
                                 .foregroundStyle(Theme.text2)
                         }
                     }
@@ -1382,7 +1382,7 @@ private struct PlanDepositSheet: View {
                 Section {
                     TextField("R$ 0,00", text: $valor)
                         .keyboardType(.decimalPad)
-                        .font(.mont(28, .bold)).tracking(-0.84)
+                        .font(.app(28, .bold)).tracking(-0.56)
                 } header: {
                     Text(retirar ? "Quanto vai retirar" : "Quanto vai guardar")
                 } footer: {

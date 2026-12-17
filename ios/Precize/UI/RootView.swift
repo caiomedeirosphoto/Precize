@@ -54,31 +54,40 @@ struct MainTabs: View {
         return .search
     }
 
+    private func tabLabel(_ title: String, _ symbol: String, _ tab: AppTab) -> some View {
+        Label(title, systemImage: symbol)
+            .environment(\.symbolVariants, nav.tab == tab ? .fill : .none)
+    }
+
     var body: some View {
         @Bindable var nav = nav
         TabView(selection: selection) {
-            Tab("Início", systemImage: "house.fill", value: AppTab.home) { HomeView() }
-            Tab("Extrato", systemImage: "list.bullet.rectangle.portrait.fill", value: AppTab.extrato) { StatementView() }
-            Tab("Relatórios", systemImage: "chart.pie.fill", value: AppTab.relatorios) { ReportsView() }
-            Tab("Planejar", systemImage: "target", value: AppTab.planejar) { PlanView() }
+            Tab(value: AppTab.home) { HomeView().tint(Theme.green) } label: { tabLabel("Início", "house", .home) }
+            Tab(value: AppTab.extrato) { StatementView().tint(Theme.green) } label: { tabLabel("Extrato", "list.bullet.rectangle.portrait", .extrato) }
+            Tab(value: AppTab.relatorios) { ReportsView().tint(Theme.green) } label: { tabLabel("Relatórios", "chart.pie", .relatorios) }
+            Tab(value: AppTab.planejar) { PlanView().tint(Theme.green) } label: { tabLabel("Planejar", "target", .planejar) }
             Tab("Lançar", systemImage: "plus", value: AppTab.add, role: addRole) { Color.clear }
         }
         .environment(\.zoomNS, zoom)
-        .tint(Theme.green)
-        .tabBarMinimizeBehavior(.onScrollDown)
+        // aba escolhida em branco (ícone cheio); as outras com o ícone vazado
+        .tint(.white)
+        // a barra fica sempre inteira: sem encolher e demorar para voltar
+        .tabBarMinimizeBehavior(.never)
         .sensoryFeedback(.selection, trigger: nav.tab)
         .fullScreenCover(item: $nav.launch) { req in
-            LaunchView(kind: req.kind)
+            LaunchView(kind: req.kind).tint(Theme.green)
         }
         .sheet(item: $nav.editing) { e in
             EntryDetailView(entry: e)
+                .tint(Theme.green)
                 .zoomTransition(nav.zoomSource, in: zoom)
         }
         .sheet(isPresented: $nav.showProfile) {
-            ProfileView()
+            ProfileView().tint(Theme.green)
         }
         .sheet(isPresented: $nav.showSaldo) {
             SaldoSheet()
+                .tint(Theme.green)
                 .presentationDetents([.medium, .large])
                 .zoomTransition(nav.saldoSource, in: zoom)
         }
@@ -156,7 +165,7 @@ struct ToastView: View {
                         .foregroundStyle(t.tint)
                         .symbolEffect(.bounce, value: t.id)
                     Text(t.text)
-                        .font(.mont(15, .semibold)).tracking(-0.3)
+                        .font(.app(15, .semibold)).tracking(-0.15)
                         .foregroundStyle(.white)
                         .lineLimit(2)
                     if let action = t.action {
@@ -166,7 +175,7 @@ struct ToastView: View {
                             nav.hideToast()
                         } label: {
                             Text(t.actionLabel)
-                                .font(.mont(14, .bold)).tracking(-0.28)
+                                .font(.app(14, .bold)).tracking(-0.14)
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, 12)
                                 .frame(height: 30)

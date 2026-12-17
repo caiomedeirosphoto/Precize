@@ -78,7 +78,7 @@ struct CategoryPicker: View {
     private var topSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Mais usadas")
-                .font(.mont(15, .semibold)).tracking(-0.3)
+                .font(.app(15, .semibold)).tracking(-0.15)
                 .foregroundStyle(Theme.text2)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 14) {
@@ -99,7 +99,7 @@ struct CategoryPicker: View {
         let list = filtered
         VStack(alignment: .leading, spacing: 12) {
             Text(query.isEmpty ? "Todas" : "Resultados")
-                .font(.mont(15, .semibold)).tracking(-0.3)
+                .font(.app(15, .semibold)).tracking(-0.15)
                 .foregroundStyle(Theme.text2)
             if list.isEmpty {
                 Button { create(query) } label: {
@@ -108,7 +108,7 @@ struct CategoryPicker: View {
                             .font(.system(size: 22))
                             .foregroundStyle(Theme.green)
                         Text("Criar \u{201C}\(query.trimmingCharacters(in: .whitespaces))\u{201D}")
-                            .font(.mont(16, .semibold)).tracking(-0.32)
+                            .font(.app(16, .semibold)).tracking(-0.16)
                             .foregroundStyle(.white)
                         Spacer()
                     }
@@ -136,7 +136,7 @@ struct CategoryPicker: View {
                 showNew = true
             } label: {
                 Label("Nova categoria", systemImage: "plus")
-                    .font(.mont(15, .semibold)).tracking(-0.3)
+                    .font(.app(15, .semibold)).tracking(-0.15)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
@@ -147,7 +147,7 @@ struct CategoryPicker: View {
 
             Button { showEditor = true } label: {
                 Label("Organizar", systemImage: "arrow.up.arrow.down")
-                    .font(.mont(15, .semibold)).tracking(-0.3)
+                    .font(.app(15, .semibold)).tracking(-0.15)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
@@ -201,7 +201,7 @@ private struct CatPickerTopItem: View {
                         .padding(-4)
                 )
             Text(cat)
-                .font(.mont(12, .medium)).tracking(-0.24)
+                .font(.app(12, .medium))
                 .foregroundStyle(on ? .white : Theme.text2)
                 .lineLimit(1)
                 .frame(width: 70)
@@ -217,7 +217,7 @@ private struct CatPickerCell: View {
         HStack(spacing: 10) {
             CatIcon(cat: cat, size: 36)
             Text(cat)
-                .font(.mont(15, .semibold)).tracking(-0.3)
+                .font(.app(15, .semibold)).tracking(-0.15)
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -411,7 +411,7 @@ private struct CatEditorRow: View {
         HStack(spacing: 12) {
             CatIcon(cat: cat, size: 32)
             Text(cat)
-                .font(.mont(16, .medium)).tracking(-0.32)
+                .font(.app(16, .medium)).tracking(-0.16)
                 .foregroundStyle(.white)
             Spacer()
         }

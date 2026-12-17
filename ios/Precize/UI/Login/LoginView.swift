@@ -54,11 +54,11 @@ struct LoginView: View {
             .scaleEffect(appeared ? 1 : 0.86)
             .opacity(appeared ? 1 : 0)
             Text("Precize")
-                .font(.mont(40, .bold)).tracking(-1.4)
+                .font(.app(40, .bold)).tracking(-0.8)
                 .foregroundStyle(.white)
                 .padding(.top, 4)
             Text("Seu dinheiro, claro e no controle.")
-                .font(.mont(16, .medium)).tracking(-0.32)
+                .font(.app(16, .medium)).tracking(-0.16)
                 .foregroundStyle(Theme.text2)
                 .padding(.top, 6)
         }
@@ -90,14 +90,14 @@ struct LoginView: View {
             .padding(.top, 6)
             if mode == .entrar {
                 Button("Esqueci minha senha") { reset() }
-                    .font(.mont(15, .semibold)).tracking(-0.3)
+                    .font(.app(15, .semibold)).tracking(-0.15)
                     .foregroundStyle(Theme.green)
                     .buttonStyle(.press)
                     .padding(.top, 6)
                     .disabled(loading)
             }
             Text("Use a mesma conta do Precize na web.")
-                .font(.mont(13)).tracking(-0.26)
+                .font(.app(13))
                 .foregroundStyle(Theme.text3)
                 .multilineTextAlignment(.center)
                 .padding(.top, 10)
@@ -121,7 +121,7 @@ struct LoginView: View {
                 Image(systemName: "exclamationmark.circle.fill")
                 Text(erro).frame(maxWidth: .infinity, alignment: .leading)
             }
-            .font(.mont(14, .medium)).tracking(-0.28)
+            .font(.app(14, .medium)).tracking(-0.14)
             .foregroundStyle(Theme.red)
             .padding(.horizontal, 6)
             .transition(.opacity.combined(with: .move(edge: .top)))
@@ -131,7 +131,7 @@ struct LoginView: View {
                 Image(systemName: "envelope.badge.fill")
                 Text(aviso).frame(maxWidth: .infinity, alignment: .leading)
             }
-            .font(.mont(14, .medium)).tracking(-0.28)
+            .font(.app(14, .medium)).tracking(-0.14)
             .foregroundStyle(Theme.green)
             .padding(.horizontal, 6)
             .transition(.opacity.combined(with: .move(edge: .top)))

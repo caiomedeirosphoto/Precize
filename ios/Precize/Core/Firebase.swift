@@ -94,6 +94,24 @@ actor AuthClient {
         Keychain.clear()
     }
 
+    /// Nome da conta guardado no Firebase Auth (é o mesmo que a web mostra e edita)
+    func lookupName() async throws -> String {
+        let s = try await token()
+        let url = URL(string: "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=\(FirebaseConfig.apiKey)")!
+        let r = try await Http.json(url, method: "POST", body: .object(["idToken": .string(s.idToken)]))
+        guard session?.uid == s.uid else { throw NetError.accountChanged }
+        return r["users"]?.array?.first?["displayName"]?.string ?? ""
+    }
+
+    func updateName(_ nome: String) async throws {
+        let s = try await token()
+        let url = URL(string: "https://identitytoolkit.googleapis.com/v1/accounts:update?key=\(FirebaseConfig.apiKey)")!
+        var body: [String: JSON] = ["idToken": .string(s.idToken), "returnSecureToken": .bool(false)]
+        if nome.isEmpty { body["deleteAttribute"] = .array([.string("DISPLAY_NAME")]) } else { body["displayName"] = .string(nome) }
+        _ = try await Http.json(url, method: "POST", body: .object(body))
+        guard session?.uid == s.uid else { throw NetError.accountChanged }
+    }
+
     private func account(_ op: String, email: String, password: String) async throws -> Session {
         let url = URL(string: "https://identitytoolkit.googleapis.com/v1/accounts:\(op)?key=\(FirebaseConfig.apiKey)")!
         let r = try await Http.json(url, method: "POST", body: .object(["email": .string(email), "password": .string(password), "returnSecureToken": .bool(true)]))
