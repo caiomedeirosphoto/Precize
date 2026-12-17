@@ -14,6 +14,7 @@ struct PrecizeApp: App {
                 .preferredColorScheme(.dark)
                 .font(.app(16))
                 .tint(Theme.green)
+                .toggleStyle(SoftToggleStyle())
                 .task {
                     await store.bootstrap()
                     if Demo.isOn && Demo.screen == "login" { store.session = nil }

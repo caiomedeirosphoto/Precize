@@ -419,7 +419,8 @@ struct ProgressBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.white.opacity(0.08))
                 Capsule()
-                    .fill(LinearGradient(colors: [color.opacity(0.85), color], startPoint: .leading, endPoint: .trailing))
+                    .fill(LinearGradient(colors: color == Theme.green ? [Theme.greenSoftStart, Theme.green] : [color.opacity(0.85), color],
+                                         startPoint: .leading, endPoint: .trailing))
                     .frame(width: max(height, g.size.width * min(1, max(0, value))))
                     .opacity(value <= 0 ? 0 : 1)
             }
@@ -438,7 +439,9 @@ struct Ring: View {
             Circle().stroke(Color.white.opacity(0.08), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: min(1, max(0, value)))
-                .stroke(AngularGradient(colors: [color.opacity(0.6), color], center: .center), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(AngularGradient(colors: color == Theme.green ? [Theme.greenSoftStart, Theme.green] : [color.opacity(0.6), color],
+                                        center: .center, startAngle: .degrees(0), endAngle: .degrees(360 * max(0.01, min(1, value)))),
+                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
         .animation(Theme.spring, value: value)
@@ -447,15 +450,48 @@ struct Ring: View {
 
 // MARK: - Fundo e estados vazios
 
-/// Fundo quase preto com uma luz bem discreta no alto (sem verde nem azul espalhado)
+/// Fundo quase preto com um degradê verde bem suave no alto (estático)
 struct ScreenBackground: View {
-    var glow: Color = .white
+    var glow: Color = Theme.green
     var body: some View {
         ZStack {
             Theme.bg
-            RadialGradient(colors: [glow.opacity(glow == .white ? 0.055 : 0.09), .clear], center: .init(x: 0.8, y: -0.06), startRadius: 10, endRadius: 440)
+            LinearGradient(colors: [glow.opacity(0.075), glow.opacity(0.02), .clear],
+                           startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.38))
+            RadialGradient(colors: [glow.opacity(0.09), .clear], center: .init(x: 0.85, y: -0.04), startRadius: 10, endRadius: 420)
         }
         .ignoresSafeArea()
+    }
+}
+
+/// Interruptor com verde em degradê suave (substitui o padrão do sistema no app todo)
+struct SoftToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 12) {
+            configuration.label
+            Spacer(minLength: 8)
+            ZStack(alignment: configuration.isOn ? .trailing : .leading) {
+                Capsule()
+                    .fill(configuration.isOn
+                          ? AnyShapeStyle(LinearGradient(colors: [Theme.greenSoftStart, Theme.green], startPoint: .leading, endPoint: .trailing))
+                          : AnyShapeStyle(Color.white.opacity(0.16)))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(configuration.isOn ? 0.18 : 0.06), lineWidth: 0.6))
+                Circle()
+                    .fill(.white)
+                    .shadow(color: .black.opacity(0.25), radius: 3, y: 1.5)
+                    .padding(2.5)
+            }
+            .frame(width: 52, height: 32)
+            .contentShape(Capsule())
+            .onTapGesture {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.78)) { configuration.isOn.toggle() }
+            }
+            .sensoryFeedback(.selection, trigger: configuration.isOn)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityValue(configuration.isOn ? "Ligado" : "Desligado")
+        .accessibilityAction { configuration.isOn.toggle() }
     }
 }
 

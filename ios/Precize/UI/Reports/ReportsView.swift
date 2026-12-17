@@ -722,7 +722,7 @@ private func rptPercent(_ v: Int, _ total: Int) -> String {
 }
 
 private func rptLimitColor(_ uso: Double) -> Color {
-    uso >= 1 ? Theme.red : (uso >= 0.8 ? Theme.yellow : .white)
+    uso >= 1 ? Theme.red : (uso >= 0.8 ? Theme.yellow : Theme.green)
 }
 
 /// Valor curtinho para caber no quadradinho do calendário: 38, 1,2k

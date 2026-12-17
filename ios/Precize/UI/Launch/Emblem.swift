@@ -29,11 +29,11 @@ struct EmblemView: View {
             if glow {
                 // halo da marca, bem suave (gradiente já é macio, sem blur)
                 Circle()
-                    .fill(RadialGradient(colors: [Theme.green.opacity(0.30), Theme.green.opacity(0.08), Theme.green.opacity(0)],
-                                         center: .center, startRadius: 0, endRadius: size * 0.78))
-                    .frame(width: size * 1.6, height: size * 1.6)
-                    .scaleEffect(breathe ? 1.07 : 0.93)
-                    .opacity(breathe ? 1 : 0.62)
+                    .fill(RadialGradient(colors: [Theme.green.opacity(0.48), Theme.green.opacity(0.16), Theme.green.opacity(0)],
+                                         center: .center, startRadius: 0, endRadius: size * 0.85))
+                    .frame(width: size * 1.75, height: size * 1.75)
+                    .scaleEffect(breathe ? 1.1 : 0.9)
+                    .opacity(breathe ? 1 : 0.7)
             }
             logo
                 .shadow(color: .black.opacity(0.45), radius: 14, y: 14)

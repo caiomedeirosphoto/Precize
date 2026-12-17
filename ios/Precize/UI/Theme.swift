@@ -29,6 +29,8 @@ enum Theme {
     static let green = Color(hex: "#2FDE8C")
     static let green2 = Color(hex: "#7CF0B5")
     static let greenDeep = Color(hex: "#1FB870")
+    /// começo dos degradês verdes suaves (barras, anéis, interruptores)
+    static let greenSoftStart = Color(hex: "#1C9A63")
     static let red = Color(hex: "#FF4D5A")
     static let yellow = Color(hex: "#FFC447")
     static let blue = Color(hex: "#6E8BFA")

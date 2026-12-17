@@ -125,7 +125,7 @@ private func planTrim(_ s: String) -> String {
 }
 
 private func planRatioColor(_ r: Double) -> Color {
-    r > 1 ? Theme.red : (r > 0.8 ? Theme.yellow : .white)
+    r > 1 ? Theme.red : (r > 0.8 ? Theme.yellow : Theme.green)
 }
 
 private func planHaptic(_ type: UINotificationFeedbackGenerator.FeedbackType = .success) {
@@ -1123,7 +1123,7 @@ private struct PlanGoalsSummary: View {
                 .font(.app(13, .medium))
                 .foregroundStyle(Theme.text2)
             AmountText(cents: guardado, size: 34)
-            ProgressBar(value: ratio, color: .white, height: 8)
+            ProgressBar(value: ratio, color: Theme.green, height: 8)
             HStack {
                 Text(String(Int((ratio * 100).rounded())) + "% de " + Fmt.money0(alvo))
                 Spacer()
@@ -1149,7 +1149,7 @@ private struct PlanGoalCard: View {
             Button(action: onOpen) {
                 HStack(spacing: 16) {
                     ZStack {
-                        Ring(value: goal.progresso, color: batida ? Theme.green : Cats.color(goal.nome), lineWidth: 8)
+                        Ring(value: goal.progresso, color: Theme.green, lineWidth: 8)
                             .frame(width: 64, height: 64)
                         if batida {
                             Image(systemName: "checkmark")
@@ -1212,11 +1212,11 @@ private struct PlanPillButton: View {
                 if let symbol { Image(systemName: symbol).font(.system(size: 13, weight: .bold)) }
                 Text(title).font(.app(14, .semibold)).tracking(-0.14)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.green2)
             .padding(.horizontal, 16)
             .frame(height: 36)
-            .background(Capsule().fill(Theme.s3))
-            .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 0.6))
+            .background(Capsule().fill(Theme.green.opacity(0.15)))
+            .overlay(Capsule().strokeBorder(Theme.green.opacity(0.28), lineWidth: 0.6))
             .contentShape(Capsule())
         }
         .buttonStyle(.press)
@@ -1366,7 +1366,7 @@ private struct PlanDepositSheet: View {
                 Section {
                     HStack(spacing: 16) {
                         ZStack {
-                            Ring(value: prog, color: prog >= 1 ? Theme.green : Cats.color(atual.nome), lineWidth: 7)
+                            Ring(value: prog, color: Theme.green, lineWidth: 7)
                                 .frame(width: 54, height: 54)
                             Text("\(pct)%")
                                 .font(.app(13, .bold))

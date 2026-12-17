@@ -75,15 +75,16 @@ struct MainTabs: View {
         .tabBarMinimizeBehavior(.never)
         .sensoryFeedback(.selection, trigger: nav.tab)
         .fullScreenCover(item: $nav.launch) { req in
-            LaunchView(kind: req.kind).tint(Theme.green)
+            LaunchView(kind: req.kind).tint(Theme.green).toggleStyle(SoftToggleStyle())
         }
         .sheet(item: $nav.editing) { e in
             EntryDetailView(entry: e)
                 .tint(Theme.green)
+                .toggleStyle(SoftToggleStyle())
                 .zoomTransition(nav.zoomSource, in: zoom)
         }
         .sheet(isPresented: $nav.showProfile) {
-            ProfileView().tint(Theme.green)
+            ProfileView().tint(Theme.green).toggleStyle(SoftToggleStyle())
         }
         .sheet(isPresented: $nav.showSaldo) {
             SaldoSheet()
