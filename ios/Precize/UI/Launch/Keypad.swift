@@ -63,13 +63,11 @@ struct Keypad: View {
         switch k {
         case .digit(let d):
             Text("\(d)")
-                .font(.system(size: 28, weight: .medium))
-                .monospacedDigit()
+                .font(.mont(28, .medium)).tracking(-0.84)
                 .foregroundStyle(.white)
         case .doubleZero:
             Text("00")
-                .font(.system(size: 26, weight: .medium))
-                .monospacedDigit()
+                .font(.mont(26, .medium)).tracking(-0.78)
                 .foregroundStyle(.white)
         case .back, .clear:
             Image(systemName: "delete.left")

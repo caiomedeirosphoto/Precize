@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Cores
 
@@ -201,13 +202,37 @@ enum Fmt {
     }
 }
 
-// MARK: - Tipografia
+// MARK: - Tipografia (Montserrat em todo o app)
 
-extension Font {
-    static func num(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
-        .system(size: size, weight: weight, design: .default).monospacedDigit()
+enum Mont {
+    /// Um passo mais forte que o peso do sistema: o app fica com cara de Montserrat Bold
+    static func name(_ w: Font.Weight) -> String {
+        switch w {
+        case .medium: return "Montserrat-SemiBold"
+        case .semibold: return "Montserrat-Bold"
+        case .bold, .heavy, .black: return "Montserrat-ExtraBold"
+        default: return "Montserrat-Medium"
+        }
     }
-    static func rounded(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
+    static func ui(_ size: CGFloat, _ w: Font.Weight) -> UIFont {
+        UIFont(name: name(w), size: size) ?? .systemFont(ofSize: size, weight: w == .bold ? .heavy : .bold)
+    }
+    /// Títulos das barras de navegação e abas também em Montserrat, letras juntinhas
+    @MainActor static func applyAppearance() {
+        let nav = UINavigationBar.appearance()
+        nav.largeTitleTextAttributes = [.font: ui(32, .bold), .kern: -1.0]
+        nav.titleTextAttributes = [.font: ui(17, .semibold), .kern: -0.4]
+        let tab = UITabBarItem.appearance()
+        tab.setTitleTextAttributes([.font: ui(10, .semibold)], for: .normal)
+        tab.setTitleTextAttributes([.font: ui(10, .semibold)], for: .selected)
     }
 }
+
+extension Font {
+    static func mont(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .custom(Mont.name(weight), fixedSize: size)
+    }
+    static func num(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font { mont(size, weight) }
+    static func rounded(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font { mont(size, weight) }
+}
+

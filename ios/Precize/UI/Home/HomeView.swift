@@ -61,10 +61,10 @@ private struct HomeHeader: View {
             .accessibilityLabel("Perfil")
             VStack(alignment: .leading, spacing: 1) {
                 Text(Fmt.greeting() + ",")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.mont(14, .medium)).tracking(-0.28)
                     .foregroundStyle(Theme.text2)
                 Text(nome)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.mont(22, .bold)).tracking(-0.66)
                     .foregroundStyle(.white)
                     .lineLimit(1)
             }
@@ -124,11 +124,11 @@ private struct BalanceCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Label("Saldo em conta", systemImage: "wallet.bifold.fill")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.mont(14, .semibold)).tracking(-0.28)
                         .foregroundStyle(Theme.text2)
                     Spacer()
                     Text(Fmt.monthTitle(ym))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.mont(12, .semibold)).tracking(-0.24)
                         .foregroundStyle(Theme.green2)
                         .padding(.horizontal, 10)
                         .frame(height: 24)
@@ -138,7 +138,7 @@ private struct BalanceCard: View {
                     .padding(.top, 12)
                     .animation(Theme.spring, value: t.saldo)
                 Text(subtitle(t))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.mont(13, .medium)).tracking(-0.26)
                     .foregroundStyle(Theme.text2)
                     .padding(.top, 4)
                 HStack(spacing: 10) {
@@ -184,10 +184,9 @@ private struct BalanceStat: View {
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(color.opacity(0.16)))
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.text2)
+                Text(title).font(.mont(12, .medium)).tracking(-0.24).foregroundStyle(Theme.text2)
                 Text(Fmt.money0(value))
-                    .font(.system(size: 16, weight: .bold))
-                    .monospacedDigit()
+                    .font(.mont(16, .bold)).tracking(-0.32)
                     .foregroundStyle(.white)
                     .contentTransition(.numericText(value: Double(value)))
                     .lineLimit(1)
@@ -261,7 +260,7 @@ private struct QuickButton: View {
                     .tonal(Circle(), color, 0.16)
                     .symbolEffect(.bounce, value: tap)
                 Text(title)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.mont(13, .medium)).tracking(-0.26)
                     .foregroundStyle(Theme.text2)
             }
             .frame(maxWidth: .infinity)
@@ -294,7 +293,7 @@ private struct MonthSpendCard: View {
                         AmountText(cents: total, size: 30)
                         Spacer()
                         Text("\(cats.reduce(0) { $0 + $1.n }) lançamentos")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.mont(13, .medium)).tracking(-0.26)
                             .foregroundStyle(Theme.text2)
                     }
                     StackedBar(cats: cats, total: total)
@@ -344,22 +343,22 @@ private struct CatSpendRow: View {
             CatIcon(cat: c.cat, size: 34)
             VStack(alignment: .leading, spacing: 5) {
                 HStack {
-                    Text(c.cat).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                    Text(c.cat).font(.mont(15, .semibold)).tracking(-0.3).foregroundStyle(.white)
                     Spacer()
-                    Text(Fmt.money(c.v)).font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(.white)
+                    Text(Fmt.money(c.v)).font(.mont(15, .semibold)).tracking(-0.3).foregroundStyle(.white)
                 }
                 if let limite, limite > 0 {
                     let p = Double(c.v) / Double(limite)
                     HStack(spacing: 8) {
                         ProgressBar(value: p, color: p > 1 ? Theme.red : (p > 0.8 ? Theme.yellow : Cats.color(c.cat)), height: 5)
                         Text("\(Int((p * 100).rounded()))% do limite")
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.mont(11, .medium)).tracking(-0.22)
                             .foregroundStyle(p > 1 ? Theme.red : Theme.text2)
                             .fixedSize()
                     }
                 } else {
                     Text("\(Int((Double(c.v) / Double(max(1, total)) * 100).rounded()))% dos gastos · \(c.n) \(c.n == 1 ? "lançamento" : "lançamentos")")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.mont(12, .medium)).tracking(-0.24)
                         .foregroundStyle(Theme.text2)
                 }
             }
@@ -410,19 +409,18 @@ private struct UpcomingCard: View {
                     CatIcon(cat: e.cat, size: 34)
                     Spacer()
                     Text(quando)
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.mont(11, .bold)).tracking(-0.22)
                         .foregroundStyle(atrasado ? Theme.red : Theme.yellow)
                         .padding(.horizontal, 8)
                         .frame(height: 22)
                         .background(Capsule().fill((atrasado ? Theme.red : Theme.yellow).opacity(0.14)))
                 }
                 Text(e.desc.isEmpty ? e.cat : e.desc)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.mont(15, .semibold)).tracking(-0.3)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text((e.kind == .in ? "+" : "") + Fmt.money(e.v))
-                    .font(.system(size: 17, weight: .bold))
-                    .monospacedDigit()
+                    .font(.mont(17, .bold)).tracking(-0.34)
                     .foregroundStyle(e.kind == .in ? Theme.green : .white)
             }
             .padding(14)
@@ -473,7 +471,7 @@ private struct RecentSection: View {
                     ForEach(Array(itens.enumerated()), id: \.element.id) { i, e in
                         if i == 0 || itens[i - 1].d != e.d {
                             Text(Fmt.day(e.d))
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.mont(12, .semibold)).tracking(-0.24)
                                 .foregroundStyle(Theme.text3)
                                 .textCase(.uppercase)
                                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -61,7 +61,7 @@ struct LaunchDone: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.green)
                 Text("Salvo")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.mont(14, .semibold)).tracking(-0.28)
                     .foregroundStyle(.white)
             }
             .padding(.horizontal, 14)
@@ -103,7 +103,7 @@ struct LaunchDone: View {
     private var texts: some View {
         VStack(spacing: 10) {
             Text(outcome.kind == .out ? "Gasto registrado" : "Entrada registrada")
-                .font(.system(size: 17, weight: .semibold))
+                .font(.mont(17, .semibold)).tracking(-0.34)
                 .foregroundStyle(Theme.text2)
             AmountText(cents: outcome.total, size: 46, color: outcome.kind == .in ? Theme.green : .white)
                 .frame(height: 54)
@@ -111,19 +111,19 @@ struct LaunchDone: View {
             HStack(spacing: 8) {
                 CatIcon(cat: outcome.cat, size: 24)
                 Text(subtitle)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.mont(15, .medium)).tracking(-0.3)
                     .foregroundStyle(Theme.text2)
                     .lineLimit(1)
             }
             .padding(.horizontal, 30)
             if outcome.parcelas > 1 {
                 Text("Em \(outcome.parcelas)x — a primeira entra neste mês")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.mont(13, .medium)).tracking(-0.26)
                     .foregroundStyle(Theme.text3)
             }
             if outcome.fixedId != nil {
                 Label("Vira conta fixa a partir do mês que vem", systemImage: "repeat")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.mont(13, .medium)).tracking(-0.26)
                     .foregroundStyle(Theme.text3)
             }
         }
@@ -144,7 +144,7 @@ struct LaunchDone: View {
                     Image(systemName: "arrow.uturn.backward")
                         .font(.system(size: 15, weight: .bold))
                     Text("Desfazer")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.mont(16, .semibold)).tracking(-0.32)
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)

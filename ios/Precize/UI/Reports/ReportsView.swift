@@ -160,29 +160,28 @@ private struct RptCategoriesSection: View {
             VStack(spacing: 4) {
                 CatIcon(cat: c, size: 30)
                 Text(c)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.mont(13, .semibold)).tracking(-0.26)
                     .foregroundStyle(Theme.text2)
                     .lineLimit(1)
                 Text(Fmt.money(t.v))
-                    .font(.system(size: 18, weight: .bold))
-                    .monospacedDigit()
+                    .font(.mont(18, .bold)).tracking(-0.36)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .contentTransition(.numericText(value: Double(t.v)))
                 Text(rptPercent(t.v, total))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.mont(12, .semibold)).tracking(-0.24)
                     .foregroundStyle(Cats.color(c))
             }
             .transition(.opacity.combined(with: .scale(scale: 0.9)))
         } else {
             VStack(spacing: 4) {
                 Text(kind == .out ? "Total gasto" : "Total recebido")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.mont(13, .semibold)).tracking(-0.26)
                     .foregroundStyle(Theme.text2)
                 AmountText(cents: total, size: 26, color: kind == .in ? Theme.green : .white)
                 Text("\(totals.count) \(totals.count == 1 ? "categoria" : "categorias")")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.mont(12, .medium)).tracking(-0.24)
                     .foregroundStyle(Theme.text3)
             }
             .transition(.opacity.combined(with: .scale(scale: 0.9)))
@@ -222,13 +221,12 @@ private struct RptCategoryRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(item.cat)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.mont(16, .semibold)).tracking(-0.32)
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     Spacer(minLength: 6)
                     Text(Fmt.money(item.v))
-                        .font(.system(size: 15, weight: .semibold))
-                        .monospacedDigit()
+                        .font(.mont(15, .semibold)).tracking(-0.3)
                         .foregroundStyle(.white)
                 }
                 if let limit, limit > 0 {
@@ -241,18 +239,17 @@ private struct RptCategoryRow: View {
                         Text("Limite \(Fmt.money0(limit))")
                             .foregroundStyle(Theme.text3)
                     }
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.mont(12, .medium)).tracking(-0.24)
                 } else {
                     HStack(spacing: 10) {
                         ProgressBar(value: share, color: Cats.color(item.cat), height: 6)
                         Text(rptPercent(item.v, total))
-                            .font(.system(size: 12, weight: .semibold))
-                            .monospacedDigit()
+                            .font(.mont(12, .semibold)).tracking(-0.24)
                             .foregroundStyle(Theme.text2)
                             .frame(width: 40, alignment: .trailing)
                     }
                     Text("\(item.n) \(item.n == 1 ? "lançamento" : "lançamentos")")
-                        .font(.system(size: 12))
+                        .font(.mont(12)).tracking(-0.24)
                         .foregroundStyle(Theme.text3)
                 }
             }
@@ -312,7 +309,7 @@ private struct RptMonthlySection: View {
                     RptLegendDot(color: Theme.red, title: "Saiu")
                     Spacer()
                     Text("Últimos 6 meses")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.mont(12, .medium)).tracking(-0.24)
                         .foregroundStyle(Theme.text3)
                 }
                 chart
@@ -350,7 +347,7 @@ private struct RptMonthlySection: View {
                 AxisValueLabel {
                     if let d = value.as(Double.self) {
                         Text(Fmt.short(Int(d * 100)))
-                            .font(.system(size: 10, weight: .medium))
+                            .font(.mont(10, .medium)).tracking(-0.2)
                             .foregroundStyle(Theme.text3)
                     }
                 }
@@ -359,7 +356,7 @@ private struct RptMonthlySection: View {
         .chartXAxis {
             AxisMarks { _ in
                 AxisValueLabel()
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.mont(12, .semibold))
                     .foregroundStyle(Theme.text2)
             }
         }
@@ -375,7 +372,7 @@ private struct RptLegendDot: View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 8, height: 8)
             Text(title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.mont(13, .semibold)).tracking(-0.26)
                 .foregroundStyle(Theme.text2)
         }
     }
@@ -388,11 +385,10 @@ private struct RptStatTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 12, weight: .medium))
+                .font(.mont(12, .medium)).tracking(-0.24)
                 .foregroundStyle(Theme.text2)
             Text(value)
-                .font(.system(size: 18, weight: .bold))
-                .monospacedDigit()
+                .font(.mont(18, .bold)).tracking(-0.36)
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -410,18 +406,17 @@ private struct RptMonthLine: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(Fmt.monthTitle(row.id))
-                    .font(.system(size: 16, weight: current ? .bold : .semibold))
+                    .font(.mont(16, current ? .bold : .semibold)).tracking(-0.32)
                     .foregroundStyle(.white)
                 Text("Entrou \(Fmt.money0(row.entrou)) · Saiu \(Fmt.money0(row.saiu))")
-                    .font(.system(size: 12))
+                    .font(.mont(12)).tracking(-0.24)
                     .foregroundStyle(Theme.text2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 8)
             Text((row.net > 0 ? "+" : (row.net < 0 ? "−" : "")) + Fmt.money(abs(row.net)))
-                .font(.system(size: 15, weight: .semibold))
-                .monospacedDigit()
+                .font(.mont(15, .semibold)).tracking(-0.3)
                 .foregroundStyle(row.net >= 0 ? Theme.green : Theme.red)
         }
         .padding(.vertical, 13)
@@ -466,7 +461,7 @@ private struct RptCalendarSection: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
                     ForEach(0..<7, id: \.self) { i in
                         Text(weekLetters[i])
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.mont(12, .semibold)).tracking(-0.24)
                             .foregroundStyle(Theme.text3)
                             .frame(maxWidth: .infinity)
                     }
@@ -524,7 +519,7 @@ private struct RptCalendarSection: View {
         let lista = store.live(ym).filter { $0.d == d }
         return VStack(alignment: .leading, spacing: 8) {
             Text(Fmt.day(d))
-                .font(.system(size: 13, weight: .semibold))
+                .font(.mont(13, .semibold)).tracking(-0.26)
                 .foregroundStyle(Theme.text2)
                 .padding(.horizontal, 6)
             if lista.isEmpty {
@@ -563,11 +558,10 @@ private struct RptDayCell: View {
         let vazio = out == 0 && inn == 0
         VStack(spacing: 2) {
             Text("\(day)")
-                .font(.system(size: 14, weight: today ? .bold : .semibold))
+                .font(.mont(14, today ? .bold : .semibold)).tracking(-0.28)
                 .foregroundStyle(today ? Theme.green2 : .white)
             Text(vazio ? " " : (ganhou ? "+" + rptCompact(inn) : rptCompact(out)))
-                .font(.system(size: 9.5, weight: .semibold))
-                .monospacedDigit()
+                .font(.mont(9.5, .semibold)).tracking(-0.19)
                 .foregroundStyle(.white.opacity(0.75))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -625,7 +619,7 @@ private struct RptPaymentsSection: View {
             } else {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Total gasto")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.mont(13, .semibold)).tracking(-0.26)
                         .foregroundStyle(Theme.text2)
                     AmountText(cents: total, size: 34)
                     RptStackedBar(items: its, total: total)
@@ -677,25 +671,23 @@ private struct RptMethodRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(item.id)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.mont(16, .semibold)).tracking(-0.32)
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     Spacer(minLength: 6)
                     Text(Fmt.money(item.v))
-                        .font(.system(size: 15, weight: .semibold))
-                        .monospacedDigit()
+                        .font(.mont(15, .semibold)).tracking(-0.3)
                         .foregroundStyle(.white)
                 }
                 HStack(spacing: 10) {
                     ProgressBar(value: share, color: item.color, height: 6)
                     Text(rptPercent(item.v, total))
-                        .font(.system(size: 12, weight: .semibold))
-                        .monospacedDigit()
+                        .font(.mont(12, .semibold)).tracking(-0.24)
                         .foregroundStyle(Theme.text2)
                         .frame(width: 40, alignment: .trailing)
                 }
                 Text("\(item.n) \(item.n == 1 ? "lançamento" : "lançamentos")")
-                    .font(.system(size: 12))
+                    .font(.mont(12)).tracking(-0.24)
                     .foregroundStyle(Theme.text3)
             }
         }

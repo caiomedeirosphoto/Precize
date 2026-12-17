@@ -76,7 +76,7 @@ struct ProfileView: View {
             } label: {
                 HStack(spacing: 7) {
                     Text(displayName)
-                        .font(.system(size: 26, weight: .bold))
+                        .font(.mont(26, .bold)).tracking(-0.78)
                         .lineLimit(1)
                     Image(systemName: "pencil")
                         .font(.system(size: 14, weight: .semibold))
@@ -88,7 +88,7 @@ struct ProfileView: View {
             .accessibilityLabel("Editar nome")
             if !email.isEmpty {
                 Text(email)
-                    .font(.system(size: 15))
+                    .font(.mont(15)).tracking(-0.3)
                     .foregroundStyle(Theme.text2)
                     .lineLimit(1)
             }
@@ -96,7 +96,7 @@ struct ProfileView: View {
                 Circle().fill(statusColor).frame(width: 7, height: 7)
                 Text(statusShort)
             }
-            .font(.system(size: 12, weight: .semibold))
+            .font(.mont(12, .semibold)).tracking(-0.24)
             .foregroundStyle(Theme.text2)
             .padding(.horizontal, 12)
             .frame(height: 28)
@@ -159,7 +159,7 @@ struct ProfileView: View {
             HStack(spacing: 14) {
                 ProfileIconBox(symbol: "iphone.radiowaves.left.and.right", color: Color(hex: "#FF9F0A"))
                 Toggle("Vibração", isOn: $haptics)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.mont(16, .medium)).tracking(-0.32)
                     .foregroundStyle(.white)
                     .tint(Theme.green)
             }
@@ -212,7 +212,7 @@ struct ProfileView: View {
                 .frame(width: 26, height: 26)
                 .opacity(0.7)
             Text("Precize \(ProfileAboutView.versionText)")
-                .font(.system(size: 12, weight: .medium))
+                .font(.mont(12, .medium)).tracking(-0.24)
                 .foregroundStyle(Theme.text3)
         }
         .padding(.top, 4)
@@ -271,7 +271,7 @@ private struct ProfileGroup<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title.uppercased())
-                .font(.system(size: 12, weight: .semibold))
+                .font(.mont(12, .semibold))
                 .tracking(0.4)
                 .foregroundStyle(Theme.text3)
                 .padding(.leading, 16)
@@ -307,10 +307,10 @@ private struct ProfileSyncRow: View {
             ProfileIconBox(symbol: "arrow.triangle.2.circlepath", color: Theme.greenDeep)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Sincronização")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.mont(16, .medium)).tracking(-0.32)
                     .foregroundStyle(.white)
                 Text(detail)
-                    .font(.system(size: 13))
+                    .font(.mont(13)).tracking(-0.26)
                     .foregroundStyle(detailColor)
                     .lineLimit(2)
             }
@@ -324,7 +324,7 @@ private struct ProfileSyncRow: View {
                         ProgressView().controlSize(.small).tint(.white)
                     } else {
                         Text("Sincronizar")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.mont(14, .semibold)).tracking(-0.28)
                             .foregroundStyle(Theme.green)
                     }
                 }
@@ -376,7 +376,7 @@ private struct ProfileMethodsEditor: View {
                 ForEach(mets, id: \.self) { m in
                     HStack(spacing: 12) {
                         MetIcon(met: m, size: 30)
-                        Text(m).font(.system(size: 16, weight: .medium))
+                        Text(m).font(.mont(16, .medium)).tracking(-0.32)
                     }
                 }
                 .onDelete { idx in
@@ -447,7 +447,7 @@ private struct ProfileTrashView: View {
                         .surface()
                 } else {
                     Text("Toque na seta para trazer um lançamento de volta.")
-                        .font(.system(size: 13))
+                        .font(.mont(13)).tracking(-0.26)
                         .foregroundStyle(Theme.text2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 4)
@@ -510,19 +510,19 @@ private struct ProfileAboutView: View {
                 .frame(height: 220)
                 .padding(.top, 10)
                 Text("Precize")
-                    .font(.system(size: 32, weight: .bold))
+                    .font(.mont(32, .bold)).tracking(-0.96)
                     .foregroundStyle(.white)
                 Text("Versão \(ProfileAboutView.versionText)")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.mont(14, .medium)).tracking(-0.28)
                     .foregroundStyle(Theme.text2)
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Seu dinheiro, claro e no controle.")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.mont(17, .semibold)).tracking(-0.34)
                         .foregroundStyle(.white)
                     Text("Lance o que entra e o que sai em segundos, acompanhe o saldo de verdade, os limites, os cartões e as metas.")
                     Text("Seus dados ficam na sua conta e sincronizam com o Precize na web. Tudo o que você fizer aqui aparece lá, e vice-versa.")
                 }
-                .font(.system(size: 15))
+                .font(.mont(15)).tracking(-0.3)
                 .foregroundStyle(Theme.text2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)

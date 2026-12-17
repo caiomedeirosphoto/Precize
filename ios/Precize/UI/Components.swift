@@ -71,7 +71,7 @@ struct PrimaryButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let symbol { Image(systemName: symbol).font(.system(size: 17, weight: .bold)) }
-                Text(title).font(.system(size: 17, weight: .semibold))
+                Text(title).font(.mont(17, .semibold)).tracking(-0.34)
                     .contentTransition(.interpolate)
             }
             .foregroundStyle(enabled ? Color.black : Theme.text2)
@@ -157,7 +157,7 @@ struct Avatar: View {
     var body: some View {
         Circle()
             .fill(LinearGradient(colors: [Color(hex: "#2B3138"), Color(hex: "#14181C")], startPoint: .top, endPoint: .bottom))
-            .overlay(Text(String(name.prefix(1)).uppercased()).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(Theme.green2))
+            .overlay(Text(String(name.prefix(1)).uppercased()).font(.mont(size * 0.42, .semibold)).tracking(-(size * 0.42) * 0.025).foregroundStyle(Theme.green2))
             .overlay(Circle().strokeBorder(Theme.green.opacity(0.45), lineWidth: 1))
             .frame(width: size, height: size)
     }
@@ -173,15 +173,14 @@ struct AmountText: View {
     var showCents = true
     var body: some View {
         let p = Fmt.parts(cents)
-        HStack(alignment: .firstTextBaseline, spacing: size * 0.08) {
-            Text(p.0).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(color.opacity(0.6))
+        HStack(alignment: .firstTextBaseline, spacing: size * 0.06) {
+            Text(p.0).font(.mont(size * 0.42, .semibold)).tracking(-size * 0.42 * 0.03).foregroundStyle(color.opacity(0.6))
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(p.1).font(.system(size: size, weight: .bold)).tracking(-size * 0.02)
-                if showCents { Text(p.2).font(.system(size: size * 0.5, weight: .semibold)).foregroundStyle(color.opacity(0.6)) }
+                Text(p.1).font(.mont(size, .bold)).tracking(-size * 0.045)
+                if showCents { Text(p.2).font(.mont(size * 0.5, .semibold)).tracking(-size * 0.5 * 0.03).foregroundStyle(color.opacity(0.6)) }
             }
         }
         .foregroundStyle(color)
-        .monospacedDigit()
         .contentTransition(.numericText(value: Double(cents)))
         .lineLimit(1)
         .minimumScaleFactor(0.5)
@@ -194,8 +193,7 @@ struct EntryAmount: View {
     var size: CGFloat = 16
     var body: some View {
         Text((e.kind == .in ? "+" : "−") + Fmt.money(e.v))
-            .font(.system(size: size, weight: .semibold))
-            .monospacedDigit()
+            .font(.mont(size, .semibold)).tracking(-(size) * 0.025)
             .foregroundStyle(e.kind == .in ? Theme.green : .white)
             .opacity(e.paid ? 1 : 0.55)
     }
@@ -213,19 +211,19 @@ struct EntryRow: View {
             CatIcon(cat: e.cat, size: 42)
             VStack(alignment: .leading, spacing: 3) {
                 Text(e.desc.isEmpty ? e.cat : e.desc)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.mont(16, .semibold)).tracking(-0.32)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 HStack(spacing: 5) {
                     Text(showDate ? Fmt.dayShort(e.d) : e.cat)
                     if !e.met.isEmpty { Text("·"); Text(e.met) }
                     if let n = e.parcelaN, let t = e.parcelaT {
-                        Text("\(n)/\(t)").font(.system(size: 11, weight: .bold))
+                        Text("\(n)/\(t)").font(.mont(11, .bold)).tracking(-0.22)
                             .padding(.horizontal, 5).padding(.vertical, 1)
                             .background(Capsule().fill(Theme.s3))
                     }
                 }
-                .font(.system(size: 13))
+                .font(.mont(13)).tracking(-0.26)
                 .foregroundStyle(Theme.text2)
                 .lineLimit(1)
             }
@@ -234,7 +232,7 @@ struct EntryRow: View {
                 EntryAmount(e: e)
                 if !e.paid {
                     Text(e.kind == .in ? "A receber" : "A pagar")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.mont(11, .semibold)).tracking(-0.22)
                         .foregroundStyle(Theme.yellow)
                 }
             }
@@ -251,7 +249,7 @@ struct SectionHeader: View {
     var onAction: (() -> Void)? = nil
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
+            Text(title).font(.mont(20, .bold)).tracking(-0.6).foregroundStyle(.white)
             Spacer()
             if let action, let onAction {
                 Button(action: onAction) {
@@ -259,7 +257,7 @@ struct SectionHeader: View {
                         Text(action)
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold))
                     }
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.mont(15, .semibold)).tracking(-0.3)
                     .foregroundStyle(Theme.green)
                 }
                 .buttonStyle(.press)
@@ -299,9 +297,9 @@ struct SettingRow: View {
             RoundedRectangle(cornerRadius: 9, style: .continuous).fill(color)
                 .overlay(Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white))
                 .frame(width: 32, height: 32)
-            Text(title).font(.system(size: 16, weight: .medium)).foregroundStyle(destructive ? Theme.red : .white)
+            Text(title).font(.mont(16, .medium)).tracking(-0.32).foregroundStyle(destructive ? Theme.red : .white)
             Spacer(minLength: 6)
-            if let value { Text(value).font(.system(size: 15)).foregroundStyle(Theme.text2).lineLimit(1) }
+            if let value { Text(value).font(.mont(15)).tracking(-0.3).foregroundStyle(Theme.text2).lineLimit(1) }
             if chevron { Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text3) }
         }
         .frame(minHeight: 54)
@@ -327,7 +325,7 @@ struct SegmentedPill<T: Hashable>: View {
                     withAnimation(Theme.snappy) { selection = value }
                 } label: {
                     Text(label)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.mont(14, .semibold)).tracking(-0.28)
                         .foregroundStyle(on ? Color.black : Theme.text2)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
@@ -358,7 +356,7 @@ struct Chip: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let symbol { Image(systemName: symbol).font(.system(size: 12, weight: .bold)) }
-                Text(text).font(.system(size: 14, weight: .semibold)).lineLimit(1)
+                Text(text).font(.mont(14, .semibold)).tracking(-0.28).lineLimit(1)
             }
             .foregroundStyle(selected ? Color.black : .white)
             .padding(.horizontal, 14)
@@ -434,9 +432,9 @@ struct EmptyState: View {
                 .foregroundStyle(Theme.green)
                 .frame(width: 64, height: 64)
                 .tonal(Circle(), Theme.green)
-            Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+            Text(title).font(.mont(17, .semibold)).tracking(-0.34).foregroundStyle(.white)
             if !message.isEmpty {
-                Text(message).font(.system(size: 14)).foregroundStyle(Theme.text2).multilineTextAlignment(.center)
+                Text(message).font(.mont(14)).tracking(-0.28).foregroundStyle(Theme.text2).multilineTextAlignment(.center)
             }
         }
         .frame(maxWidth: .infinity)
@@ -521,7 +519,7 @@ struct MonthSwitcher: View {
             }
             .buttonStyle(.plain)
             Text(Fmt.monthTitle(ym))
-                .font(.system(size: 16, weight: .semibold))
+                .font(.mont(16, .semibold)).tracking(-0.32)
                 .frame(minWidth: 120)
                 .contentTransition(.numericText())
             Button { withAnimation(Theme.snappy) { ym = Clock.ymAdd(ym, 1) } } label: {
@@ -558,11 +556,11 @@ struct TotalsStrip: View {
 
     private func cell(_ label: String, _ value: String, _ color: Color, _ sub: String?) -> some View {
         VStack(spacing: 4) {
-            Text(label).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.text2)
-            Text(value).font(.system(size: 16, weight: .bold)).monospacedDigit().foregroundStyle(color)
+            Text(label).font(.mont(12, .medium)).tracking(-0.24).foregroundStyle(Theme.text2)
+            Text(value).font(.mont(16, .bold)).tracking(-0.32).foregroundStyle(color)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
-            Text(sub ?? " ").font(.system(size: 10.5, weight: .medium)).foregroundStyle(Theme.text3).lineLimit(1).minimumScaleFactor(0.7)
+            Text(sub ?? " ").font(.mont(10.5, .medium)).tracking(-0.21).foregroundStyle(Theme.text3).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 4)
@@ -587,7 +585,7 @@ struct GlassField: View {
             .textInputAutocapitalization(keyboard == .emailAddress ? .never : .sentences)
             .autocorrectionDisabled(keyboard == .emailAddress)
             .foregroundStyle(.white)
-            .font(.system(size: 17))
+            .font(.mont(17)).tracking(-0.34)
         }
         .padding(.horizontal, 18)
         .frame(height: 56)

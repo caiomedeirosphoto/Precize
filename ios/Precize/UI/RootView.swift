@@ -156,7 +156,7 @@ struct ToastView: View {
                         .foregroundStyle(t.tint)
                         .symbolEffect(.bounce, value: t.id)
                     Text(t.text)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.mont(15, .semibold)).tracking(-0.3)
                         .foregroundStyle(.white)
                         .lineLimit(2)
                     if let action = t.action {
@@ -166,7 +166,7 @@ struct ToastView: View {
                             nav.hideToast()
                         } label: {
                             Text(t.actionLabel)
-                                .font(.system(size: 14, weight: .bold))
+                                .font(.mont(14, .bold)).tracking(-0.28)
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, 12)
                                 .frame(height: 30)
