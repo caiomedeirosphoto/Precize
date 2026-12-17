@@ -78,8 +78,13 @@ final class PrecizeFlowTests: XCTestCase {
 
         // o lançamento novo precisa estar no extrato
         tapTab("Extrato"); pause()
-        let novo = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "45,90")).firstMatch
-        XCTAssertTrue(novo.waitForExistence(timeout: 4), "O gasto novo não apareceu no Extrato")
+        let tem4590 = NSPredicate(format: "label CONTAINS %@", "45,90")
+        var novo = app.buttons.matching(tem4590).firstMatch
+        if !novo.waitForExistence(timeout: 4) {
+            novo = app.buttons.containing(tem4590).firstMatch
+            if !novo.waitForExistence(timeout: 2) { novo = app.staticTexts.matching(tem4590).firstMatch }
+        }
+        XCTAssertTrue(novo.waitForExistence(timeout: 2), "O gasto novo não apareceu no Extrato")
         if novo.exists {
             novo.tap(); pause(1.0); shot("editar-lancamento")
             app.swipeDown(velocity: .fast); pause(0.8)

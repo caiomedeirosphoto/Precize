@@ -45,7 +45,7 @@ struct LaunchDone: View {
             withAnimation(.easeOut(duration: 0.9)) { ripple = true }
             withAnimation(Theme.spring.delay(0.18)) { showText = true }
             try? await Task.sleep(for: .milliseconds(1650))
-            if !touched && !Demo.isOn { onClose() }
+            if !touched && !(Demo.isOn && Demo.screen == "registrado") { onClose() }
         }
     }
 

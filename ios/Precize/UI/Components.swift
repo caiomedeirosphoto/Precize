@@ -322,7 +322,8 @@ struct SegmentedPill<T: Hashable>: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(on ? Color.black : Theme.text2)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, options.count > 3 ? 7 : 10)
                         .frame(maxWidth: .infinity)
                         .frame(height: height - 8)
                         .background {

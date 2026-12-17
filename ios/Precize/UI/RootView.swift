@@ -96,7 +96,7 @@ enum DemoDirector {
         case "extrato": nav.tab = .extrato
         case "entry":
             nav.tab = .extrato
-            try? await Task.sleep(nanoseconds: 500_000_000)
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
             nav.editing = store.recentes(3).first
         case "relatorios", "rel-mes", "rel-cal", "rel-pag": nav.tab = .relatorios
         case "planejar": nav.tab = .planejar; nav.planSection = .limites
@@ -165,7 +165,7 @@ struct ToastView: View {
                 .padding(.leading, 16)
                 .padding(.trailing, t.action == nil ? 18 : 7)
                 .frame(minHeight: 46)
-                .glassCapsule()
+                .glassCapsule(tint: Color.black.opacity(0.42))
                 .padding(.horizontal, 16)
                 .offset(y: min(0, drag))
                 .gesture(

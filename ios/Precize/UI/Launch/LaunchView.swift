@@ -362,7 +362,7 @@ struct LaunchView: View {
         didSetup = true
         let mets = store.config.metodos
         if !mets.contains(draft.met), let first = mets.first { draft.met = first }
-        guard Demo.isOn else { return }
+        guard Demo.isOn, ["lancar", "lancar2", "cats", "detalhes", "registrado"].contains(Demo.screen) else { return }
         draft.cents = 3890
         draft.desc = "Almoço"
         switch Demo.screen {

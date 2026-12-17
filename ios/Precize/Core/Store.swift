@@ -63,7 +63,7 @@ final class Store {
     func bootstrap() async {
         if demo {
             Demo.fill(self)
-            session = Session(uid: "demo", email: "voce@precize.app", refreshToken: "")
+            session = Session(uid: "demo", email: "alex@precize.app", refreshToken: "")
             ready = true
             return
         }

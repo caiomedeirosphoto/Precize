@@ -20,6 +20,16 @@ struct HomeView: View {
                     .padding(.bottom, 28)
                 }
                 .scrollIndicators(.hidden)
+                .mask {
+                    // o conteúdo some suavemente sob a barra de status em vez de bater no relógio
+                    VStack(spacing: 0) {
+                        LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .clear, location: 0.55), .init(color: .black, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 56)
+                        Color.black
+                    }
+                    .ignoresSafeArea()
+                }
                 .refreshable { await store.pull() }
                 .onAppear {
                     if Demo.isOn && Demo.screen == "home2" {
