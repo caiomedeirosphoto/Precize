@@ -136,6 +136,7 @@ struct ProfileView: View {
                            value: "\(store.config.cats(.out).count)")
             }
             .buttonStyle(ProfileRowStyle())
+            .accessibilityIdentifier("perfil-cats-out")
             ProfileDivider()
             NavigationLink {
                 CategoryEditor(kind: .in).onAppear { expand() }

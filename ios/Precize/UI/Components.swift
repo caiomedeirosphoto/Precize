@@ -280,6 +280,7 @@ struct EntryAmount: View {
 // MARK: - Linhas e grupos
 
 struct EntryRow: View {
+    @Environment(\.onGlassSheet) private var onGlass
     let e: Entry
     var showDate = false
     var cards: [Card] = []
@@ -298,7 +299,7 @@ struct EntryRow: View {
                     if let n = e.parcelaN, let t = e.parcelaT {
                         Text("\(n)/\(t)").font(.app(11, .bold))
                             .padding(.horizontal, 5).padding(.vertical, 1)
-                            .background(Capsule().fill(Theme.s3))
+                            .background(Capsule().fill(onGlass ? Color.white.opacity(0.1) : Theme.s3))
                     }
                 }
                 .font(.app(13))

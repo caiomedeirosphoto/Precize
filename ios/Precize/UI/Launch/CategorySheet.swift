@@ -324,7 +324,7 @@ struct CategoryEditor: View {
                             Button { startRename(c) } label: {
                                 Label("Renomear", systemImage: "pencil")
                             }
-                            .tint(Color(white: 0.32))
+                            .tint(.gray)
                         }
                         .contextMenu {
                             Button { startRename(c) } label: {

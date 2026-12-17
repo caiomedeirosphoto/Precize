@@ -9,6 +9,7 @@ struct DetailsSheet: View {
     @Bindable var draft: LaunchDraft
 
     @State private var showCalendar = false
+    @State private var cancelado = false
     /// Como estava ao abrir: o X desfaz o que mudou aqui; o ✓ (ou arrastar para baixo) mantém
     @State private var snapshot: DetailsSnapshot
     @FocusState private var obsFocused: Bool
@@ -86,11 +87,13 @@ struct DetailsSheet: View {
         .sensoryFeedback(.selection, trigger: draft.parcelas)
         .sensoryFeedback(.selection, trigger: draft.d)
         .sensoryFeedback(.selection, trigger: draft.repetir)
+        // desfaz só depois que a folha saiu: sem rajada de vibrações nem campos pulando na saída
+        .onDisappear { if cancelado { snapshot.restore(into: draft) } }
     }
 
     private func cancel() {
         obsFocused = false
-        snapshot.restore(into: draft)
+        cancelado = true
         dismiss()
     }
 

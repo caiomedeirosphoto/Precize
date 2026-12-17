@@ -567,6 +567,8 @@ private struct PlanCatChoice: View {
 }
 
 private struct PlanBudgetSheet: View {
+    @State private var inicial: String?
+    private var assinatura: String { "\(cat ?? "")|\(valor)" }
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.dismiss) private var dismiss
@@ -608,6 +610,9 @@ private struct PlanBudgetSheet: View {
         // folha nativa de vidro: abre na metade e sobe para a tela toda
         .presentationDetents([.medium, .tall])
         .presentationDragIndicator(.visible)
+        // com algo digitado, um toque fora não descarta: fecha só pelo X ou pelo ✓
+        .interactiveDismissDisabled(inicial != nil && assinatura != inicial)
+        .onAppear { if inicial == nil { inicial = assinatura } }
     }
 
     @ViewBuilder
@@ -675,6 +680,7 @@ private struct PlanCardsSection: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Binding var sheet: PlanSheet?
+    @State private var apagando: Card?
 
     var body: some View {
         let cards = store.config.cartoes
@@ -695,8 +701,13 @@ private struct PlanCardsSection: View {
                     .contextMenu {
                         Button { sheet = .card(card) } label: { Label("Editar cartão", systemImage: "pencil") }
                         Button(role: .destructive) {
-                            planRemoveCard(card, store: store, nav: nav)
+                            apagando = card
                         } label: { Label("Apagar cartão", systemImage: "trash") }
+                    }
+                    .confirmDialog("Apagar este cartão?",
+                                   isPresented: Binding(get: { apagando?.id == card.id }, set: { if !$0 { apagando = nil } }),
+                                   message: "Os lançamentos continuam no extrato.") {
+                        planRemoveCard(card, store: store, nav: nav)
                     }
                 }
             }
@@ -806,6 +817,8 @@ private struct PlanCardChip: View {
 }
 
 private struct PlanCardSheet: View {
+    @State private var inicial: String?
+    private var assinatura: String { "\(nome)|\(cor)|\(limite)|\(fech)|\(venc)" }
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.dismiss) private var dismiss
@@ -879,6 +892,9 @@ private struct PlanCardSheet: View {
         // vidro: abre mostrando o cartão e os campos principais, sobe para a tela toda
         .presentationDetents([.fraction(0.78), .tall])
         .presentationDragIndicator(.visible)
+        // com algo digitado, um toque fora não descarta: fecha só pelo X ou pelo ✓
+        .interactiveDismissDisabled(inicial != nil && assinatura != inicial)
+        .onAppear { if inicial == nil { inicial = assinatura } }
     }
 
     private var preview: Card {
@@ -1096,6 +1112,8 @@ private struct PlanFixedStatus: View {
 }
 
 private struct PlanFixedSheet: View {
+    @State private var inicial: String?
+    private var assinatura: String { "\(kind)|\(nome)|\(valor)|\(dia)|\(cat)|\(varia)" }
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.dismiss) private var dismiss
@@ -1179,6 +1197,9 @@ private struct PlanFixedSheet: View {
         }
         .presentationDetents([.medium, .tall])
         .presentationDragIndicator(.visible)
+        // com algo digitado, um toque fora não descarta: fecha só pelo X ou pelo ✓
+        .interactiveDismissDisabled(inicial != nil && assinatura != inicial)
+        .onAppear { if inicial == nil { inicial = assinatura } }
     }
 
     private var cats: [String] {
@@ -1225,6 +1246,7 @@ private struct PlanGoalsSection: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Binding var sheet: PlanSheet?
+    @State private var apagando: Goal?
 
     var body: some View {
         let metas = store.config.metas
@@ -1242,8 +1264,13 @@ private struct PlanGoalsSection: View {
                             Button { sheet = .deposit(g) } label: { Label("Guardar dinheiro", systemImage: "plus.circle") }
                             Button { sheet = .goal(g) } label: { Label("Editar meta", systemImage: "pencil") }
                             Button(role: .destructive) {
-                                planRemoveGoal(g, store: store, nav: nav)
+                                apagando = g
                             } label: { Label("Apagar meta", systemImage: "trash") }
+                        }
+                        .confirmDialog("Apagar esta meta?",
+                                       isPresented: Binding(get: { apagando?.id == g.id }, set: { if !$0 { apagando = nil } }),
+                                       message: "Dá para desfazer logo em seguida.") {
+                            planRemoveGoal(g, store: store, nav: nav)
                         }
                 }
             }
@@ -1365,6 +1392,8 @@ private struct PlanPillButton: View {
 }
 
 private struct PlanGoalSheet: View {
+    @State private var inicial: String?
+    private var assinatura: String { "\(nome)|\(alvo)|\(guardado)|\(temPrazo)|\(prazo.timeIntervalSince1970)" }
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.dismiss) private var dismiss
@@ -1427,6 +1456,9 @@ private struct PlanGoalSheet: View {
         }
         .presentationDetents([.medium, .tall])
         .presentationDragIndicator(.visible)
+        // com algo digitado, um toque fora não descarta: fecha só pelo X ou pelo ✓
+        .interactiveDismissDisabled(inicial != nil && assinatura != inicial)
+        .onAppear { if inicial == nil { inicial = assinatura } }
     }
 
     private var prazoString: String { temPrazo ? String(Clock.ymd(prazo).prefix(7)) : "" }
@@ -1473,6 +1505,8 @@ private struct PlanGoalSheet: View {
 }
 
 private struct PlanDepositSheet: View {
+    @State private var inicial: String?
+    private var assinatura: String { salvo == nil ? valor : "" }
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.dismiss) private var dismiss
@@ -1547,6 +1581,9 @@ private struct PlanDepositSheet: View {
         }
         .presentationDetents([.medium, .tall])
         .presentationDragIndicator(.visible)
+        // com algo digitado, um toque fora não descarta: fecha só pelo X ou pelo ✓
+        .interactiveDismissDisabled(inicial != nil && assinatura != inicial)
+        .onAppear { if inicial == nil { inicial = assinatura } }
         .sensoryFeedback(.success, trigger: sucesso)
     }
 
