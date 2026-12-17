@@ -180,9 +180,12 @@ struct LaunchView: View {
 
     private func emblem(_ size: CGFloat) -> some View {
         ZStack {
-            Particles(count: 24, spread: size * 0.95)
-                .frame(width: size * 2.6, height: size * 1.5)
-            EmblemView(size: size * 0.82, pulse: bump)
+            // some enquanto a tela de "registrado" aparece: nada animando escondido (bateria)
+            if outcome == nil {
+                Particles(count: 24, spread: size * 0.95)
+                    .frame(width: size * 2.6, height: size * 1.5)
+                EmblemView(size: size * 0.82, pulse: bump)
+            }
         }
         .frame(height: size)
         .frame(maxWidth: .infinity)

@@ -55,6 +55,9 @@ final class Store {
     @ObservationIgnored private var epoch = 0
     @ObservationIgnored private var writes = 0
     @ObservationIgnored private var pushTask: Task<Void, Never>?
+    /// sincronização do nome: uma por vez (pediram outra no meio: roda de novo no fim)
+    @ObservationIgnored private var nameTask: Task<Void, Never>?
+    @ObservationIgnored private var nameAgain = false
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var pulling = false
     @ObservationIgnored private var pushing = false
@@ -106,35 +109,67 @@ final class Store {
         if let n = d.string(forKey: "perfil.nome.\(uid)") {
             accountName = n
         } else if let antigo = d.string(forKey: "perfil.nome"), !antigo.isEmpty {
-            // nome escolhido na versão anterior (só no aparelho): passa a valer para a conta
+            // nome escolhido na versão anterior (só no aparelho): vale só se a conta ainda não tiver nome
             accountName = antigo
             d.set(antigo, forKey: "perfil.nome.\(uid)")
-            d.set(true, forKey: "perfil.nome.pendente.\(uid)")
+            d.set(true, forKey: "perfil.nome.migrar.\(uid)")
             d.removeObject(forKey: "perfil.nome")
         } else {
             accountName = ""
         }
     }
 
-    /// Envia o nome mudado aqui ou traz o nome mudado na web
+    /// Envia o nome mudado aqui ou traz o nome mudado na web (uma sincronização por vez)
     func syncName() async {
+        guard !demo, session != nil else { return }
+        if let t = nameTask { nameAgain = true; await t.value; return }
+        let t = Task { @MainActor in
+            repeat {
+                nameAgain = false
+                await syncNameOnce()
+            } while nameAgain
+            nameTask = nil
+        }
+        nameTask = t
+        await t.value
+    }
+
+    private func syncNameOnce() async {
         guard !demo, let uid = session?.uid else { return }
         let d = UserDefaults.standard
-        let pendente = "perfil.nome.pendente.\(uid)"
+        let kPend = "perfil.nome.pendente.\(uid)"
+        let kBase = "perfil.nome.base.\(uid)"   // último nome igual nos dois lados
+        let kMigr = "perfil.nome.migrar.\(uid)"
+        func adopt(_ remoto: String) {
+            accountName = remoto
+            d.set(remoto, forKey: "perfil.nome.\(uid)")
+            d.set(remoto, forKey: kBase)
+            d.set(false, forKey: kPend)
+        }
         do {
-            if d.bool(forKey: pendente) {
+            let remoto = try await AuthClient.shared.lookupName()
+            guard session?.uid == uid else { return }
+            if d.bool(forKey: kMigr) {
+                d.removeObject(forKey: kMigr)
+                // a conta já tem nome (da web): ele vale; senão, leva o nome antigo do aparelho
+                if !remoto.isEmpty || accountName.isEmpty { adopt(remoto); return }
+                d.set(true, forKey: kPend)
+            }
+            if d.bool(forKey: kPend) {
+                // mudaram na web depois da última sincronização: o da web é o mais novo
+                if let base = d.string(forKey: kBase), remoto != base { adopt(remoto); return }
                 let enviado = accountName
-                try await AuthClient.shared.updateName(enviado)
+                if enviado != remoto { try await AuthClient.shared.updateName(enviado) }
                 guard session?.uid == uid else { return }
-                if accountName == enviado { d.set(false, forKey: pendente) }
+                d.set(enviado, forKey: kBase)
+                if accountName == enviado { d.set(false, forKey: kPend) } else { nameAgain = true }
+            } else if remoto != accountName {
+                adopt(remoto)
             } else {
-                let remoto = try await AuthClient.shared.lookupName()
-                guard session?.uid == uid, !d.bool(forKey: pendente), remoto != accountName else { return }
-                accountName = remoto
-                d.set(remoto, forKey: "perfil.nome.\(uid)")
+                d.set(remoto, forKey: kBase)
             }
         } catch {
-            // sem internet: tenta de novo na próxima abertura
+            // sem internet: tenta de novo ao voltar para o app
         }
     }
 

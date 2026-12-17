@@ -93,7 +93,7 @@ struct MainTabs: View {
         }
         .overlay(alignment: .top) { ToastView() }
         .onChange(of: phase) { _, p in
-            if p == .active { Task { await store.pull() } }
+            if p == .active { Task { await store.pull() }; Task { await store.syncName() } }
             if p == .background { store.flushNow() }
         }
         .task {

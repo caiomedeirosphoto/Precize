@@ -57,6 +57,7 @@ struct StatementView: View {
             closeSearch()
         } else {
             withAnimation(reduceMotion ? Animation.easeOut(duration: 0.2) : Theme.spring) { searching = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { searchFocus = true }
         }
     }
 
@@ -114,7 +115,6 @@ struct StatementView: View {
             }
             .buttonStyle(.press)
         }
-        .onAppear { searchFocus = true }
     }
 
     private var filterMenu: some View {

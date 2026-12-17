@@ -632,6 +632,7 @@ struct ConfirmDialog: ViewModifier {
                             .accessibilityHidden(true)
                         card
                             .transition(.scale(scale: 0.88).combined(with: .opacity))
+                            .accessibilityAction(.escape) { isPresented = false }
                     }
                 }
                 .animation(.spring(response: 0.34, dampingFraction: 0.84), value: isPresented)
