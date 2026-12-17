@@ -418,26 +418,28 @@ private struct KindSwitch: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        // o vidro fica embaixo; os textos vêm por cima (sempre brancos e legíveis)
         GlassEffectContainer(spacing: 8) {
-            ZStack(alignment: .leading) {
-                // um só destaque de vidro que desliza (vermelho na saída, verde na entrada)
-                Capsule()
-                    .fill(Color.clear)
-                    .glass(Capsule(), tint: (kind == .out ? Theme.outSoft : Theme.inSoft).opacity(0.55), interactive: true)
-                    .frame(width: 116, height: 36)
-                    .offset(x: kind == .out ? 0 : 116)
-                    .allowsHitTesting(false)
-                HStack(spacing: 0) {
-                    option(.out, "Saída", Theme.outSoft)
-                    option(.in, "Entrada", Theme.inSoft)
-                }
-            }
-            .padding(4)
-            .background(
-                Capsule().fill(Color.white.opacity(0.07))
-                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.6))
-            )
+            // um só destaque de vidro que desliza (vermelho na saída, verde na entrada)
+            Capsule()
+                .fill(Color.clear)
+                .glass(Capsule(), tint: (kind == .out ? Theme.outSoft : Theme.inSoft).opacity(0.55))
+                .frame(width: 116, height: 36)
+                .offset(x: kind == .out ? 0 : 116)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .allowsHitTesting(false)
         }
+        .overlay {
+            HStack(spacing: 0) {
+                option(.out, "Saída", Theme.outSoft)
+                option(.in, "Entrada", Theme.inSoft)
+            }
+        }
+        .padding(4)
+        .background(
+            Capsule().fill(Color.white.opacity(0.07))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.6))
+        )
         .frame(width: 240)
     }
 

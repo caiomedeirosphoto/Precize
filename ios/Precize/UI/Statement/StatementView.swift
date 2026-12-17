@@ -34,10 +34,6 @@ struct StatementView: View {
                     filterPicker
                     pendingSummary
                     listContent
-                    // espaço para o campo de busca que fica sobre o teclado
-                    if searching {
-                        Color.clear.frame(height: 64)
-                    }
                 }
                 .padding(.horizontal, Theme.pad)
                 .padding(.bottom, 24)
@@ -51,11 +47,11 @@ struct StatementView: View {
             .topFade()
             .background(ScreenBackground())
             .swipeContainer()
-            // busca embaixo, colada no teclado (como Mail/Música no iOS 26): a barra de abas sai de cena
-            .overlay(alignment: .bottom) {
+            // busca embaixo, presa ao teclado pelo próprio sistema (área segura de baixo), como Mail/Música
+            // no iOS 26; a barra de abas sai de cena e libera o espaço
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 if searching {
                     bottomSearchBar
-                        .ignoresSafeArea(.container, edges: .bottom)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -103,7 +99,6 @@ struct StatementView: View {
             searching = true
             nav.searchActive = true
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { searchFocus = true }
     }
 
     /// Fecha o campo; com `clear` (botão ✕) apaga o texto, senão o filtro da busca continua valendo
@@ -134,7 +129,12 @@ struct StatementView: View {
                         .focused($searchFocus)
                         .submitLabel(.search)
                         .autocorrectionDisabled()
-                        .onSubmit { searchFocus = false }
+                        // tecla Buscar: fecha o teclado e o campo; o filtro continua valendo
+                        .onSubmit { endSearch(clear: false) }
+                        // foco quando o campo já está na tela (não antes de ele existir)
+                        .onAppear {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { if searching { searchFocus = true } }
+                        }
                         .accessibilityLabel("Buscar lançamentos")
                     if !query.isEmpty {
                         Button {

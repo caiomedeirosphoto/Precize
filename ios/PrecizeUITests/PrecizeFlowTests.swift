@@ -104,6 +104,9 @@ final class PrecizeFlowTests: XCTestCase {
             busca.tap(); pause(0.8)
             app.typeText("merc"); pause(0.8); shot("busca")
             app.typeText("\n"); pause(0.9); shot("busca-aplicada")
+            // a barra de abas precisa voltar quando o teclado desce
+            let inicio = app.buttons["tab-Início"].firstMatch
+            XCTAssertTrue(inicio.waitForExistence(timeout: 6), "A barra de abas não voltou depois da busca")
         }
 
         // perfil
