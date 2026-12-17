@@ -196,9 +196,10 @@ struct NeutralIcon: View {
     var size: CGFloat = 40
     var tint: Color = .white
     var filled = false
+    @Environment(\.onGlassSheet) private var onGlass
     var body: some View {
         Circle()
-            .fill(filled ? Color.white : Theme.iconBg)
+            .fill(filled ? Color.white : (onGlass ? Color.white.opacity(0.1) : Theme.iconBg))
             .overlay(Circle().strokeBorder(Color.white.opacity(filled ? 0 : 0.07), lineWidth: 0.6))
             .overlay(
                 Image(systemName: Cats.outline(symbol))
@@ -347,17 +348,18 @@ struct SectionHeader: View {
 /// Grupo de linhas no estilo Ajustes, com divisórias
 struct RowGroup<Content: View>: View {
     @ViewBuilder let content: Content
+    @Environment(\.onGlassSheet) private var onGlass
     var body: some View {
-        VStack(spacing: 0) { content }
-            .padding(.horizontal, 16)
-            .surface()
+        let group = VStack(spacing: 0) { content }.padding(.horizontal, 16)
+        if onGlass { group.sheetSurface() } else { group.surface() }
     }
 }
 
 struct Divider2: View {
     var inset: CGFloat = 56
+    @Environment(\.onGlassSheet) private var onGlass
     var body: some View {
-        Rectangle().fill(Theme.line).frame(height: 0.6).padding(.leading, inset)
+        Rectangle().fill(onGlass ? Color.white.opacity(0.09) : Theme.line).frame(height: 0.6).padding(.leading, inset)
     }
 }
 
@@ -390,6 +392,7 @@ struct SegmentedPill<T: Hashable>: View {
     @Binding var selection: T
     var height: CGFloat = 40
     @Namespace private var ns
+    @Environment(\.onGlassSheet) private var onGlass
 
     var body: some View {
         HStack(spacing: 2) {
@@ -416,7 +419,10 @@ struct SegmentedPill<T: Hashable>: View {
             }
         }
         .padding(4)
-        .surfacePill(fill: Theme.s2)
+        .background(
+            Capsule().fill(onGlass ? Color.white.opacity(0.08) : Theme.s2)
+                .overlay(Capsule().strokeBorder(onGlass ? Color.white.opacity(0.07) : Theme.line, lineWidth: 0.6))
+        )
         .sensoryFeedback(.selection, trigger: selection)
     }
 }
@@ -427,6 +433,7 @@ struct Chip: View {
     var selected = false
     var color: Color = .white
     let action: () -> Void
+    @Environment(\.onGlassSheet) private var onGlass
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
@@ -436,7 +443,7 @@ struct Chip: View {
             .foregroundStyle(selected ? Color.black : .white)
             .padding(.horizontal, 14)
             .frame(height: 36)
-            .background(Capsule().fill(selected ? AnyShapeStyle(color) : AnyShapeStyle(Theme.s2)))
+            .background(Capsule().fill(selected ? AnyShapeStyle(color) : AnyShapeStyle(onGlass ? Color.white.opacity(0.08) : Theme.s2)))
             .overlay(Capsule().strokeBorder(selected ? Color.clear : Theme.line, lineWidth: 0.8))
             .contentShape(Capsule())
         }
@@ -713,4 +720,26 @@ extension View {
         }
         .sensoryFeedback(.warning, trigger: isPresented.wrappedValue) { _, novo in novo && destructive }
     }
+}
+
+// MARK: - Folhas de vidro
+
+/// Diz aos componentes comuns que estão dentro de uma folha de vidro do sistema:
+/// grupos, ícones, segmentados e chips trocam o cinza opaco por branco translúcido.
+private struct OnGlassSheetKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    var onGlassSheet: Bool {
+        get { self[OnGlassSheetKey.self] }
+        set { self[OnGlassSheetKey.self] = newValue }
+    }
+}
+extension View {
+    /// Marca o conteúdo de uma folha de vidro (use na raiz de cada .sheet)
+    func glassSheetContent() -> some View { environment(\.onGlassSheet, true) }
+}
+
+extension PresentationDetent {
+    /// Altura "alta" das folhas: quase a tela toda, mas ainda flutuando.
+    /// Na altura .large o sistema troca o vidro por fundo cinza opaco; aqui ele continua Liquid Glass.
+    static let tall: PresentationDetent = .fraction(0.92)
 }

@@ -3,6 +3,8 @@ import UniformTypeIdentifiers
 
 // MARK: - Perfil
 
+/// Perfil em folha nativa de vidro líquido: abre um pouco acima da metade (cabeçalho e conta à vista)
+/// e sobe para a tela toda ao rolar ou ao entrar numa tela interna.
 struct ProfileView: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
@@ -11,13 +13,17 @@ struct ProfileView: View {
     @State private var editingName = false
     @State private var nameDraft = ""
     @State private var confirmSignOut = false
+    @State private var detent: PresentationDetent = ProfileView.compact
+
+    /// Altura inicial: mostra o cabeçalho inteiro e o grupo Conta, deixando o vidro aparecer
+    static let compact: PresentationDetent = .fraction(0.64)
 
     init() {}
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: 22) {
                     header
                     contaGroup
                     financasGroup
@@ -27,6 +33,7 @@ struct ProfileView: View {
                     footer
                 }
                 .padding(.horizontal, Theme.pad)
+                .padding(.top, 4)
                 .padding(.bottom, 36)
             }
             .scrollIndicators(.hidden)
@@ -34,10 +41,8 @@ struct ProfileView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(.system(size: 15, weight: .semibold))
-                    }
-                    .accessibilityLabel("Fechar")
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("Fechar")
                 }
             }
             .alert("Como quer ser chamado?", isPresented: $editingName) {
@@ -49,9 +54,9 @@ struct ProfileView: View {
                 Text("Aparece no Início e também no Precize da web.")
             }
         }
-        .confirmDialog("Sair da conta?", isPresented: $confirmSignOut,
-                       message: "Seus dados continuam na nuvem. É só entrar de novo.",
-                       confirmTitle: "Sair", symbol: "rectangle.portrait.and.arrow.right") { signOut() }
+        // folha nativa de vidro (sem fundo próprio): segue o ajuste de transparência do sistema
+        .presentationDetents([ProfileView.compact, .tall], selection: $detent)
+        .presentationDragIndicator(.visible)
         .tint(Theme.green)
     }
 
@@ -61,17 +66,15 @@ struct ProfileView: View {
     private var displayName: String { Profile.full(store.accountName) }
 
     private var header: some View {
-        VStack(spacing: 10) {
-            Avatar(name: Profile.initial(store.accountName, email: email), size: 92)
+        VStack(spacing: 8) {
+            Avatar(name: Profile.initial(store.accountName, email: email), size: 84)
                 .contentTransition(.opacity)
-                .padding(.top, 10)
-            Button {
-                nameDraft = store.accountName
-                editingName = true
-            } label: {
+                .padding(.top, 6)
+                .padding(.bottom, 2)
+            Button { startEditingName() } label: {
                 HStack(spacing: 7) {
                     Text(displayName)
-                        .font(.app(26, .bold)).tracking(-0.52)
+                        .font(.app(24, .bold)).tracking(-0.48)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .contentTransition(.interpolate)
@@ -94,11 +97,11 @@ struct ProfileView: View {
                 Text(statusShort)
                     .contentTransition(.interpolate)
             }
-            .font(.app(13, .semibold)).tracking(-0.13)
+            .font(.app(13, .semibold))
             .foregroundStyle(Theme.text2)
             .padding(.horizontal, 14)
             .frame(height: 30)
-            .surfacePill(fill: Theme.s1)
+            .sheetPill()
             .padding(.top, 4)
             .animation(Theme.snappy, value: statusShort)
             .accessibilityElement(children: .combine)
@@ -108,15 +111,13 @@ struct ProfileView: View {
 
     private var contaGroup: some View {
         ProfileGroup(title: "Conta") {
-            Button {
-                nameDraft = store.accountName
-                editingName = true
-            } label: {
+            Button { startEditingName() } label: {
                 SettingRow(symbol: "person", title: "Nome", value: displayName)
             }
-            .buttonStyle(.plain)
-            Divider2(inset: 48)
+            .buttonStyle(ProfileRowStyle())
+            ProfileDivider()
             SettingRow(symbol: "envelope", title: "E-mail", value: email, chevron: false)
+                .padding(.horizontal, 16)
         }
     }
 
@@ -126,31 +127,31 @@ struct ProfileView: View {
                 SettingRow(symbol: "building.columns", title: "Saldo da conta",
                            value: store.saldoHoje.map { Fmt.money($0) } ?? "Informar")
             }
-            .buttonStyle(.plain)
-            Divider2(inset: 48)
+            .buttonStyle(ProfileRowStyle())
+            ProfileDivider()
             NavigationLink {
-                CategoryEditor(kind: .out)
+                CategoryEditor(kind: .out).onAppear { expand() }
             } label: {
                 SettingRow(symbol: "arrow.up.right", title: "Categorias de saída",
                            value: "\(store.config.cats(.out).count)")
             }
-            .buttonStyle(.plain)
-            Divider2(inset: 48)
+            .buttonStyle(ProfileRowStyle())
+            ProfileDivider()
             NavigationLink {
-                CategoryEditor(kind: .in)
+                CategoryEditor(kind: .in).onAppear { expand() }
             } label: {
                 SettingRow(symbol: "arrow.down.left", title: "Categorias de entrada",
                            value: "\(store.config.cats(.in).count)")
             }
-            .buttonStyle(.plain)
-            Divider2(inset: 48)
+            .buttonStyle(ProfileRowStyle())
+            ProfileDivider()
             NavigationLink {
-                ProfileMethodsEditor()
+                ProfileMethodsEditor().onAppear { expand() }
             } label: {
                 SettingRow(symbol: "creditcard", title: "Formas de pagamento",
                            value: "\(store.config.mets.count)")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ProfileRowStyle())
         }
     }
 
@@ -164,43 +165,49 @@ struct ProfileView: View {
                     .tint(Theme.green)
             }
             .frame(minHeight: 54)
+            .padding(.horizontal, 16)
             .sensoryFeedback(.selection, trigger: haptics)
-            Divider2(inset: 48)
+            ProfileDivider()
             NavigationLink {
-                ProfileAboutView()
+                ProfileAboutView().onAppear { expand() }
             } label: {
                 SettingRow(symbol: "info.circle", title: "Sobre o Precize", value: ProfileAboutView.versionText)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ProfileRowStyle())
         }
     }
 
     private var dadosGroup: some View {
         ProfileGroup(title: "Seus dados") {
             ProfileSyncRow()
-            Divider2(inset: 48)
+                .padding(.horizontal, 16)
+            ProfileDivider()
             NavigationLink {
-                ProfileTrashView()
+                ProfileTrashView().onAppear { expand() }
             } label: {
                 SettingRow(symbol: "trash", title: "Lixeira",
                            value: store.lixeira.isEmpty ? "Vazia" : "\(store.lixeira.count)")
             }
-            .buttonStyle(.plain)
-            Divider2(inset: 48)
+            .buttonStyle(ProfileRowStyle())
+            ProfileDivider()
             ShareLink(item: ProfileCSVExport(entries: store.allLive),
                       preview: SharePreview("Lançamentos do Precize", image: Image(systemName: "tablecells"))) {
                 SettingRow(symbol: "square.and.arrow.up", title: "Exportar planilha", value: "CSV")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ProfileRowStyle())
         }
     }
 
     private var sairGroup: some View {
-        RowGroup {
+        ProfileGroup(title: nil) {
             Button { confirmSignOut = true } label: {
                 SettingRow(symbol: "rectangle.portrait.and.arrow.right", title: "Sair da conta", chevron: false, destructive: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ProfileRowStyle())
+            // diálogo nativo de vidro: o balão nasce do próprio botão
+            .confirmDialog("Sair da conta?", isPresented: $confirmSignOut,
+                           message: "Seus dados continuam na nuvem. É só entrar de novo.",
+                           confirmTitle: "Sair", symbol: "rectangle.portrait.and.arrow.right") { signOut() }
         }
     }
 
@@ -240,6 +247,17 @@ struct ProfileView: View {
 
     // MARK: Ações
 
+    private func startEditingName() {
+        nameDraft = store.accountName
+        editingName = true
+    }
+
+    /// Telas internas (listas) abrem com a folha na altura toda
+    private func expand() {
+        guard detent != .tall else { return }
+        withAnimation(Theme.spring) { detent = .tall }
+    }
+
     private func saveName() {
         let n = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         withAnimation(Theme.snappy) { store.setName(n) }
@@ -263,19 +281,46 @@ struct ProfileView: View {
 
 // MARK: - Peças do perfil
 
+/// Grupo estilo Ajustes dentro da folha de vidro: branco translúcido (o vidro aparece por trás).
+/// As linhas cuidam do próprio recuo lateral para o realce do toque ir de ponta a ponta.
 private struct ProfileGroup<Content: View>: View {
-    let title: String
+    let title: String?
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
-                .font(.app(12, .semibold))
-                .tracking(0.4)
-                .foregroundStyle(Theme.text3)
-                .padding(.leading, 16)
-            RowGroup { content }
+            if let title {
+                Text(title)
+                    .font(.app(14, .semibold)).tracking(-0.14)
+                    .foregroundStyle(Theme.text2)
+                    .padding(.leading, 16)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            VStack(spacing: 0) { content }
+                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .sheetSurface()
         }
+    }
+}
+
+/// Divisória alinhada ao texto das linhas (16 de recuo + ícone 34 + espaço 14), até a borda direita como no iOS
+private struct ProfileDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color.white.opacity(0.09))
+            .frame(height: 0.5)
+            .padding(.leading, 64)
+    }
+}
+
+/// Toque em linha do jeito do iOS: realce translúcido de ponta a ponta, sem encolher
+private struct ProfileRowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 16)
+            .background(Color.white.opacity(configuration.isPressed ? 0.08 : 0))
+            .contentShape(Rectangle())
+            .animation(.easeOut(duration: configuration.isPressed ? 0.08 : 0.28), value: configuration.isPressed)
     }
 }
 
@@ -317,8 +362,8 @@ private struct ProfileSyncRow: View {
                 }
                 .padding(.horizontal, 14)
                 .frame(minWidth: 44, minHeight: 34)
-                .background(Capsule().fill(Theme.s3))
-                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 0.6))
+                .background(Capsule().fill(Color.white.opacity(0.1)))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.6))
                 .contentShape(Capsule())
             }
             .buttonStyle(.press)
@@ -351,6 +396,9 @@ private struct ProfileSyncRow: View {
     }
 }
 
+/// Fundo das linhas de List/Form dentro da folha de vidro (nunca cinza opaco)
+private let profileListRow = Color.white.opacity(0.07)
+
 // MARK: - Formas de pagamento
 
 private struct ProfileMethodsEditor: View {
@@ -367,6 +415,7 @@ private struct ProfileMethodsEditor: View {
                         MetIcon(met: m, size: 30)
                         Text(m).font(.app(16, .medium)).tracking(-0.16)
                     }
+                    .listRowBackground(profileListRow)
                 }
                 .onDelete { idx in
                     var l = mets
@@ -391,6 +440,7 @@ private struct ProfileMethodsEditor: View {
                     Button("Adicionar") { add() }
                         .disabled(novo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
+                .listRowBackground(profileListRow)
             } header: {
                 Text("Adicionar")
             }
@@ -422,24 +472,21 @@ private struct ProfileMethodsEditor: View {
 
 // MARK: - Lixeira
 
+/// Lista nativa: deslizar para a direita (ou tocar na seta) traz o lançamento de volta
 private struct ProfileTrashView: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
 
     var body: some View {
         let itens = store.lixeira
-        ScrollView {
-            LazyVStack(spacing: 10) {
-                if itens.isEmpty {
+        List {
+            if itens.isEmpty {
+                Section {
                     EmptyState(symbol: "trash", title: "Lixeira vazia", message: "Os lançamentos que você apagar aparecem aqui e dá para trazer de volta.")
-                        .surface()
-                } else {
-                    Text("Toque na seta para trazer um lançamento de volta.")
-                        .font(.app(13))
-                        .foregroundStyle(Theme.text2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 4)
-                        .padding(.bottom, 2)
+                        .listRowBackground(profileListRow)
+                }
+            } else {
+                Section {
                     ForEach(itens) { e in
                         HStack(spacing: 10) {
                             EntryRow(e: e, showDate: true, cards: store.config.cartoes)
@@ -447,30 +494,35 @@ private struct ProfileTrashView: View {
                                 Image(systemName: "arrow.uturn.backward")
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(.white)
-                                    .frame(width: 40, height: 40)
-                                    .background(Circle().fill(Theme.s3))
-                                    .overlay(Circle().strokeBorder(Theme.line, lineWidth: 0.6))
+                                    .frame(width: 38, height: 38)
+                                    .background(Circle().fill(Color.white.opacity(0.1)))
+                                    .overlay(Circle().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.6))
                                     .contentShape(Circle())
                             }
                             .buttonStyle(.press)
                             .accessibilityLabel("Restaurar")
                         }
-                        .padding(.horizontal, 14)
-                        .surface()
-                        .transition(.asymmetric(insertion: .opacity, removal: .scale(scale: 0.92).combined(with: .opacity)))
+                        .listRowBackground(profileListRow)
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            Button { restore(e) } label: {
+                                Label("Restaurar", systemImage: "arrow.uturn.backward")
+                            }
+                            .tint(Theme.green)
+                        }
                     }
+                } header: {
+                    Text("Toque na seta para trazer um lançamento de volta.")
                 }
             }
-            .padding(Theme.pad)
-            .animation(Theme.spring, value: itens.map(\.id))
         }
-        .scrollIndicators(.hidden)
+        .scrollContentBackground(.hidden)
+        .animation(Theme.spring, value: itens.map(\.id))
         .navigationTitle("Lixeira")
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func restore(_ e: Entry) {
-        store.restore(e)
+        withAnimation(Theme.spring) { store.restore(e) }
         if UserDefaults.standard.object(forKey: "pref.haptics") as? Bool ?? true {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
@@ -481,6 +533,10 @@ private struct ProfileTrashView: View {
 // MARK: - Sobre
 
 private struct ProfileAboutView: View {
+    @Environment(\.scenePhase) private var phase
+    /// partículas só rodam com a tela visível e o app ativo
+    @State private var visible = false
+
     static var versionText: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "2.0"
         let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
@@ -491,9 +547,10 @@ private struct ProfileAboutView: View {
         ScrollView {
             VStack(spacing: 18) {
                 ZStack {
-                    if !ProcessInfo.processInfo.isLowPowerModeEnabled {
-                        Particles(count: 34, spread: 110)
+                    if visible && phase == .active && !ProcessInfo.processInfo.isLowPowerModeEnabled {
+                        Particles(count: 24, spread: 110)
                             .frame(height: 220)
+                            .transition(.opacity)
                     }
                     EmblemView(size: 130)
                 }
@@ -516,7 +573,7 @@ private struct ProfileAboutView: View {
                 .foregroundStyle(Theme.text2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
-                .surface()
+                .sheetSurface()
             }
             .padding(.horizontal, Theme.pad)
             .padding(.bottom, 30)
@@ -524,6 +581,8 @@ private struct ProfileAboutView: View {
         .scrollIndicators(.hidden)
         .navigationTitle("Sobre")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { withAnimation(.easeOut(duration: 0.4)) { visible = true } }
+        .onDisappear { visible = false }
     }
 }
 

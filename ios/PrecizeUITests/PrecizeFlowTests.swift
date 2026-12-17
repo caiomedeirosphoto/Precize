@@ -94,7 +94,11 @@ final class PrecizeFlowTests: XCTestCase {
         // perfil
         tapTab("Início"); pause(0.6)
         tapButton("Perfil"); pause(1.0); shot("perfil")
-        app.swipeDown(velocity: .fast); pause(0.6)
+        // folha puxada para cima: precisa continuar de vidro (sem o cinza opaco)
+        app.swipeUp(velocity: .slow); pause(1.0); shot("perfil-alto")
+        let cats = app.buttons["Categorias de saída"].firstMatch
+        if cats.waitForExistence(timeout: 2) { cats.tap(); pause(1.0); shot("perfil-categorias") }
+        for _ in 0..<3 { app.swipeDown(velocity: .fast); pause(0.6) }
 
         // saldo
         let card = app.buttons["saldo-card"].firstMatch

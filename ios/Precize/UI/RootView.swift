@@ -83,14 +83,16 @@ struct MainTabs: View {
         }
         .sheet(item: $nav.editing) { e in
             EntryDetailView(entry: e)
+                .glassSheetContent()
                 .tint(Theme.green)
                 .toggleStyle(SoftToggleStyle())
         }
         .sheet(isPresented: $nav.showProfile) {
-            ProfileView().tint(Theme.green).toggleStyle(SoftToggleStyle())
+            ProfileView().glassSheetContent().tint(Theme.green).toggleStyle(SoftToggleStyle())
         }
         .sheet(isPresented: $nav.showSaldo) {
             SaldoSheet()
+                .glassSheetContent()
                 .tint(Theme.green)
         }
         .overlay(alignment: .top) { ToastView() }

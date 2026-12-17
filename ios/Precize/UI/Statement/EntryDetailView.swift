@@ -30,16 +30,22 @@ struct EntryDetailView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 22) {
+                VStack(spacing: 18) {
                     header
-                    SegmentedPill(options: [(Kind.out, "Saída"), (Kind.in, "Entrada")], selection: $draft.kind)
-                        .frame(maxWidth: 260)
+                    // segmentado nativo (vidro do sistema), igual aos apps da Apple
+                    Picker("Tipo", selection: $draft.kind) {
+                        Text("Saída").tag(Kind.out)
+                        Text("Entrada").tag(Kind.in)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(maxWidth: 240)
                     mainFields
                     extraFields
                     actions
                 }
                 .padding(.horizontal, Theme.pad)
-                .padding(.top, 8)
+                .padding(.top, 2)
                 .padding(.bottom, 32)
             }
             .scrollIndicators(.hidden)
@@ -94,10 +100,12 @@ struct EntryDetailView: View {
                 }
             }
             .sensoryFeedback(.selection, trigger: draft.cat)
+            .sensoryFeedback(.selection, trigger: draft.kind)
+            .sensoryFeedback(.selection, trigger: draft.area)
             .sensoryFeedback(.impact(weight: .light), trigger: tick)
         }
         // folha nativa de vidro: abre na metade e sobe para a tela toda
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .tall])
         .presentationBackgroundInteraction(.disabled)
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(dirty)
@@ -105,13 +113,18 @@ struct EntryDetailView: View {
 
     // MARK: cabeçalho
 
+    /// O essencial cabe na folha em meia altura: ícone, valor, categoria, data e situação
     private var header: some View {
-        VStack(spacing: 12) {
-            CatIcon(cat: draft.cat, size: 66)
+        VStack(spacing: 10) {
+            SheetIcon(symbol: Cats.style(draft.cat).symbol, size: 58)
                 .animation(Theme.bouncy, value: draft.cat)
             amountView
-                .frame(height: 56)
+                .frame(height: 52)
             HStack(spacing: 6) {
+                Text(draft.cat)
+                    .foregroundStyle(Color.white.opacity(0.85))
+                    .contentTransition(.interpolate)
+                Text("·")
                 Text(Fmt.day(draft.d))
                 if !draft.paid {
                     Text("·")
@@ -120,8 +133,11 @@ struct EntryDetailView: View {
             }
             .font(.app(14, .medium)).tracking(-0.14)
             .foregroundStyle(Theme.text2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .animation(Theme.snappy, value: draft.paid)
+            .animation(Theme.snappy, value: draft.cat)
         }
-        .padding(.top, 6)
     }
 
     @ViewBuilder
@@ -146,6 +162,7 @@ struct EntryDetailView: View {
                 withAnimation(Theme.snappy) { editingAmount = true }
             } label: {
                 AmountText(cents: draft.v, size: 44, color: draft.kind == .in ? Theme.green : .white)
+                    .animation(Theme.snappy, value: draft.kind)
             }
             .buttonStyle(.press)
             .accessibilityLabel("Valor \(Fmt.money(draft.v)). Toque para mudar")
@@ -172,7 +189,7 @@ struct EntryDetailView: View {
     }
 
     private var mainFields: some View {
-        RowGroup {
+        SheetGroup {
             EdtRow(symbol: "text.alignleft", title: "Descrição") {
                 TextField("O que foi?", text: $draft.desc)
                     .multilineTextAlignment(.trailing)
@@ -190,7 +207,7 @@ struct EntryDetailView: View {
             } label: {
                 EdtRow(symbol: "square.grid.2x2", title: "Categoria") {
                     HStack(spacing: 8) {
-                        CatIcon(cat: draft.cat, size: 26)
+                        SheetIcon(symbol: Cats.style(draft.cat).symbol, size: 26)
                         Text(draft.cat).foregroundStyle(.white).lineLimit(1)
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.system(size: 12, weight: .semibold))
@@ -216,7 +233,7 @@ struct EntryDetailView: View {
             } label: {
                 EdtRow(symbol: "creditcard", title: "Pagamento") {
                     HStack(spacing: 8) {
-                        if !draft.met.isEmpty { MetIcon(met: draft.met, cards: store.config.cartoes, size: 26) }
+                        if !draft.met.isEmpty { metIcon(draft.met) }
                         Text(draft.met.isEmpty ? "Escolher" : draft.met)
                             .foregroundStyle(draft.met.isEmpty ? Theme.text2 : .white)
                             .lineLimit(1)
@@ -237,10 +254,15 @@ struct EntryDetailView: View {
 
     private var extraFields: some View {
         VStack(spacing: 14) {
-            RowGroup {
+            SheetGroup {
                 EdtRow(symbol: "person.crop.circle", title: "Conta") {
-                    SegmentedPill(options: [("pessoal", "Pessoal"), ("foto", "Trabalho")], selection: $draft.area, height: 34)
-                        .frame(width: 190)
+                    Picker("Conta", selection: $draft.area) {
+                        Text("Pessoal").tag("pessoal")
+                        Text("Trabalho").tag("foto")
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(width: 180)
                 }
                 if let n = draft.parcelaN, let t = draft.parcelaT {
                     Divider2(inset: 36)
@@ -268,7 +290,7 @@ struct EntryDetailView: View {
                     .focused($focus, equals: .obs)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 16)
-                    .surface()
+                    .sheetSurface()
             }
         }
     }
@@ -284,6 +306,13 @@ struct EntryDetailView: View {
                     .padding(.top, 4)
             }
         }
+    }
+
+    /// Ícone da forma de pagamento em vidro (cartão de crédito leva a cor do cartão)
+    private func metIcon(_ m: String) -> some View {
+        let card = store.config.cartoes.first { $0.nome == m }
+        return SheetIcon(symbol: card != nil ? "creditcard" : Methods.symbol(m), size: 26,
+                         tint: card.map { Color(hex: $0.cor) } ?? .white)
     }
 
     private func save() {
@@ -349,5 +378,35 @@ private struct EdtRow<Trailing: View>: View {
         }
         .frame(minHeight: 52)
         .contentShape(Rectangle())
+    }
+}
+
+/// Grupo de linhas dentro da folha de vidro: branco translúcido (o vidro aparece por trás)
+private struct SheetGroup<Content: View>: View {
+    @ViewBuilder let content: Content
+    var body: some View {
+        VStack(spacing: 0) { content }
+            .padding(.horizontal, 16)
+            .sheetSurface()
+    }
+}
+
+/// Ícone redondo translúcido para folhas de vidro (sem o círculo cinza opaco)
+private struct SheetIcon: View {
+    let symbol: String
+    var size: CGFloat = 40
+    var tint: Color = .white
+    var body: some View {
+        Circle()
+            .fill(Color.white.opacity(0.1))
+            .overlay(Circle().strokeBorder(Color.white.opacity(0.1), lineWidth: 0.6))
+            .overlay(
+                Image(systemName: Cats.outline(symbol))
+                    .font(.system(size: size * 0.42, weight: .medium))
+                    .foregroundStyle(tint.opacity(0.92))
+                    .contentTransition(.symbolEffect(.replace))
+            )
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }

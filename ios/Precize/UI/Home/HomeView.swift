@@ -306,7 +306,10 @@ private struct StackedBar: View {
                 }
             }
             .frame(width: g.size.width, alignment: .leading)
-            .scaleEffect(x: shown ? 1 : 0.02, anchor: .leading)
+            // revela da esquerda para a direita sem achatar as pontas arredondadas
+            .mask(alignment: .leading) {
+                Capsule().frame(width: shown ? g.size.width : 10)
+            }
         }
         .frame(height: 10)
         .clipShape(Capsule())
@@ -425,13 +428,15 @@ private struct UpcomingCard: View {
         }
         .buttonStyle(.press)
         .zoomSource("up-\(e.id)")
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
         .contextMenu {
             Button {
                 store.togglePaid(e)
-                nav.show(e.kind == .in ? "Marcado como recebido" : "Marcado como pago")
+                nav.show(e.kind == .in ? "Marcado como recebido" : "Marcado como pago", symbol: "checkmark.circle.fill")
             } label: {
                 Label(e.kind == .in ? "Recebi" : "Paguei", systemImage: "checkmark.circle")
             }
+            Button { nav.open(e, from: "up-\(e.id)") } label: { Label("Editar", systemImage: "pencil") }
         }
     }
 
@@ -461,7 +466,8 @@ private struct RecentSection: View {
                 EmptyState(symbol: "list.bullet.rectangle", title: "Nada lançado ainda", message: "O que você lançar aparece aqui.")
                     .surface()
             } else {
-                RowGroup {
+                // linhas ocupam a largura do cartão: o "segurar" levanta a linha inteira, com folga nas bordas
+                VStack(spacing: 0) {
                     ForEach(Array(itens.enumerated()), id: \.element.id) { i, e in
                         if i == 0 || itens[i - 1].d != e.d {
                             Text(Fmt.day(e.d))
@@ -471,31 +477,42 @@ private struct RecentSection: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.top, i == 0 ? 14 : 10)
                                 .padding(.bottom, 2)
+                                .padding(.horizontal, 16)
                         }
                         Button { nav.open(e, from: "rec-\(e.id)") } label: {
                             EntryRow(e: e, cards: store.config.cartoes)
+                                .padding(.horizontal, 16)
                         }
                         .buttonStyle(.pressSoft)
                         .zoomSource("rec-\(e.id)")
+                        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 22, style: .continuous))
                         // segurar: menu nativo de vidro com as ações rápidas
                         .contextMenu {
-                            Button { nav.open(e, from: "rec-\(e.id)") } label: { Label("Abrir", systemImage: "arrow.up.left.and.arrow.down.right") }
                             Button {
                                 store.togglePaid(e)
-                                nav.show(e.paid ? "Marcado como pendente" : (e.kind == .in ? "Marcado como recebido" : "Marcado como pago"))
+                                if e.paid {
+                                    nav.show("Marcado como pendente", symbol: "clock.fill", tint: Theme.yellow)
+                                } else {
+                                    nav.show(e.kind == .in ? "Marcado como recebido" : "Marcado como pago", symbol: "checkmark.circle.fill")
+                                }
                             } label: {
-                                Label(e.paid ? "Marcar como pendente" : (e.kind == .in ? "Recebi" : "Paguei"),
+                                Label(e.paid ? "Marcar como pendente" : (e.kind == .in ? "Marcar como recebido" : "Marcar como pago"),
                                       systemImage: e.paid ? "clock" : "checkmark.circle")
                             }
+                            Button { nav.open(e, from: "rec-\(e.id)") } label: { Label("Editar", systemImage: "pencil") }
                             Button(role: .destructive) {
                                 let atual = store.find(e.id) ?? e
                                 store.delete(atual)
                                 nav.show("Lançamento apagado", symbol: "trash.fill", tint: Theme.red) { store.restore(atual) }
                             } label: { Label("Apagar", systemImage: "trash") }
                         }
-                        if i < itens.count - 1 && itens[i + 1].d == e.d { Divider2() }
+                        if i < itens.count - 1 && itens[i + 1].d == e.d {
+                            Divider2(inset: 72).padding(.trailing, 16)
+                        }
                     }
                 }
+                .padding(.bottom, 4)
+                .surface()
             }
         }
     }

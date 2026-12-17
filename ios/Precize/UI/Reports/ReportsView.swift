@@ -257,7 +257,8 @@ private struct RptCategoryRow: View {
         }
         .padding(.vertical, 12)
         .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            // canto concêntrico com o cartão (28 − 6 de recuo)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(Color.white.opacity(selected ? 0.06 : 0))
                 .padding(.horizontal, -8)
         )
@@ -531,17 +532,46 @@ private struct RptCalendarSection: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(lista.enumerated()), id: \.element.id) { i, e in
-                        if i > 0 { Divider2() }
+                        if i > 0 { Divider2(inset: 70).padding(.trailing, 14) }
                         Button { nav.open(e) } label: {
                             EntryRow(e: e, cards: store.config.cartoes)
+                                .padding(.horizontal, 14)
                         }
                         .buttonStyle(.pressSoft)
+                        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        // segurar: as mesmas ações rápidas do Extrato, no menu nativo de vidro
+                        .contextMenu {
+                            Button { togglePaid(e) } label: {
+                                Label(e.paid ? "Marcar como pendente" : (e.kind == .in ? "Marcar como recebido" : "Marcar como pago"),
+                                      systemImage: e.paid ? "clock" : "checkmark.circle")
+                            }
+                            Button { nav.open(e) } label: { Label("Editar", systemImage: "pencil") }
+                            Button(role: .destructive) { delete(e) } label: { Label("Apagar", systemImage: "trash") }
+                        }
                     }
                 }
-                .padding(.horizontal, 14)
                 .surface()
             }
         }
+    }
+}
+
+extension RptCalendarSection {
+    fileprivate func togglePaid(_ e: Entry) {
+        store.togglePaid(e)
+        if e.paid {
+            nav.show("Marcado como pendente", symbol: "clock.fill", tint: Theme.yellow)
+        } else {
+            nav.show(e.kind == .in ? "Marcado como recebido" : "Marcado como pago", symbol: "checkmark.circle.fill")
+        }
+    }
+
+    fileprivate func delete(_ e: Entry) {
+        let atual = store.find(e.id) ?? e
+        withAnimation(Theme.spring) { store.delete(atual) }
+        nav.show("Lançamento apagado", symbol: "trash.fill", tint: Theme.red, action: {
+            withAnimation(Theme.spring) { store.restore(atual) }
+        })
     }
 }
 

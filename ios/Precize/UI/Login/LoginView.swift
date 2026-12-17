@@ -6,6 +6,10 @@ private enum LoginMode: Hashable {
     case entrar, criar
 }
 
+private enum LoginField: Hashable {
+    case email, senha
+}
+
 struct LoginView: View {
     @Environment(Store.self) private var store
     @State private var mode: LoginMode = .entrar
@@ -16,6 +20,7 @@ struct LoginView: View {
     @State private var aviso: String?
     @State private var falhas = 0
     @State private var appeared = false
+    @FocusState private var focus: LoginField?
 
     init() {}
 
@@ -73,9 +78,16 @@ struct LoginView: View {
                 .padding(.bottom, 4)
             GlassField(placeholder: "E-mail", text: $email, symbol: "envelope", keyboard: .emailAddress)
                 .textContentType(.username)
+                .focused($focus, equals: .email)
+                .submitLabel(.next)
+                .onSubmit { focus = .senha }
+                .disabled(loading)
             GlassField(placeholder: mode == .criar ? "Crie uma senha (6 ou mais)" : "Senha", text: $senha, symbol: "lock", secure: true)
                 .textContentType(mode == .criar ? UITextContentType.newPassword : UITextContentType.password)
+                .focused($focus, equals: .senha)
+                .submitLabel(.go)
                 .onSubmit { submit() }
+                .disabled(loading)
             messages
             ZStack {
                 PrimaryButton(title: loading ? " " : (mode == .entrar ? "Entrar" : "Criar conta"),
@@ -168,6 +180,7 @@ struct LoginView: View {
         if mode == .criar && senha.count < 6 { falhar("A senha precisa ter pelo menos 6 caracteres."); return }
         erro = nil
         aviso = nil
+        focus = nil
         loading = true
         let criar = mode == .criar
         let s = senha

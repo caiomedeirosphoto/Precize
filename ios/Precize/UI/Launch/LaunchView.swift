@@ -100,9 +100,10 @@ struct LaunchView: View {
             CategoryPicker(kind: draft.kind, selected: draft.cat) { c in
                 withAnimation(Theme.snappy) { draft.cat = c }
             }
+            .glassSheetContent()
         }
         .sheet(isPresented: $showDetails) {
-            DetailsSheet(draft: draft)
+            DetailsSheet(draft: draft).glassSheetContent()
         }
         .sensoryFeedback(.error, trigger: errorTick)
         .sensoryFeedback(.selection, trigger: draft.cat)

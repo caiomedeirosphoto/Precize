@@ -271,12 +271,15 @@ private struct StmtDaySection: View {
             header
             VStack(spacing: 0) {
                 ForEach(Array(group.entries.enumerated()), id: \.element.id) { i, e in
-                    if i > 0 { Divider2() }
+                    if i > 0 { Divider2(inset: 72).padding(.trailing, 16) }
+                    // a linha ocupa a largura do cartão: deslizar e segurar pegam a linha inteira
                     Button { onOpen(e) } label: {
                         EntryRow(e: e, cards: cards)
+                            .padding(.horizontal, 16)
                     }
                     .buttonStyle(.pressSoft)
                     .zoomSource("ext-\(e.id)")
+                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
                         Button { onToggle(e) } label: {
                             Label(e.paid ? "Pendente" : "Pago", systemImage: e.paid ? "clock" : "checkmark.circle")
@@ -301,7 +304,6 @@ private struct StmtDaySection: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
             .surface()
         }
     }

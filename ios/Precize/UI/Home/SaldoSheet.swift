@@ -62,6 +62,8 @@ struct SaldoSheet: View {
                         .accessibilityLabel(primeiraVez ? "Salvar saldo" : "Ajustar saldo")
                 }
             }
+            // pulinho tátil quando o valor digitado bate com o do app
+            .sensoryFeedback(.selection, trigger: diferenca == 0) { _, igual in igual }
         }
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
@@ -112,7 +114,7 @@ struct SaldoSheet: View {
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
-                .background(Capsule().fill(Color.white.opacity(0.08)))
+                .sheetPill()
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
             } else {
                 Text("O app tem \(Fmt.money(e)) agora. Digite o valor do banco.")

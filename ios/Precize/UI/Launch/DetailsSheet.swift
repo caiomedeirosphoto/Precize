@@ -9,10 +9,13 @@ struct DetailsSheet: View {
     @Bindable var draft: LaunchDraft
 
     @State private var showCalendar = false
+    /// Como estava ao abrir: o X desfaz o que mudou aqui; o ✓ (ou arrastar para baixo) mantém
+    @State private var snapshot: DetailsSnapshot
     @FocusState private var obsFocused: Bool
 
     init(draft: LaunchDraft) {
         self.draft = draft
+        _snapshot = State(initialValue: DetailsSnapshot(draft))
     }
 
     private var isCredit: Bool {
@@ -36,7 +39,7 @@ struct DetailsSheet: View {
                     section("Status") { statusBlock }
                     repeatBlock
                     section("Esse lançamento é") {
-                        SegmentedPill(options: [("pessoal", "Pessoal"), ("foto", "Trabalho")], selection: $draft.area)
+                        DetailsSegmented(options: [("pessoal", "Pessoal"), ("foto", "Trabalho")], selection: $draft.area)
                     }
                     section("Observação") { obsField }
                 }
@@ -47,19 +50,34 @@ struct DetailsSheet: View {
                 .animation(motion, value: showCalendar)
                 .animation(motion, value: draft.repetir)
             }
+            .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Mais detalhes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { cancel() } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel("Cancelar")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
                         Image(systemName: "checkmark")
                     }
+                    .buttonStyle(.glassProminent)
+                    .tint(Theme.green)
                     .accessibilityLabel("Pronto")
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("OK") { obsFocused = false }
+                        .fontWeight(.semibold)
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        // folha nativa de vidro: abre na metade e sobe para a tela toda
+        .presentationDetents([.medium, .tall])
         .presentationDragIndicator(.visible)
         .onChange(of: draft.met) { _, _ in
             if !isCredit { draft.parcelas = 1 }
@@ -68,6 +86,12 @@ struct DetailsSheet: View {
         .sensoryFeedback(.selection, trigger: draft.parcelas)
         .sensoryFeedback(.selection, trigger: draft.d)
         .sensoryFeedback(.selection, trigger: draft.repetir)
+    }
+
+    private func cancel() {
+        obsFocused = false
+        snapshot.restore(into: draft)
+        dismiss()
     }
 
     // MARK: seção
@@ -136,7 +160,7 @@ struct DetailsSheet: View {
                     .environment(\.locale, Locale(identifier: "pt_BR"))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .surface(Theme.radius, fill: Theme.s2)
+                    .sheetSurface()
                     .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .top)))
             }
         }
@@ -188,7 +212,7 @@ struct DetailsSheet: View {
             .padding(.trailing, 7)
         }
         .frame(height: 54)
-        .surfacePill(fill: Theme.s2)
+        .sheetPill()
         .accessibilityElement(children: .contain)
     }
 
@@ -196,7 +220,7 @@ struct DetailsSheet: View {
 
     private var statusBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SegmentedPill(options: statusOptions, selection: $draft.paid)
+            DetailsSegmented(options: statusOptions, selection: $draft.paid)
             HStack(spacing: 6) {
                 if !draft.paid {
                     Circle().fill(Theme.yellow).frame(width: 6, height: 6)
@@ -240,7 +264,7 @@ struct DetailsSheet: View {
             .padding(.leading, 16)
             .padding(.trailing, 14)
             .frame(height: 54)
-            .surfacePill(fill: Theme.s2)
+            .sheetPill()
             if draft.repetir {
                 Text("Vira conta fixa a partir do mês que vem")
                     .font(.app(13))
@@ -262,11 +286,11 @@ struct DetailsSheet: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 15)
             .background(
-                RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
-                    .fill(obsFocused ? Theme.s3 : Theme.s2)
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(Color.white.opacity(obsFocused ? 0.11 : 0.07))
                     .overlay(
-                        RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
-                            .strokeBorder(obsFocused ? Color.white.opacity(0.16) : Theme.line, lineWidth: 0.6)
+                        RoundedRectangle(cornerRadius: 26, style: .continuous)
+                            .strokeBorder(Color.white.opacity(obsFocused ? 0.18 : 0.07), lineWidth: 0.6)
                     )
             )
             .animation(Theme.snappy, value: obsFocused)
@@ -306,8 +330,8 @@ private struct DetailsPill: View {
             .frame(height: compact ? 44 : 42)
             .background(
                 Capsule()
-                    .fill(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(Theme.s2))
-                    .overlay(Capsule().strokeBorder(on ? Color.clear : Theme.line, lineWidth: 0.6))
+                    .fill(Color.white.opacity(on ? 1 : 0.08))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(on ? 0 : 0.07), lineWidth: 0.6))
             )
             .contentShape(Capsule())
         }
@@ -331,11 +355,81 @@ private struct DetailsStepButton: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(enabled ? .white : Theme.text3)
                 .frame(width: 40, height: 40)
-                .background(Circle().fill(Theme.s3))
+                .background(Circle().fill(Color.white.opacity(enabled ? 0.12 : 0.06)))
                 .contentShape(Circle())
         }
         .buttonStyle(.press)
         .disabled(!enabled)
         .accessibilityLabel(label)
+    }
+}
+
+/// Segmentado para dentro da folha de vidro: trilho translúcido, opção escolhida em pílula branca deslizando
+private struct DetailsSegmented<T: Hashable>: View {
+    let options: [(T, String)]
+    @Binding var selection: T
+    @Namespace private var ns
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(options.indices, id: \.self) { i in
+                let value = options[i].0
+                let label = options[i].1
+                let on = value == selection
+                Button {
+                    withAnimation(Theme.snappy) { selection = value }
+                } label: {
+                    Text(label)
+                        .font(.app(14, .semibold)).tracking(-0.14)
+                        .foregroundStyle(on ? Color.black : Theme.text2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, 10)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 36)
+                        .background {
+                            if on { Capsule().fill(Color.white).matchedGeometryEffect(id: "seg", in: ns) }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(label)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .sheetPill()
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+}
+
+/// Valores da folha ao abrir (para o X desfazer)
+private struct DetailsSnapshot {
+    let d: String
+    let met: String
+    let parcelas: Int
+    let paid: Bool
+    let repetir: Bool
+    let area: String
+    let obs: String
+
+    init(_ x: LaunchDraft) {
+        d = x.d
+        met = x.met
+        parcelas = x.parcelas
+        paid = x.paid
+        repetir = x.repetir
+        area = x.area
+        obs = x.obs
+    }
+
+    func restore(into x: LaunchDraft) {
+        x.d = d
+        x.met = met
+        x.parcelas = parcelas
+        x.paid = paid
+        x.repetir = repetir
+        x.area = area
+        x.obs = obs
     }
 }

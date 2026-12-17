@@ -33,7 +33,7 @@ struct PlanView: View {
             .background { ScreenBackground() }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $sheet) { s in
-                PlanSheetHost(sheet: s)
+                PlanSheetHost(sheet: s).glassSheetContent()
             }
         }
     }
@@ -235,35 +235,147 @@ private struct PlanStatDivider: View {
     }
 }
 
-/// Botões de fechar e salvar das folhas
+/// Ação de apagar de uma edição (vai no menu "…" da barra da folha)
+private struct PlanDelete {
+    let menuTitle: String
+    let question: String
+    let message: String
+    var confirmTitle = "Apagar"
+    let action: () -> Void
+}
+
+/// Barra nativa das folhas: ✕ à esquerda, ✓ verde em vidro à direita e,
+/// nas edições, o menu "…" com apagar (o balão de confirmação nasce dele).
+/// O sistema desenha os botões em Liquid Glass; sem fundo ou moldura própria.
 private struct PlanSheetToolbar: ToolbarContent {
     let canSave: Bool
     let onClose: () -> Void
     let onSave: () -> Void
+    var delete: PlanDelete? = nil
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(action: onClose) {
-                Image(systemName: "xmark").font(.system(size: 15, weight: .semibold))
-            }
-            .accessibilityLabel("Fechar")
+        ToolbarItem(placement: .topBarLeading) {
+            Button(action: onClose) { Image(systemName: "xmark") }
+                .accessibilityLabel("Fechar")
         }
-        ToolbarItem(placement: .confirmationAction) {
-            Button(action: onSave) {
-                Image(systemName: "checkmark").font(.system(size: 15, weight: .bold))
+        if let delete {
+            ToolbarItem(placement: .topBarTrailing) {
+                PlanDeleteMenu(delete: delete)
             }
-            .buttonStyle(.glassProminent)
-            .tint(Theme.green)
-            .disabled(!canSave)
-            .accessibilityLabel("Salvar")
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button(action: onSave) { Image(systemName: "checkmark") }
+                .buttonStyle(.glassProminent)
+                .tint(Theme.green)
+                .disabled(!canSave)
+                .accessibilityLabel("Salvar")
         }
     }
+}
+
+/// Menu "…" nativo de vidro com a ação destrutiva e a confirmação presa a ele
+private struct PlanDeleteMenu: View {
+    let delete: PlanDelete
+    @State private var confirm = false
+
+    var body: some View {
+        Menu {
+            Button(role: .destructive) { confirm = true } label: {
+                Label(delete.menuTitle, systemImage: "trash")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+        }
+        .accessibilityLabel("Mais opções")
+        .confirmDialog(delete.question, isPresented: $confirm, message: delete.message,
+                       confirmTitle: delete.confirmTitle, action: delete.action)
+    }
+}
+
+private extension View {
+    /// Linha de Form dentro de folha: branco translúcido para o vidro aparecer por trás
+    func planRow() -> some View {
+        listRowBackground(Color.white.opacity(0.07))
+    }
+
+    /// Form dentro de folha de vidro: sem fundo próprio, teclado some ao rolar
+    func planSheetForm() -> some View {
+        scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+    }
+}
+
+// MARK: - Apagar (usado pelas folhas e pelo menu de segurar)
+
+@MainActor
+private func planRemoveBudget(_ cat: String, store: Store, nav: Nav) {
+    guard let antes = store.config.budgets[cat] else { return }
+    let s = store
+    store.editConfig(["budgets"]) { $0.setBudget(cat, nil) }
+    planHaptic(.warning)
+    nav.show("Limite de \(cat) removido", symbol: "trash.fill", tint: Theme.red, action: {
+        s.editConfig(["budgets"]) { c in
+            guard c.budgets[cat] == nil else { return }
+            c.setBudget(cat, antes)
+        }
+    })
+}
+
+@MainActor
+private func planRemoveCard(_ o: Card, store: Store, nav: Nav) {
+    let pos = store.config.cartoes.firstIndex(where: { $0.id == o.id }) ?? 0
+    let s = store
+    // apaga só este item sobre a versão mais nova (não desfaz o que veio da web no meio)
+    store.editConfig(["cartoes"]) { c in c.setCartoes(c.cartoes.filter { $0.id != o.id }) }
+    planHaptic(.warning)
+    nav.show("Cartão apagado", symbol: "trash.fill", tint: Theme.red, action: {
+        s.editConfig(["cartoes"]) { c in
+            var l = c.cartoes
+            guard !l.contains(where: { $0.id == o.id }) else { return }
+            l.insert(o, at: min(pos, l.count))
+            c.setCartoes(l)
+        }
+    })
+}
+
+@MainActor
+private func planRemoveFixed(_ o: Fixed, store: Store, nav: Nav) {
+    let pos = store.config.fixos.firstIndex(where: { $0.id == o.id }) ?? 0
+    let s = store
+    store.editConfig(["fixos"]) { c in c.setFixos(c.fixos.filter { $0.id != o.id }) }
+    planHaptic(.warning)
+    nav.show(o.kind == .in ? "Entrada fixa removida" : "Conta fixa removida", symbol: "trash.fill", tint: Theme.red, action: {
+        s.editConfig(["fixos"]) { c in
+            var l = c.fixos
+            guard !l.contains(where: { $0.id == o.id }) else { return }
+            l.insert(o, at: min(pos, l.count))
+            c.setFixos(l)
+        }
+    })
+}
+
+@MainActor
+private func planRemoveGoal(_ o: Goal, store: Store, nav: Nav) {
+    let pos = store.config.metas.firstIndex(where: { $0.id == o.id }) ?? 0
+    let s = store
+    store.editConfig(["metas"]) { c in c.setMetas(c.metas.filter { $0.id != o.id }) }
+    planHaptic(.warning)
+    nav.show("Meta excluída", symbol: "trash.fill", tint: Theme.red, action: {
+        s.editConfig(["metas"]) { c in
+            var l = c.metas
+            guard !l.contains(where: { $0.id == o.id }) else { return }
+            l.insert(o, at: min(pos, l.count))
+            c.setMetas(l)
+        }
+    })
 }
 
 // MARK: - Limites
 
 private struct PlanLimitsSection: View {
     @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
     @Binding var sheet: PlanSheet?
 
     var body: some View {
@@ -286,6 +398,14 @@ private struct PlanLimitsSection: View {
                         PlanLimitRow(cat: cat, limit: budgets[cat] ?? 0, spent: gastos[cat] ?? 0)
                     }
                     .buttonStyle(.pressSoft)
+                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+                    // segurar: menu nativo de vidro
+                    .contextMenu {
+                        Button { sheet = .budget(cat) } label: { Label("Editar limite", systemImage: "pencil") }
+                        Button(role: .destructive) {
+                            planRemoveBudget(cat, store: store, nav: nav)
+                        } label: { Label("Remover limite", systemImage: "trash") }
+                    }
                 }
             }
             PlanLimitSuggestions(ym: ym, budgets: budgets, sheet: $sheet)
@@ -468,26 +588,25 @@ private struct PlanBudgetSheet: View {
                     TextField("R$ 0,00", text: $valor)
                         .keyboardType(.decimalPad)
                         .font(.app(28, .bold)).tracking(-0.56)
+                        .planRow()
                 } header: {
                     Text("Limite por mês")
                 } footer: {
                     Text(footerText)
                 }
-                if editing {
-                    Section {
-                        Button("Remover limite", role: .destructive) { save(nil) }
-                    }
-                }
             }
+            .planSheetForm()
             .navigationTitle(editing ? "Editar limite" : "Novo limite")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                PlanSheetToolbar(canSave: valido, onClose: { dismiss() }, onSave: { save(Fmt.parse(valor)) })
+                PlanSheetToolbar(canSave: valido, onClose: { dismiss() }, onSave: { save(Fmt.parse(valor)) },
+                                 delete: editing ? PlanDelete(menuTitle: "Remover limite", question: "Remover este limite?",
+                                                              message: "Os gastos da categoria continuam no extrato.",
+                                                              confirmTitle: "Remover", action: { remove() }) : nil)
             }
         }
-        .tint(Theme.green)
-        .scrollContentBackground(.hidden)
-        .presentationDetents([.medium, .large])
+        // folha nativa de vidro: abre na metade e sobe para a tela toda
+        .presentationDetents([.medium, .tall])
         .presentationDragIndicator(.visible)
     }
 
@@ -499,6 +618,7 @@ private struct PlanBudgetSheet: View {
                     CatIcon(cat: c, size: 34)
                     Text(c).font(.app(17, .semibold)).tracking(-0.17)
                 }
+                .planRow()
             } header: {
                 Text("Categoria")
             }
@@ -512,6 +632,7 @@ private struct PlanBudgetSheet: View {
                     }
                 }
                 .padding(.vertical, 6)
+                .planRow()
             } header: {
                 Text("Categoria")
             }
@@ -534,10 +655,16 @@ private struct PlanBudgetSheet: View {
     }
 
     private func save(_ v: Int?) {
-        guard let c = cat else { return }
+        guard let c = cat, let v, v > 0 else { return }
         store.editConfig(["budgets"]) { $0.setBudget(c, v) }
         planHaptic()
-        nav.show(v == nil ? "Limite de \(c) removido" : "Limite de \(c) salvo", symbol: v == nil ? "trash.fill" : "checkmark.circle.fill")
+        nav.show("Limite de \(c) salvo", symbol: "checkmark.circle.fill")
+        dismiss()
+    }
+
+    private func remove() {
+        guard let c = cat else { return }
+        planRemoveBudget(c, store: store, nav: nav)
         dismiss()
     }
 }
@@ -546,6 +673,7 @@ private struct PlanBudgetSheet: View {
 
 private struct PlanCardsSection: View {
     @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
     @Binding var sheet: PlanSheet?
 
     var body: some View {
@@ -563,6 +691,13 @@ private struct PlanCardsSection: View {
                         PlanCreditCard(card: card, fatura: planFatura(card, doMes))
                     }
                     .buttonStyle(.pressSoft)
+                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+                    .contextMenu {
+                        Button { sheet = .card(card) } label: { Label("Editar cartão", systemImage: "pencil") }
+                        Button(role: .destructive) {
+                            planRemoveCard(card, store: store, nav: nav)
+                        } label: { Label("Apagar cartão", systemImage: "trash") }
+                    }
                 }
             }
         }
@@ -679,7 +814,6 @@ private struct PlanCardSheet: View {
     @State private var limite: String
     @State private var fech: Int
     @State private var venc: Int
-    @State private var confirmDelete = false
     private let original: Card?
 
     init(card: Card?) {
@@ -704,13 +838,16 @@ private struct PlanCardSheet: View {
 
                 Section {
                     TextField("Nome, como Nubank", text: $nome)
+                        .planRow()
                     colorRow
+                        .planRow()
                 } header: {
                     Text("Cartão")
                 }
                 Section {
                     TextField("R$ 0,00", text: $limite)
                         .keyboardType(.decimalPad)
+                        .planRow()
                 } header: {
                     Text("Limite")
                 }
@@ -719,29 +856,28 @@ private struct PlanCardSheet: View {
                         ForEach(1...31, id: \.self) { d in Text("\(d)").tag(d) }
                     }
                     .pickerStyle(.menu)
+                    .planRow()
                     Picker("Vence no dia", selection: $venc) {
                         ForEach(1...31, id: \.self) { d in Text("\(d)").tag(d) }
                     }
                     .pickerStyle(.menu)
+                    .planRow()
                 } header: {
                     Text("Datas da fatura")
                 }
-                if original != nil {
-                    Section {
-                        Button("Apagar cartão", role: .destructive) { confirmDelete = true }
-                    }
-                }
             }
+            .planSheetForm()
             .navigationTitle(original == nil ? "Novo cartão" : "Editar cartão")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                PlanSheetToolbar(canSave: !planTrim(nome).isEmpty, onClose: { dismiss() }, onSave: { save() })
+                PlanSheetToolbar(canSave: !planTrim(nome).isEmpty, onClose: { dismiss() }, onSave: { save() },
+                                 delete: original == nil ? nil : PlanDelete(menuTitle: "Apagar cartão", question: "Apagar este cartão?",
+                                                                            message: "Os lançamentos continuam no extrato.",
+                                                                            action: { delete() }))
             }
         }
-        .confirmDialog("Apagar este cartão?", isPresented: $confirmDelete,
-                       message: "Os lançamentos continuam no extrato.") { delete() }
-        .tint(Theme.green)
-        .scrollContentBackground(.hidden)
+        // vidro: abre mostrando o cartão e os campos principais, sobe para a tela toda
+        .presentationDetents([.fraction(0.78), .tall])
         .presentationDragIndicator(.visible)
     }
 
@@ -801,19 +937,7 @@ private struct PlanCardSheet: View {
 
     private func delete() {
         guard let o = original else { return }
-        let pos = store.config.cartoes.firstIndex(where: { $0.id == o.id }) ?? 0
-        let s = store
-        // apaga só este item sobre a versão mais nova (não desfaz o que veio da web no meio)
-        store.editConfig(["cartoes"]) { c in c.setCartoes(c.cartoes.filter { $0.id != o.id }) }
-        planHaptic(.warning)
-        nav.show("Cartão apagado", symbol: "trash.fill", action: {
-            s.editConfig(["cartoes"]) { c in
-                var l = c.cartoes
-                guard !l.contains(where: { $0.id == o.id }) else { return }
-                l.insert(o, at: min(pos, l.count))
-                c.setCartoes(l)
-            }
-        })
+        planRemoveCard(o, store: store, nav: nav)
         dismiss()
     }
 }
@@ -822,6 +946,7 @@ private struct PlanCardSheet: View {
 
 private struct PlanFixedSection: View {
     @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
     @Binding var sheet: PlanSheet?
 
     var body: some View {
@@ -842,6 +967,12 @@ private struct PlanFixedSection: View {
                             PlanFixedRow(f: f, lancado: mes.first(where: { $0.fx == f.id }))
                         }
                         .buttonStyle(.pressSoft)
+                        .contextMenu {
+                            Button { sheet = .fixed(f) } label: { Label("Editar", systemImage: "pencil") }
+                            Button(role: .destructive) {
+                                planRemoveFixed(f, store: store, nav: nav)
+                            } label: { Label("Apagar", systemImage: "trash") }
+                        }
                     }
                 }
                 .padding(.horizontal, 14)
@@ -891,7 +1022,6 @@ private struct PlanAutoToggle: View {
             }
         }
         .tint(Theme.green)
-        .scrollContentBackground(.hidden)
         .padding(14)
         .surface()
         .sensoryFeedback(.selection, trigger: s.config.autoFixos)
@@ -975,7 +1105,6 @@ private struct PlanFixedSheet: View {
     @State private var dia: Int
     @State private var cat: String
     @State private var varia: Bool
-    @State private var confirmDelete = false
     private let original: Fixed?
 
     init(fixed: Fixed?, defaultCat: String) {
@@ -992,15 +1121,24 @@ private struct PlanFixedSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    SegmentedPill(options: [(Kind.out, "Saída"), (Kind.in, "Entrada")], selection: $kind)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
+                    // segmentado nativo do sistema (vidro, segue o ajuste de transparência)
+                    Picker("Tipo", selection: $kind) {
+                        Text("Saída").tag(Kind.out)
+                        Text("Entrada").tag(Kind.in)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
                 }
                 Section {
                     TextField(kind == .in ? "Nome, como Salário" : "Nome, como Aluguel ou Internet", text: $nome)
+                        .planRow()
                     TextField(varia ? "Valor de sempre (opcional)" : "Valor", text: $valor)
                         .keyboardType(.decimalPad)
-                    Toggle("O valor muda todo mês", isOn: $varia)
+                        .planRow()
+                    Toggle("O valor muda todo mês", isOn: $varia.animation(Theme.snappy))
+                        .planRow()
                 } header: {
                     Text(kind == .in ? "Entrada fixa" : "Conta fixa")
                 }
@@ -1009,36 +1147,37 @@ private struct PlanFixedSheet: View {
                         ForEach(1...31, id: \.self) { d in Text("\(d)").tag(d) }
                     }
                     .pickerStyle(.menu)
+                    .planRow()
                     Picker("Categoria", selection: $cat) {
                         ForEach(cats, id: \.self) { c in
-                            Label(c, systemImage: Cats.style(c).symbol).tag(c)
+                            Label(c, systemImage: Cats.outline(Cats.style(c).symbol)).tag(c)
                         }
                     }
                     .pickerStyle(.menu)
+                    .planRow()
                 } header: {
                     Text("Quando e onde")
                 } footer: {
                     Text(original == nil ? "Começa a entrar sozinha a partir do mês que vem, como pendente." : "As mudanças valem para os próximos meses.")
                 }
-                if original != nil {
-                    Section {
-                        Button(kind == .in ? "Apagar entrada fixa" : "Apagar conta fixa", role: .destructive) { confirmDelete = true }
-                    }
-                }
             }
-            .navigationTitle(original == nil ? "Nova conta fixa" : "Editar conta fixa")
+            .planSheetForm()
+            .navigationTitle(original == nil ? (kind == .in ? "Nova entrada fixa" : "Nova conta fixa")
+                                             : (kind == .in ? "Editar entrada fixa" : "Editar conta fixa"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                PlanSheetToolbar(canSave: valido, onClose: { dismiss() }, onSave: { save() })
+                PlanSheetToolbar(canSave: valido, onClose: { dismiss() }, onSave: { save() },
+                                 delete: original == nil ? nil : PlanDelete(menuTitle: kind == .in ? "Apagar entrada fixa" : "Apagar conta fixa",
+                                                                            question: kind == .in ? "Apagar esta entrada fixa?" : "Apagar esta conta fixa?",
+                                                                            message: "O que já foi lançado continua no extrato.",
+                                                                            action: { delete() }))
             }
             .onChange(of: kind) {
                 if !cats.contains(cat) { cat = cats.first ?? cat }
             }
+            .sensoryFeedback(.selection, trigger: kind)
         }
-        .confirmDialog(kind == .in ? "Apagar esta entrada fixa?" : "Apagar esta conta fixa?", isPresented: $confirmDelete,
-                       message: "O que já foi lançado continua no extrato.") { delete() }
-        .tint(Theme.green)
-        .scrollContentBackground(.hidden)
+        .presentationDetents([.medium, .tall])
         .presentationDragIndicator(.visible)
     }
 
@@ -1075,19 +1214,7 @@ private struct PlanFixedSheet: View {
 
     private func delete() {
         guard let o = original else { return }
-        let pos = store.config.fixos.firstIndex(where: { $0.id == o.id }) ?? 0
-        let s = store
-        // apaga só este item sobre a versão mais nova (não desfaz o que veio da web no meio)
-        store.editConfig(["fixos"]) { c in c.setFixos(c.fixos.filter { $0.id != o.id }) }
-        planHaptic(.warning)
-        nav.show(o.kind == .in ? "Entrada fixa removida" : "Conta fixa removida", symbol: "trash.fill", action: {
-            s.editConfig(["fixos"]) { c in
-                var l = c.fixos
-                guard !l.contains(where: { $0.id == o.id }) else { return }
-                l.insert(o, at: min(pos, l.count))
-                c.setFixos(l)
-            }
-        })
+        planRemoveFixed(o, store: store, nav: nav)
         dismiss()
     }
 }
@@ -1096,6 +1223,7 @@ private struct PlanFixedSheet: View {
 
 private struct PlanGoalsSection: View {
     @Environment(Store.self) private var store
+    @Environment(Nav.self) private var nav
     @Binding var sheet: PlanSheet?
 
     var body: some View {
@@ -1109,6 +1237,14 @@ private struct PlanGoalsSection: View {
                 PlanGoalsSummary(metas: metas)
                 ForEach(metas) { g in
                     PlanGoalCard(goal: g, onOpen: { sheet = .goal(g) }, onDeposit: { sheet = .deposit(g) })
+                        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+                        .contextMenu {
+                            Button { sheet = .deposit(g) } label: { Label("Guardar dinheiro", systemImage: "plus.circle") }
+                            Button { sheet = .goal(g) } label: { Label("Editar meta", systemImage: "pencil") }
+                            Button(role: .destructive) {
+                                planRemoveGoal(g, store: store, nav: nav)
+                            } label: { Label("Apagar meta", systemImage: "trash") }
+                        }
                 }
             }
         }
@@ -1237,7 +1373,6 @@ private struct PlanGoalSheet: View {
     @State private var guardado: String
     @State private var temPrazo: Bool
     @State private var prazo: Date
-    @State private var confirmDelete = false
     private let original: Goal?
 
     init(goal: Goal?) {
@@ -1257,37 +1392,40 @@ private struct PlanGoalSheet: View {
             Form {
                 Section {
                     TextField("Nome, como Viagem ou Reserva", text: $nome)
+                        .planRow()
                     TextField("Quanto quer juntar", text: $alvo)
                         .keyboardType(.decimalPad)
+                        .planRow()
                     TextField("Já guardado (opcional)", text: $guardado)
                         .keyboardType(.decimalPad)
+                        .planRow()
                 } header: {
                     Text("Meta")
                 }
                 Section {
                     Toggle("Tem prazo", isOn: $temPrazo.animation(Theme.snappy))
+                        .planRow()
                     if temPrazo {
                         DatePicker("Até", selection: $prazo, displayedComponents: .date)
+                            .tint(Theme.green)
+                            .environment(\.locale, Locale(identifier: "pt_BR"))
+                            .planRow()
                     }
                 } footer: {
                     Text(hint)
                 }
-                if original != nil {
-                    Section {
-                        Button("Apagar meta", role: .destructive) { confirmDelete = true }
-                    }
-                }
             }
+            .planSheetForm()
             .navigationTitle(original == nil ? "Nova meta" : "Editar meta")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                PlanSheetToolbar(canSave: valido, onClose: { dismiss() }, onSave: { save() })
+                PlanSheetToolbar(canSave: valido, onClose: { dismiss() }, onSave: { save() },
+                                 delete: original == nil ? nil : PlanDelete(menuTitle: "Apagar meta", question: "Apagar esta meta?",
+                                                                            message: "Dá para desfazer logo em seguida.",
+                                                                            action: { delete() }))
             }
         }
-        .confirmDialog("Apagar esta meta?", isPresented: $confirmDelete,
-                       message: "Dá para desfazer logo em seguida.") { delete() }
-        .tint(Theme.green)
-        .scrollContentBackground(.hidden)
+        .presentationDetents([.medium, .tall])
         .presentationDragIndicator(.visible)
     }
 
@@ -1329,19 +1467,7 @@ private struct PlanGoalSheet: View {
 
     private func delete() {
         guard let o = original else { return }
-        let pos = store.config.metas.firstIndex(where: { $0.id == o.id }) ?? 0
-        let s = store
-        // apaga só este item sobre a versão mais nova (não desfaz o que veio da web no meio)
-        store.editConfig(["metas"]) { c in c.setMetas(c.metas.filter { $0.id != o.id }) }
-        planHaptic(.warning)
-        nav.show("Meta excluída", symbol: "trash.fill", action: {
-            s.editConfig(["metas"]) { c in
-                var l = c.metas
-                guard !l.contains(where: { $0.id == o.id }) else { return }
-                l.insert(o, at: min(pos, l.count))
-                c.setMetas(l)
-            }
-        })
+        planRemoveGoal(o, store: store, nav: nav)
         dismiss()
     }
 }
@@ -1388,31 +1514,38 @@ private struct PlanDepositSheet: View {
                     }
                     .padding(.vertical, 4)
                     .animation(Theme.spring, value: mostrado)
+                    .planRow()
                 }
                 Section {
-                    SegmentedPill(options: [(false, "Guardar"), (true, "Retirar")], selection: $retirar)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
+                    Picker("Ação", selection: $retirar) {
+                        Text("Guardar").tag(false)
+                        Text("Retirar").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
                 }
                 Section {
                     TextField("R$ 0,00", text: $valor)
                         .keyboardType(.decimalPad)
                         .font(.app(28, .bold)).tracking(-0.56)
+                        .planRow()
                 } header: {
                     Text(retirar ? "Quanto vai retirar" : "Quanto vai guardar")
                 } footer: {
                     Text(rodape)
                 }
             }
+            .planSheetForm()
             .navigationTitle(retirar ? "Retirar da meta" : "Guardar dinheiro")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 PlanSheetToolbar(canSave: (Fmt.parse(valor) ?? 0) > 0 && salvo == nil, onClose: { dismiss() }, onSave: { save() })
             }
+            .sensoryFeedback(.selection, trigger: retirar)
         }
-        .tint(Theme.green)
-        .scrollContentBackground(.hidden)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .tall])
         .presentationDragIndicator(.visible)
         .sensoryFeedback(.success, trigger: sucesso)
     }
