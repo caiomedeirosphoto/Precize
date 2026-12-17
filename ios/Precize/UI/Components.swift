@@ -575,17 +575,29 @@ struct GlassField: View {
     var symbol: String? = nil
     var secure = false
     var keyboard: UIKeyboardType = .default
+    @State private var mostrar = false
+    /// E-mail e senha nunca ganham maiúscula automática nem correção (a senha ia com a 1ª letra maiúscula)
+    private var literal: Bool { secure || keyboard == .emailAddress }
     var body: some View {
         HStack(spacing: 10) {
             if let symbol { Image(systemName: symbol).foregroundStyle(Theme.text2).frame(width: 22) }
             Group {
-                if secure { SecureField(placeholder, text: $text) } else { TextField(placeholder, text: $text) }
+                if secure && !mostrar { SecureField(placeholder, text: $text) } else { TextField(placeholder, text: $text) }
             }
             .keyboardType(keyboard)
-            .textInputAutocapitalization(keyboard == .emailAddress ? .never : .sentences)
-            .autocorrectionDisabled(keyboard == .emailAddress)
+            .textInputAutocapitalization(literal ? .never : .sentences)
+            .autocorrectionDisabled(literal)
             .foregroundStyle(.white)
             .font(.mont(17)).tracking(-0.34)
+            if secure {
+                Button { mostrar.toggle() } label: {
+                    Image(systemName: mostrar ? "eye.slash.fill" : "eye.fill")
+                        .foregroundStyle(Theme.text2)
+                        .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(mostrar ? "Esconder senha" : "Mostrar senha")
+            }
         }
         .padding(.horizontal, 18)
         .frame(height: 56)

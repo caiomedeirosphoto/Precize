@@ -1186,6 +1186,7 @@ private struct PlanGoalCard: View {
                             .font(.mont(17, .semibold)).tracking(-0.34)
                             .foregroundStyle(.white)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         Text("\(Fmt.money0(goal.guardado)) de \(Fmt.money0(goal.alvo))")
                             .font(.mont(14, .medium)).tracking(-0.28)
                             .foregroundStyle(Theme.text2)
