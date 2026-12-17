@@ -93,12 +93,14 @@ final class PrecizeFlowTests: XCTestCase {
             tapButton("Saída"); pause(0.5)
             // puxar para baixo fecha de vez (sem ficar preso na metade)
             app.swipeDown(velocity: .fast); pause(0.8)
-            if !app.buttons["Buscar"].firstMatch.isHittable { app.swipeDown(velocity: .fast); pause(0.8) }
+            if app.buttons["Fechar"].firstMatch.exists { app.swipeDown(velocity: .fast); pause(0.8) }
         }
 
         // busca do extrato: campo embaixo, sobre o teclado; barra de abas some e volta
         let busca = app.buttons["Buscar"].firstMatch
-        if busca.waitForExistence(timeout: 3) {
+        let tocavel = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: busca)
+        wait(for: [tocavel], timeout: 8)
+        if busca.exists && busca.isHittable {
             busca.tap(); pause(0.8)
             app.typeText("merc"); pause(0.8); shot("busca")
             app.typeText("\n"); pause(0.9); shot("busca-aplicada")

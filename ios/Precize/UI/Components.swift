@@ -82,19 +82,36 @@ extension View {
 // MARK: - Botões
 
 /// Toque com afundada suave (estilo dos apps da Apple)
-struct PressStyle: ButtonStyle {
+/// Vibra de leve quando o toque vira ação (não ao encostar nem ao rolar a lista por cima do botão)
+struct PressStyle: PrimitiveButtonStyle {
     var scale: CGFloat = 0.96
+    func makeBody(configuration: Configuration) -> some View {
+        PressBody(configuration: configuration, scale: scale)
+    }
+}
+
+private struct PressBody: View {
+    let configuration: PrimitiveButtonStyleConfiguration
+    let scale: CGFloat
+    @State private var taps = 0
+    var body: some View {
+        Button { taps += 1; configuration.trigger() } label: { configuration.label }
+            .buttonStyle(PressVisual(scale: scale))
+            .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: taps)
+    }
+}
+
+private struct PressVisual: ButtonStyle {
+    let scale: CGFloat
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? scale : 1)
             .opacity(configuration.isPressed ? 0.85 : 1)
             .animation(.spring(response: 0.22, dampingFraction: 0.7), value: configuration.isPressed)
-            // toque leve no dedo ao encostar (todo botão do app responde, como nos apps nativos)
-            .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: configuration.isPressed) { _, novo in novo }
     }
 }
 
-extension ButtonStyle where Self == PressStyle {
+extension PrimitiveButtonStyle where Self == PressStyle {
     static var press: PressStyle { PressStyle() }
     static var pressSoft: PressStyle { PressStyle(scale: 0.98) }
 }

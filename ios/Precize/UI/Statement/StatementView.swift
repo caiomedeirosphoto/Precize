@@ -46,7 +46,7 @@ struct StatementView: View {
                 .animation(searchAnimation, value: searching)
             }
             .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.interactively)
+            .scrollDismissesKeyboard(.immediately)
             .reportsTabScroll()
             .topFade()
             .background(ScreenBackground())
@@ -62,7 +62,6 @@ struct StatementView: View {
             .toolbar(.hidden, for: .navigationBar)
             .refreshable { await store.pull() }
             .sensoryFeedback(.impact(weight: .medium), trigger: hapticTick)
-            .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: searching) { _, novo in novo }
         }
         // teclado desceu (rolar, tecla Buscar, tocar fora): o campo some e a barra volta
         .onChange(of: searchFocus) { _, focado in

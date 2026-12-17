@@ -83,7 +83,6 @@ struct DetailsSheet: View {
         .onChange(of: draft.met) { _, _ in
             if !isCredit { draft.parcelas = 1 }
         }
-        .sensoryFeedback(.selection, trigger: draft.met)
         .sensoryFeedback(.selection, trigger: draft.parcelas)
         .sensoryFeedback(.selection, trigger: draft.d)
         .sensoryFeedback(.selection, trigger: draft.repetir)

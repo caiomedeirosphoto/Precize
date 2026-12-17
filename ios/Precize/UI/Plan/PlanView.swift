@@ -28,9 +28,14 @@ struct PlanView: View {
                     .labelsHidden()
                     .controlSize(.large)
                     .sensoryFeedback(.selection, trigger: nav.planSection)
-                    PlanSectionContent(section: nav.planSection, sheet: $sheet)
-                        .id(nav.planSection)
-                        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity))
+                    // a seção nova surge por cima da antiga (que some rápido): nada empurra nem pula
+                    ZStack(alignment: .top) {
+                        PlanSectionContent(section: nav.planSection, sheet: $sheet)
+                            .id(nav.planSection)
+                            .transition(reduceMotion ? AnyTransition.opacity
+                                        : AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)),
+                                                                   removal: .opacity.animation(.easeOut(duration: 0.12))))
+                    }
                 }
                 .padding(.horizontal, Theme.pad)
                 .padding(.bottom, 32)
@@ -228,6 +233,7 @@ private struct PlanGlassButton: View {
         }
         .buttonBorderShape(.capsule)
         .controlSize(size)
+        .accessibilityLabel(title)
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: taps)
     }
 

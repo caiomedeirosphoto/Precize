@@ -88,7 +88,6 @@ struct CategoryPicker: View {
         }
         .presentationDetents([.medium, .tall])
         .presentationDragIndicator(.visible)
-        .sensoryFeedback(.selection, trigger: picked)
     }
 
     // MARK: partes

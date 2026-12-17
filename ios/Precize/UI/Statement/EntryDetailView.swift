@@ -99,6 +99,11 @@ struct EntryDetailView: View {
                 }
             }
             .onChange(of: draft.kind) { _, novo in
+                // voltar ao tipo original devolve a categoria original (trocar e destrocar não muda nada)
+                if novo == original.kind {
+                    draft.cat = original.cat
+                    return
+                }
                 let cats = store.config.cats(novo)
                 if !cats.contains(draft.cat), let primeira = cats.first {
                     draft.cat = primeira
@@ -410,14 +415,22 @@ struct EntryDetailView: View {
 /// (vermelho suave na saída, verde suave na entrada); os textos ficam brancos nos dois.
 private struct KindSwitch: View {
     @Binding var kind: Kind
-    @Namespace private var ns
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GlassEffectContainer(spacing: 8) {
-            HStack(spacing: 0) {
-                option(.out, "Saída", Theme.outSoft)
-                option(.in, "Entrada", Theme.inSoft)
+            ZStack(alignment: .leading) {
+                // um só destaque de vidro que desliza (vermelho na saída, verde na entrada)
+                Capsule()
+                    .fill(Color.clear)
+                    .glass(Capsule(), tint: (kind == .out ? Theme.outSoft : Theme.inSoft).opacity(0.55), interactive: true)
+                    .frame(width: 116, height: 36)
+                    .offset(x: kind == .out ? 0 : 116)
+                    .allowsHitTesting(false)
+                HStack(spacing: 0) {
+                    option(.out, "Saída", Theme.outSoft)
+                    option(.in, "Entrada", Theme.inSoft)
+                }
             }
             .padding(4)
             .background(
@@ -440,14 +453,6 @@ private struct KindSwitch: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
                 .frame(height: 36)
-                .background {
-                    if on {
-                        Capsule()
-                            .fill(Color.clear)
-                            .glass(Capsule(), tint: color.opacity(0.55), interactive: true)
-                            .matchedGeometryEffect(id: "kind-thumb", in: ns)
-                    }
-                }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
