@@ -41,9 +41,10 @@ struct CategoryPicker: View {
                     gridSection
                     actionsRow
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.pad)
                 .padding(.top, 8)
                 .padding(.bottom, 28)
+                .animation(Theme.snappy, value: query.isEmpty)
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(kind == .out ? "Categoria do gasto" : "Categoria da entrada")
@@ -77,9 +78,7 @@ struct CategoryPicker: View {
 
     private var topSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Mais usadas")
-                .font(.app(15, .semibold)).tracking(-0.15)
-                .foregroundStyle(Theme.text2)
+            CatPickerTitle(text: "Mais usadas")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 14) {
                     ForEach(store.maisUsadas(kind), id: \.self) { c in
@@ -87,6 +86,8 @@ struct CategoryPicker: View {
                             CatPickerTopItem(cat: c, on: c == selected)
                         }
                         .buttonStyle(.press)
+                        .accessibilityLabel(c)
+                        .accessibilityAddTraits(c == selected ? .isSelected : [])
                     }
                 }
                 .padding(.vertical, 4)
@@ -98,31 +99,34 @@ struct CategoryPicker: View {
     @ViewBuilder private var gridSection: some View {
         let list = filtered
         VStack(alignment: .leading, spacing: 12) {
-            Text(query.isEmpty ? "Todas" : "Resultados")
-                .font(.app(15, .semibold)).tracking(-0.15)
-                .foregroundStyle(Theme.text2)
+            CatPickerTitle(text: query.isEmpty ? "Todas" : "Resultados")
             if list.isEmpty {
                 Button { create(query) } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.system(size: 22))
-                            .foregroundStyle(Theme.green)
+                        NeutralIcon(symbol: "plus", size: 36)
                         Text("Criar \u{201C}\(query.trimmingCharacters(in: .whitespaces))\u{201D}")
                             .font(.app(16, .semibold)).tracking(-0.16)
                             .foregroundStyle(.white)
+                            .lineLimit(1)
                         Spacer()
                     }
-                    .padding(14)
-                    .surface(16, fill: Theme.s2)
+                    .padding(.leading, 8)
+                    .padding(.trailing, 16)
+                    .frame(height: 52)
+                    .surfacePill(fill: Theme.s2)
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.pressSoft)
+                .transition(.opacity)
             } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     ForEach(list, id: \.self) { c in
                         Button { pick(c) } label: {
                             CatPickerCell(cat: c, on: c == selected)
                         }
-                        .buttonStyle(.pressSoft)
+                        .buttonStyle(.press)
+                        .accessibilityLabel(c)
+                        .accessibilityAddTraits(c == selected ? .isSelected : [])
                     }
                 }
             }
@@ -140,7 +144,7 @@ struct CategoryPicker: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
-                    .tonal(Capsule(), .white, 0.08)
+                    .surfacePill(fill: Theme.s2)
                     .contentShape(Capsule())
             }
             .buttonStyle(.press)
@@ -151,7 +155,7 @@ struct CategoryPicker: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
-                    .tonal(Capsule(), .white, 0.08)
+                    .surfacePill(fill: Theme.s2)
                     .contentShape(Capsule())
             }
             .buttonStyle(.press)
@@ -188,49 +192,73 @@ private func catPickerFold(_ s: String) -> String {
     s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "pt_BR"))
 }
 
+private struct CatPickerTitle: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.app(13, .semibold))
+            .foregroundStyle(Theme.text2)
+            .padding(.leading, 6)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Atalho das mais usadas: círculo neutro; selecionada fica branca (ícone preenchido)
 private struct CatPickerTopItem: View {
     let cat: String
     let on: Bool
 
     var body: some View {
         VStack(spacing: 7) {
-            CatIcon(cat: cat, size: 52)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 52 * 0.3 + 4, style: .continuous)
-                        .strokeBorder(on ? Color.white : Color.clear, lineWidth: 2)
-                        .padding(-4)
-                )
+            NeutralIcon(symbol: Cats.style(cat).symbol, size: 54, filled: on)
             Text(cat)
                 .font(.app(12, .medium))
                 .foregroundStyle(on ? .white : Theme.text2)
                 .lineLimit(1)
                 .frame(width: 70)
         }
+        .contentShape(Rectangle())
     }
 }
 
+/// Célula em pílula: neutra; selecionada fica branca com texto preto
 private struct CatPickerCell: View {
     let cat: String
     let on: Bool
 
     var body: some View {
         HStack(spacing: 10) {
-            CatIcon(cat: cat, size: 36)
+            Circle()
+                .fill(on ? Color.black.opacity(0.08) : Theme.iconBg)
+                .overlay(Circle().strokeBorder(Color.white.opacity(on ? 0 : 0.07), lineWidth: 0.6))
+                .overlay(
+                    Image(systemName: Cats.style(cat).symbol)
+                        .symbolVariant(on ? .fill : .none)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(on ? Color.black : Color.white.opacity(0.92))
+                )
+                .frame(width: 36, height: 36)
             Text(cat)
                 .font(.app(15, .semibold)).tracking(-0.15)
-                .foregroundStyle(.white)
+                .foregroundStyle(on ? Color.black : .white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 4)
             if on {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Theme.green)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Color.black)
             }
         }
-        .padding(.horizontal, 10)
-        .frame(height: 56)
-        .surface(16, fill: on ? Theme.s3 : Theme.s2)
-        .contentShape(Rectangle())
+        .padding(.leading, 8)
+        .padding(.trailing, 14)
+        .frame(height: 52)
+        .background(
+            Capsule()
+                .fill(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(Theme.s2))
+                .overlay(Capsule().strokeBorder(on ? Color.clear : Theme.line, lineWidth: 0.6))
+        )
+        .contentShape(Capsule())
     }
 }
 
@@ -275,7 +303,7 @@ struct CategoryEditor: View {
                             } label: {
                                 Label("Renomear", systemImage: "pencil")
                             }
-                            .tint(Theme.blue)
+                            .tint(Theme.s3)
                         }
                         .listRowBackground(Theme.s1)
                 }
@@ -289,8 +317,8 @@ struct CategoryEditor: View {
                     addText = ""
                     showAdd = true
                 } label: {
-                    Label("Nova categoria", systemImage: "plus.circle.fill")
-                        .foregroundStyle(Theme.green)
+                    Label("Nova categoria", systemImage: "plus.circle")
+                        .foregroundStyle(.white)
                 }
                 .listRowBackground(Theme.s1)
             }

@@ -33,7 +33,7 @@ struct Keypad: View {
                 }
             }
         }
-        .sensoryFeedback(.impact(weight: .light, intensity: 0.75), trigger: taps)
+        .sensoryFeedback(.impact(weight: .light, intensity: 0.55), trigger: taps)
         .sensoryFeedback(.impact(weight: .medium), trigger: clears)
     }
 
@@ -45,9 +45,9 @@ struct Keypad: View {
             label(k)
                 .frame(maxWidth: .infinity)
                 .frame(height: keyHeight)
-                .contentShape(Rectangle())
+                .contentShape(Capsule())
         }
-        .buttonStyle(KeypadKeyStyle())
+        .buttonStyle(KeypadKeyStyle(subtle: k == .back || k == .doubleZero))
         .simultaneousGesture(
             LongPressGesture(minimumDuration: 0.45).onEnded { _ in
                 if k == .back {
@@ -67,11 +67,11 @@ struct Keypad: View {
                 .foregroundStyle(.white)
         case .doubleZero:
             Text("00")
-                .font(.app(26, .medium)).tracking(-0.52)
+                .font(.app(24, .medium)).tracking(-0.48)
                 .foregroundStyle(.white)
         case .back, .clear:
             Image(systemName: "delete.left")
-                .font(.system(size: 22, weight: .medium))
+                .font(.system(size: 21, weight: .medium))
                 .foregroundStyle(.white)
         }
     }
@@ -86,19 +86,21 @@ struct Keypad: View {
     }
 }
 
-/// Tecla com brilho suave ao tocar
+/// Tecla em pílula neutra: clareia e afunda com mola ao tocar
 private struct KeypadKeyStyle: ButtonStyle {
+    var subtle = false
+
     func makeBody(configuration: Configuration) -> some View {
+        let p = configuration.isPressed
         configuration.label
+            .scaleEffect(p ? 1.08 : 1)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Color.white.opacity(configuration.isPressed ? 0.16 : 0.045))
+                Capsule()
+                    .fill(Color.white.opacity(p ? 0.17 : (subtle ? 0.025 : 0.055)))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(p ? 0.14 : 0.05), lineWidth: 0.6))
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(Color.white.opacity(configuration.isPressed ? 0.12 : 0.05), lineWidth: 0.6)
-            )
-            .scaleEffect(configuration.isPressed ? 0.94 : 1)
-            .animation(.spring(response: 0.18, dampingFraction: 0.68), value: configuration.isPressed)
+            .scaleEffect(p ? 0.93 : 1)
+            .animation(p ? .spring(response: 0.16, dampingFraction: 0.72) : .spring(response: 0.32, dampingFraction: 0.6),
+                       value: p)
     }
 }

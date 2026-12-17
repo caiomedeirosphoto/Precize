@@ -2,61 +2,134 @@ import SwiftUI
 
 // MARK: - Emblema 3D do Precize
 
+/// Logo 3D vivo: flutua, balança em 3D (eixos com períodos diferentes), o brilho respira
+/// e dá um pulinho quando `pulse` muda. Tudo em animações implícitas (Core Animation),
+/// sem relógio por quadro. Pausa com Reduzir Movimento e com Modo de Pouca Energia.
 struct EmblemView: View {
     var size: CGFloat = 150
     var glow = true
     var animate = true
-    @State private var t = false
+    /// Mude este número para o logo dar um pulinho (ex.: a cada dígito digitado)
+    var pulse: Int = 0
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var floatUp = false
+    @State private var swayY = false
+    @State private var swayX = false
+    @State private var breathe = false
+    @State private var sheen = false
+    @State private var started = false
+
+    private var still: Bool {
+        !animate || reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled
+    }
 
     var body: some View {
         ZStack {
             if glow {
+                // halo da marca, bem suave (gradiente já é macio, sem blur)
                 Circle()
-                    .fill(RadialGradient(colors: [Theme.green.opacity(0.55), Theme.green.opacity(0.0)], center: .center, startRadius: 0, endRadius: size * 0.75))
+                    .fill(RadialGradient(colors: [Theme.green.opacity(0.30), Theme.green.opacity(0.08), Theme.green.opacity(0)],
+                                         center: .center, startRadius: 0, endRadius: size * 0.78))
                     .frame(width: size * 1.6, height: size * 1.6)
-                    .blur(radius: 20)
-                    .scaleEffect(t ? 1.06 : 0.94)
-                    .opacity(t ? 0.95 : 0.7)
+                    .scaleEffect(breathe ? 1.07 : 0.93)
+                    .opacity(breathe ? 1 : 0.62)
             }
-            Image("Emblem")
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: size, height: size)
-                .shadow(color: Theme.green.opacity(glow ? 0.55 : 0), radius: 18)
-                .shadow(color: .black.opacity(0.5), radius: 16, y: 18)
-                .rotation3DEffect(.degrees(t ? -14 : -22), axis: (x: 0.2, y: 1, z: 0), perspective: 0.6)
-                .offset(y: t ? -4 : 4)
+            logo
+                .shadow(color: .black.opacity(0.45), radius: 14, y: 14)
+                .rotation3DEffect(.degrees(swayY ? 20 : -20), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
+                .rotation3DEffect(.degrees(swayX ? 6 : -6), axis: (x: 1, y: 0, z: 0), perspective: 0.55)
+                .keyframeAnimator(initialValue: EmblemHop(), trigger: still ? 0 : pulse) { content, v in
+                    content
+                        .scaleEffect(v.scale)
+                        .offset(y: v.lift)
+                } keyframes: { _ in
+                    KeyframeTrack(\.scale) {
+                        SpringKeyframe(1.07, duration: 0.12, spring: .snappy)
+                        SpringKeyframe(1.0, duration: 0.42, spring: .bouncy)
+                    }
+                    KeyframeTrack(\.lift) {
+                        CubicKeyframe(-7, duration: 0.12)
+                        SpringKeyframe(0, duration: 0.46, spring: .bouncy)
+                    }
+                }
+                .offset(y: floatUp ? -5 : 5)
         }
-        .onAppear {
-            guard animate, !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: true)) { t = true }
-        }
+        .onAppear(perform: start)
         .accessibilityHidden(true)
+    }
+
+    /// A imagem com um reflexo de luz que passa devagar (dá volume)
+    private var logo: some View {
+        Image("Emblem")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .overlay {
+                LinearGradient(colors: [.white.opacity(0), .white.opacity(0.22), .white.opacity(0)],
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(width: size * 0.7, height: size)
+                    .rotationEffect(.degrees(18))
+                    .offset(x: sheen ? size * 0.45 : -size * 0.45)
+                    .blendMode(.plusLighter)
+                    .mask {
+                        Image("Emblem")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: size, height: size)
+                    }
+                    .allowsHitTesting(false)
+                    .opacity(still ? 0 : 1)
+            }
+    }
+
+    private func start() {
+        guard !started, !still else { return }
+        started = true
+        // fora da transação de aparecer (senão a repetição "pega" o layout da tela);
+        // períodos diferentes: o movimento nunca se repete igual
+        Task { @MainActor in
+            withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) { floatUp = true }
+            withAnimation(.easeInOut(duration: 4.6).repeatForever(autoreverses: true)) { swayY = true }
+            withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { swayX = true }
+            withAnimation(.easeInOut(duration: 2.2).repeatForever(autoreverses: true)) { breathe = true }
+            withAnimation(.easeInOut(duration: 4.6).repeatForever(autoreverses: true)) { sheen = true }
+        }
     }
 }
 
-/// Partículas verdes brilhando em volta do emblema
+/// Valores do pulinho do emblema
+struct EmblemHop: Sendable {
+    var scale: CGFloat = 1
+    var lift: CGFloat = 0
+}
+
+/// Partículas discretas em volta do emblema (no máximo 24, até 30 quadros por segundo).
+/// Paradas com Reduzir Movimento e com Modo de Pouca Energia.
 struct Particles: View {
-    var count = 46
+    var count = 24
     var spread: CGFloat = 150
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { tl in
+        let n = min(count, 24)
+        let paused = reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: paused)) { tl in
             Canvas { ctx, size in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
-                for i in 0..<count {
+                for i in 0..<n {
                     let seed = Double(i) * 12.9898
-                    let a = (seed.truncatingRemainder(dividingBy: 6.283)) + t * (0.05 + Double(i % 5) * 0.012)
-                    let r = spread * (0.35 + (sin(seed) * 0.5 + 0.5) * 0.85)
+                    let a = seed.truncatingRemainder(dividingBy: 6.283) + t * (0.045 + Double(i % 5) * 0.01)
+                    let r = spread * (0.38 + (sin(seed) * 0.5 + 0.5) * 0.8)
                     let x = c.x + cos(a) * r * 1.25
-                    let y = c.y + sin(a) * r * 0.8 + sin(t * 0.8 + seed) * 6
-                    let s = 1.2 + Double(i % 4) * 0.7
-                    let o = 0.25 + 0.75 * (sin(t * 1.6 + seed) * 0.5 + 0.5)
+                    let y = c.y + sin(a) * r * 0.78 + sin(t * 0.7 + seed) * 5
+                    let s = 1.1 + Double(i % 4) * 0.6
+                    let o = 0.18 + 0.6 * (sin(t * 1.3 + seed) * 0.5 + 0.5)
                     ctx.opacity = o
-                    ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: s, height: s)), with: .color(Theme.green2))
+                    let color: Color = i % 3 == 0 ? Theme.green2 : .white
+                    ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: s, height: s)), with: .color(color))
                 }
             }
         }

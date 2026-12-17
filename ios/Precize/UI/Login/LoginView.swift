@@ -38,15 +38,17 @@ struct LoginView: View {
         }
         .sensoryFeedback(.error, trigger: falhas)
         .onAppear {
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.05)) { appeared = true }
+            withAnimation(.spring(response: 0.55, dampingFraction: 0.86).delay(0.05)) { appeared = true }
         }
     }
 
     private var hero: some View {
         VStack(spacing: 0) {
             ZStack {
-                Particles(count: 40, spread: 125)
-                    .frame(height: 250)
+                if !ProcessInfo.processInfo.isLowPowerModeEnabled {
+                    Particles(count: 40, spread: 125)
+                        .frame(height: 250)
+                }
                 EmblemView(size: 150)
             }
             .frame(height: 250)
@@ -69,9 +71,9 @@ struct LoginView: View {
         VStack(spacing: 12) {
             SegmentedPill(options: [(LoginMode.entrar, "Entrar"), (LoginMode.criar, "Criar conta")], selection: $mode)
                 .padding(.bottom, 4)
-            GlassField(placeholder: "E-mail", text: $email, symbol: "envelope.fill", keyboard: .emailAddress)
+            GlassField(placeholder: "E-mail", text: $email, symbol: "envelope", keyboard: .emailAddress)
                 .textContentType(.username)
-            GlassField(placeholder: mode == .criar ? "Crie uma senha (6 ou mais)" : "Senha", text: $senha, symbol: "lock.fill", secure: true)
+            GlassField(placeholder: mode == .criar ? "Crie uma senha (6 ou mais)" : "Senha", text: $senha, symbol: "lock", secure: true)
                 .textContentType(mode == .criar ? UITextContentType.newPassword : UITextContentType.password)
                 .onSubmit { submit() }
             messages
@@ -89,12 +91,17 @@ struct LoginView: View {
             }
             .padding(.top, 6)
             if mode == .entrar {
-                Button("Esqueci minha senha") { reset() }
-                    .font(.app(15, .semibold)).tracking(-0.15)
-                    .foregroundStyle(Theme.green)
-                    .buttonStyle(.press)
-                    .padding(.top, 6)
-                    .disabled(loading)
+                Button { reset() } label: {
+                    Text("Esqueci minha senha")
+                        .font(.app(15, .semibold)).tracking(-0.15)
+                        .foregroundStyle(Theme.text2)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.press)
+                .padding(.top, 2)
+                .disabled(loading)
             }
             Text("Use a mesma conta do Precize na web.")
                 .font(.app(13))
@@ -117,24 +124,34 @@ struct LoginView: View {
     @ViewBuilder
     private var messages: some View {
         if let erro {
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "exclamationmark.circle.fill")
-                Text(erro).frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                Image(systemName: "exclamationmark.circle")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.red)
+                Text(erro)
+                    .foregroundStyle(Theme.red.opacity(0.92))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .font(.app(14, .medium)).tracking(-0.14)
-            .foregroundStyle(Theme.red)
-            .padding(.horizontal, 6)
-            .transition(.opacity.combined(with: .move(edge: .top)))
+            .padding(.horizontal, 20)
+            .padding(.top, 2)
+            .transition(.opacity.combined(with: .offset(y: -6)))
+            .accessibilityElement(children: .combine)
         }
         if let aviso {
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "envelope.badge.fill")
-                Text(aviso).frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                Image(systemName: "envelope.badge")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.green)
+                Text(aviso)
+                    .foregroundStyle(Theme.text2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .font(.app(14, .medium)).tracking(-0.14)
-            .foregroundStyle(Theme.green)
-            .padding(.horizontal, 6)
-            .transition(.opacity.combined(with: .move(edge: .top)))
+            .padding(.horizontal, 20)
+            .padding(.top, 2)
+            .transition(.opacity.combined(with: .offset(y: -6)))
+            .accessibilityElement(children: .combine)
         }
     }
 

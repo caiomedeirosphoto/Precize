@@ -4,17 +4,31 @@ import SwiftUI
 struct StatementView: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var query = ""
     @State private var searching = false
     @State private var hapticTick = 0
+    @FocusState private var searchFocus: Bool
 
     var body: some View {
         @Bindable var nav = nav
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 18) {
+                    VStack(spacing: 12) {
+                        ScreenHeader(title: "Extrato") {
+                            HStack(spacing: 10) {
+                                GlassIconButton(symbol: "magnifyingglass", label: "Buscar") { toggleSearch() }
+                                filterMenu
+                            }
+                        }
+                        if searching {
+                            searchField
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                        }
+                    }
                     MonthSwitcher(ym: $nav.extratoYM)
-                        .padding(.top, 4)
+                        .padding(.top, 2)
                     TotalsStrip(t: store.totals(nav.extratoYM), onSaldo: { nav.openSaldo() })
                     filterChips
                     listContent
@@ -23,37 +37,109 @@ struct StatementView: View {
                 .padding(.bottom, 24)
                 .animation(Theme.spring, value: nav.extratoFilter)
                 .animation(Theme.spring, value: nav.extratoYM)
+                .animation(Theme.spring, value: searching)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.immediately)
+            .topFade()
             .background(ScreenBackground())
             .swipeContainer()
-            .navigationTitle("Extrato")
-            .navigationBarTitleDisplayMode(.large)
-            .shrinkingNavBar()
-            .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Buscar lançamentos")
+            .toolbar(.hidden, for: .navigationBar)
             .refreshable { await store.pull() }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { searching = true } label: {
-                        Image(systemName: "magnifyingglass")
-                    }
-                    .accessibilityLabel("Buscar")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Picker("Mostrar", selection: $nav.extratoFilter) {
-                            ForEach(StatementFilter.allCases, id: \.self) { f in
-                                Text(f.rawValue).tag(f)
-                            }
-                        }
-                    } label: {
-                        Image(systemName: nav.extratoFilter == .tudo ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
-                    }
-                    .accessibilityLabel("Filtrar")
-                }
-            }
             .sensoryFeedback(.impact(weight: .medium), trigger: hapticTick)
         }
+    }
+
+    // MARK: busca
+
+    private func toggleSearch() {
+        if searching {
+            closeSearch()
+        } else {
+            withAnimation(reduceMotion ? Animation.easeOut(duration: 0.2) : Theme.spring) { searching = true }
+        }
+    }
+
+    private func closeSearch() {
+        searchFocus = false
+        withAnimation(reduceMotion ? Animation.easeOut(duration: 0.2) : Theme.spring) {
+            query = ""
+            searching = false
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.text2)
+                TextField("", text: $query, prompt: Text("Buscar lançamentos").foregroundStyle(Theme.text3))
+                    .font(.app(16)).tracking(-0.16)
+                    .foregroundStyle(.white)
+                    .focused($searchFocus)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .onSubmit { searchFocus = false }
+                if !query.isEmpty {
+                    Button {
+                        withAnimation(Theme.snappy) { query = "" }
+                        searchFocus = true
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 16, weight: .regular))
+                            .foregroundStyle(Theme.text3)
+                            .frame(width: 28, height: 28)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Limpar busca")
+                    .transition(.opacity.combined(with: .scale(scale: 0.8)))
+                }
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 10)
+            .frame(height: 46)
+            .surfacePill(fill: Theme.s2)
+            .contentShape(Capsule())
+            .onTapGesture { searchFocus = true }
+            .animation(Theme.snappy, value: query.isEmpty)
+
+            Button { closeSearch() } label: {
+                Text("Cancelar")
+                    .font(.app(16, .medium)).tracking(-0.16)
+                    .foregroundStyle(.white)
+                    .frame(height: 46)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.press)
+        }
+        .onAppear { searchFocus = true }
+    }
+
+    private var filterMenu: some View {
+        @Bindable var nav = nav
+        let ativo = nav.extratoFilter != .tudo
+        return Menu {
+            Picker("Mostrar", selection: $nav.extratoFilter) {
+                ForEach(StatementFilter.allCases, id: \.self) { f in
+                    Text(f.rawValue).tag(f)
+                }
+            }
+        } label: {
+            Image(systemName: "line.3.horizontal.decrease")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(ativo ? Color.black : Color.white)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(ativo ? Color.white : Color.clear))
+                .contentShape(Circle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .glassCircle(interactive: true)
+        .animation(Theme.snappy, value: ativo)
+        .accessibilityLabel("Filtrar")
+        .accessibilityValue(nav.extratoFilter.rawValue)
     }
 
     // MARK: filtros
@@ -132,13 +218,13 @@ struct StatementView: View {
     private var emptyView: some View {
         if !query.trimmingCharacters(in: .whitespaces).isEmpty {
             EmptyState(symbol: "magnifyingglass", title: "Nada encontrado", message: "Nenhum lançamento com “\(query)” em \(Fmt.monthTitle(nav.extratoYM).lowercased()).")
-                .surface(22)
+                .surface()
         } else if nav.extratoFilter != .tudo {
             EmptyState(symbol: "line.3.horizontal.decrease", title: "Nada com esse filtro", message: "Toque em Tudo para ver todos os lançamentos do mês.")
-                .surface(22)
+                .surface()
         } else {
             EmptyState(symbol: "tray", title: "Nada por aqui", message: "Nenhum lançamento em \(Fmt.monthTitle(nav.extratoYM).lowercased()). Toque no + para lançar.")
-                .surface(22)
+                .surface()
         }
     }
 
@@ -215,8 +301,8 @@ private struct StmtDaySection: View {
                     }
                 }
             }
-            .padding(.horizontal, 14)
-            .surface(22)
+            .padding(.horizontal, 16)
+            .surface()
         }
     }
 

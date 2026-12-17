@@ -49,13 +49,10 @@ struct ProfileView: View {
             } message: {
                 Text("Aparece no Início e também no Precize da web.")
             }
-            .confirmationDialog("Sair da conta?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-                Button("Sair", role: .destructive) { signOut() }
-                Button("Cancelar", role: .cancel) {}
-            } message: {
-                Text("Seus dados continuam guardados na nuvem. É só entrar de novo para ver tudo.")
-            }
         }
+        .confirmDialog("Sair da conta?", isPresented: $confirmSignOut,
+                       message: "Seus dados continuam na nuvem. É só entrar de novo.",
+                       confirmTitle: "Sair", symbol: "rectangle.portrait.and.arrow.right") { signOut() }
         .tint(Theme.green)
     }
 
@@ -67,7 +64,7 @@ struct ProfileView: View {
     private var header: some View {
         VStack(spacing: 10) {
             Avatar(name: Profile.initial(store.accountName, email: email), size: 92)
-                .shadow(color: Theme.green.opacity(0.25), radius: 20)
+                .contentTransition(.opacity)
                 .padding(.top, 10)
             Button {
                 nameDraft = store.accountName
@@ -77,6 +74,8 @@ struct ProfileView: View {
                     Text(displayName)
                         .font(.app(26, .bold)).tracking(-0.52)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .contentTransition(.interpolate)
                     Image(systemName: "pencil")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.text3)
@@ -91,16 +90,19 @@ struct ProfileView: View {
                     .foregroundStyle(Theme.text2)
                     .lineLimit(1)
             }
-            HStack(spacing: 6) {
+            HStack(spacing: 7) {
                 Circle().fill(statusColor).frame(width: 7, height: 7)
                 Text(statusShort)
+                    .contentTransition(.interpolate)
             }
-            .font(.app(12, .semibold))
+            .font(.app(13, .semibold)).tracking(-0.13)
             .foregroundStyle(Theme.text2)
-            .padding(.horizontal, 12)
-            .frame(height: 28)
-            .tonal(Capsule(), statusColor, 0.12)
-            .padding(.top, 2)
+            .padding(.horizontal, 14)
+            .frame(height: 30)
+            .surfacePill(fill: Theme.s1)
+            .padding(.top, 4)
+            .animation(Theme.snappy, value: statusShort)
+            .accessibilityElement(children: .combine)
         }
         .frame(maxWidth: .infinity)
     }
@@ -111,42 +113,42 @@ struct ProfileView: View {
                 nameDraft = store.accountName
                 editingName = true
             } label: {
-                SettingRow(symbol: "person.fill", color: Theme.blue, title: "Nome", value: displayName)
+                SettingRow(symbol: "person", title: "Nome", value: displayName)
             }
             .buttonStyle(.plain)
-            Divider2(inset: 46)
-            SettingRow(symbol: "envelope.fill", color: Color(hex: "#5856D6"), title: "E-mail", value: email, chevron: false)
+            Divider2(inset: 48)
+            SettingRow(symbol: "envelope", title: "E-mail", value: email, chevron: false)
         }
     }
 
     private var financasGroup: some View {
         ProfileGroup(title: "Finanças") {
             Button { openSaldo() } label: {
-                SettingRow(symbol: "building.columns.fill", color: Theme.greenDeep, title: "Saldo da conta",
+                SettingRow(symbol: "building.columns", title: "Saldo da conta",
                            value: store.saldoHoje.map { Fmt.money($0) } ?? "Informar")
             }
             .buttonStyle(.plain)
-            Divider2(inset: 46)
+            Divider2(inset: 48)
             NavigationLink {
                 CategoryEditor(kind: .out)
             } label: {
-                SettingRow(symbol: "square.grid.2x2.fill", color: Color(hex: "#FF4D6D"), title: "Categorias de saída",
+                SettingRow(symbol: "arrow.up.right", title: "Categorias de saída",
                            value: "\(store.config.cats(.out).count)")
             }
             .buttonStyle(.plain)
-            Divider2(inset: 46)
+            Divider2(inset: 48)
             NavigationLink {
                 CategoryEditor(kind: .in)
             } label: {
-                SettingRow(symbol: "arrow.down.circle.fill", color: Theme.green, title: "Categorias de entrada",
+                SettingRow(symbol: "arrow.down.left", title: "Categorias de entrada",
                            value: "\(store.config.cats(.in).count)")
             }
             .buttonStyle(.plain)
-            Divider2(inset: 46)
+            Divider2(inset: 48)
             NavigationLink {
                 ProfileMethodsEditor()
             } label: {
-                SettingRow(symbol: "creditcard.fill", color: Color(hex: "#3B9BFF"), title: "Formas de pagamento",
+                SettingRow(symbol: "creditcard", title: "Formas de pagamento",
                            value: "\(store.config.mets.count)")
             }
             .buttonStyle(.plain)
@@ -156,7 +158,7 @@ struct ProfileView: View {
     private var appGroup: some View {
         ProfileGroup(title: "App") {
             HStack(spacing: 14) {
-                ProfileIconBox(symbol: "iphone.radiowaves.left.and.right", color: Color(hex: "#FF9F0A"))
+                NeutralIcon(symbol: "iphone.radiowaves.left.and.right", size: 34)
                 Toggle("Vibração", isOn: $haptics)
                     .font(.app(16, .medium)).tracking(-0.16)
                     .foregroundStyle(.white)
@@ -164,11 +166,11 @@ struct ProfileView: View {
             }
             .frame(minHeight: 54)
             .sensoryFeedback(.selection, trigger: haptics)
-            Divider2(inset: 46)
+            Divider2(inset: 48)
             NavigationLink {
                 ProfileAboutView()
             } label: {
-                SettingRow(symbol: "info.circle.fill", color: Color(hex: "#636366"), title: "Sobre o Precize", value: ProfileAboutView.versionText)
+                SettingRow(symbol: "info.circle", title: "Sobre o Precize", value: ProfileAboutView.versionText)
             }
             .buttonStyle(.plain)
         }
@@ -177,18 +179,18 @@ struct ProfileView: View {
     private var dadosGroup: some View {
         ProfileGroup(title: "Seus dados") {
             ProfileSyncRow()
-            Divider2(inset: 46)
+            Divider2(inset: 48)
             NavigationLink {
                 ProfileTrashView()
             } label: {
-                SettingRow(symbol: "trash.fill", color: Color(hex: "#8E8E93"), title: "Lixeira",
+                SettingRow(symbol: "trash", title: "Lixeira",
                            value: store.lixeira.isEmpty ? "Vazia" : "\(store.lixeira.count)")
             }
             .buttonStyle(.plain)
-            Divider2(inset: 46)
+            Divider2(inset: 48)
             ShareLink(item: ProfileCSVExport(entries: store.allLive),
                       preview: SharePreview("Lançamentos do Precize", image: Image(systemName: "tablecells"))) {
-                SettingRow(symbol: "tablecells.fill", color: Color(hex: "#34C759"), title: "Exportar planilha", value: "CSV")
+                SettingRow(symbol: "square.and.arrow.up", title: "Exportar planilha", value: "CSV")
             }
             .buttonStyle(.plain)
         }
@@ -197,7 +199,7 @@ struct ProfileView: View {
     private var sairGroup: some View {
         RowGroup {
             Button { confirmSignOut = true } label: {
-                SettingRow(symbol: "rectangle.portrait.and.arrow.right", color: Theme.red.opacity(0.9), title: "Sair da conta", chevron: false, destructive: true)
+                SettingRow(symbol: "rectangle.portrait.and.arrow.right", title: "Sair da conta", chevron: false, destructive: true)
             }
             .buttonStyle(.plain)
         }
@@ -278,18 +280,6 @@ private struct ProfileGroup<Content: View>: View {
     }
 }
 
-private struct ProfileIconBox: View {
-    let symbol: String
-    let color: Color
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 9, style: .continuous)
-            .fill(color)
-            .overlay(Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white))
-            .frame(width: 32, height: 32)
-    }
-}
-
 private struct ProfileSyncRow: View {
     @Environment(Store.self) private var store
 
@@ -302,7 +292,7 @@ private struct ProfileSyncRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            ProfileIconBox(symbol: "arrow.triangle.2.circlepath", color: Theme.greenDeep)
+            NeutralIcon(symbol: "arrow.triangle.2.circlepath", size: 34)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Sincronização")
                     .font(.app(16, .medium)).tracking(-0.16)
@@ -323,12 +313,14 @@ private struct ProfileSyncRow: View {
                     } else {
                         Text("Sincronizar")
                             .font(.app(14, .semibold)).tracking(-0.14)
-                            .foregroundStyle(Theme.green)
+                            .foregroundStyle(.white)
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 14)
                 .frame(minWidth: 44, minHeight: 34)
-                .tonal(Capsule(), Theme.green, 0.12)
+                .background(Capsule().fill(Theme.s3))
+                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 0.6))
+                .contentShape(Capsule())
             }
             .buttonStyle(.press)
             .disabled(store.status == .syncing)
@@ -455,17 +447,18 @@ private struct ProfileTrashView: View {
                             EntryRow(e: e, showDate: true, cards: store.config.cartoes)
                             Button { restore(e) } label: {
                                 Image(systemName: "arrow.uturn.backward")
-                                    .font(.system(size: 15, weight: .bold))
-                                    .foregroundStyle(Theme.green)
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(.white)
                                     .frame(width: 40, height: 40)
-                                    .tonal(Circle(), Theme.green, 0.12)
+                                    .background(Circle().fill(Theme.s3))
+                                    .overlay(Circle().strokeBorder(Theme.line, lineWidth: 0.6))
                                     .contentShape(Circle())
                             }
                             .buttonStyle(.press)
                             .accessibilityLabel("Restaurar")
                         }
                         .padding(.horizontal, 14)
-                        .surface(20)
+                        .surface()
                         .transition(.asymmetric(insertion: .opacity, removal: .scale(scale: 0.92).combined(with: .opacity)))
                     }
                 }
@@ -501,8 +494,10 @@ private struct ProfileAboutView: View {
         ScrollView {
             VStack(spacing: 18) {
                 ZStack {
-                    Particles(count: 34, spread: 110)
-                        .frame(height: 220)
+                    if !ProcessInfo.processInfo.isLowPowerModeEnabled {
+                        Particles(count: 34, spread: 110)
+                            .frame(height: 220)
+                    }
                     EmblemView(size: 130)
                 }
                 .frame(height: 220)

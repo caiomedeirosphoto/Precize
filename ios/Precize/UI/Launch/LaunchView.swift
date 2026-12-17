@@ -61,7 +61,8 @@ struct LaunchView: View {
     @State private var outcome: LaunchOutcome? = nil
     @State private var shakes: CGFloat = 0
     @State private var errorTick = 0
-    @State private var successTick = 0
+    /// cada dígito ou troca Saída/Entrada faz o logo dar um pulinho
+    @State private var bump = 0
     @State private var didSetup = false
     @FocusState private var descFocused: Bool
 
@@ -98,10 +99,10 @@ struct LaunchView: View {
             DetailsSheet(draft: draft)
         }
         .sensoryFeedback(.error, trigger: errorTick)
-        .sensoryFeedback(.success, trigger: successTick)
         .sensoryFeedback(.selection, trigger: draft.cat)
         .onAppear { setup() }
         .onChange(of: draft.kind) { _, novo in
+            bump += 1
             if let c = draft.cat, !store.config.cats(novo).contains(c) {
                 withAnimation(Theme.snappy) { draft.cat = nil }
             }
@@ -179,9 +180,9 @@ struct LaunchView: View {
 
     private func emblem(_ size: CGFloat) -> some View {
         ZStack {
-            Particles(count: 40, spread: size * 0.95)
+            Particles(count: 24, spread: size * 0.95)
                 .frame(width: size * 2.6, height: size * 1.5)
-            EmblemView(size: size * 0.82)
+            EmblemView(size: size * 0.82, pulse: bump)
         }
         .frame(height: size)
         .frame(maxWidth: .infinity)
@@ -198,7 +199,8 @@ struct LaunchView: View {
                 .font(.app(12, .semibold))
                 .tracking(1.2)
                 .foregroundStyle(Theme.text3)
-            AmountText(cents: draft.cents, size: 58, color: draft.cents == 0 ? Theme.text3 : .white)
+                .contentTransition(.interpolate)
+            AmountText(cents: draft.cents, size: 58, color: amountColor)
                 .frame(height: 66)
                 .padding(.horizontal, 24)
                 .modifier(LaunchShakeEffect(animatableData: shakes))
@@ -206,38 +208,51 @@ struct LaunchView: View {
         }
     }
 
+    private var amountColor: Color {
+        if draft.cents == 0 { return Theme.text3 }
+        return draft.kind == .in ? Theme.green : .white
+    }
+
     private var dateLabel: String {
         let s = Fmt.day(draft.d)
         return s.count > 8 ? Fmt.dayShort(draft.d) : s
     }
 
+    private var metLabel: String {
+        let m = draft.met.isEmpty ? "Forma de pagamento" : draft.met
+        return draft.parcelas > 1 ? "\(m) \(draft.parcelas)x" : m
+    }
+
+    /// "Hoje · Pix · Pago ⌄": neutra; pendente ganha um pontinho amarelo
     private var infoLine: some View {
         Button { openDetails() } label: {
             HStack(spacing: 7) {
-                Image(systemName: "calendar")
                 Text(dateLabel)
                 dot
-                Image(systemName: Methods.symbol(draft.met))
-                Text(draft.met.isEmpty ? "Forma de pagamento" : draft.met)
-                    .lineLimit(1)
-                if draft.parcelas > 1 {
-                    Text("\(draft.parcelas)x")
-                }
+                Text(metLabel)
                 dot
+                if !draft.paid {
+                    Circle().fill(Theme.yellow).frame(width: 6, height: 6)
+                        .transition(.scale.combined(with: .opacity))
+                }
                 Text(paidLabel)
-                    .foregroundStyle(draft.paid ? Theme.green : Theme.yellow)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(Theme.text3)
             }
             .font(.app(14, .medium)).tracking(-0.14)
             .foregroundStyle(Theme.text2)
-            .padding(.horizontal, 14)
-            .frame(height: 32)
-            .background(Capsule().fill(Theme.s2))
-            .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 0.6))
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .contentTransition(.interpolate)
+            .padding(.horizontal, 16)
+            .frame(height: 34)
+            .surfacePill(fill: Theme.s2)
             .contentShape(Capsule())
         }
         .buttonStyle(.press)
+        .animation(Theme.snappy, value: draft.paid)
+        .accessibilityLabel("\(dateLabel), \(metLabel), \(paidLabel). Mais detalhes")
     }
 
     private var paidLabel: String {
@@ -270,9 +285,16 @@ struct LaunchView: View {
                 .accessibilityLabel("Limpar")
             }
         }
-        .padding(.horizontal, 16)
-        .frame(height: 52)
-        .surface(18, fill: Theme.s2)
+        .padding(.leading, 18)
+        .padding(.trailing, 14)
+        .frame(height: 50)
+        .background(
+            Capsule()
+                .fill(descFocused ? Theme.s3 : Theme.s2)
+                .overlay(Capsule().strokeBorder(descFocused ? Color.white.opacity(0.16) : Theme.line, lineWidth: 0.6))
+        )
+        .contentShape(Capsule())
+        .animation(Theme.snappy, value: descFocused)
         .padding(.horizontal, 20)
     }
 
@@ -304,43 +326,48 @@ struct LaunchView: View {
         Button { openCats() } label: {
             HStack(spacing: 12) {
                 categoryIcon
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Categoria")
-                        .font(.app(12, .medium))
-                        .foregroundStyle(Theme.text3)
-                    Text(draft.cat ?? "Escolha a categoria")
-                        .font(.app(16, .semibold)).tracking(-0.16)
-                        .foregroundStyle(draft.cat == nil ? Theme.text2 : .white)
-                        .lineLimit(1)
-                        .contentTransition(.interpolate)
-                }
+                Text(draft.cat ?? "Escolha a categoria")
+                    .font(.app(16, .semibold)).tracking(-0.16)
+                    .foregroundStyle(draft.cat == nil ? Theme.text2 : .white)
+                    .lineLimit(1)
+                    .contentTransition(.interpolate)
                 Spacer(minLength: 6)
+                if draft.cat != nil {
+                    Text("Trocar")
+                        .font(.app(14, .medium)).tracking(-0.14)
+                        .foregroundStyle(Theme.text3)
+                        .transition(.opacity)
+                }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.text3)
             }
-            .padding(.horizontal, 14)
-            .frame(height: 58)
-            .surface(18, fill: Theme.s2)
-            .contentShape(Rectangle())
+            .padding(.leading, 8)
+            .padding(.trailing, 18)
+            .frame(height: 52)
+            .surfacePill(fill: Theme.s2)
+            .contentShape(Capsule())
         }
         .buttonStyle(.pressSoft)
         .padding(.horizontal, 20)
+        .accessibilityLabel(draft.cat.map { "Categoria: \($0)" } ?? "Escolha a categoria")
     }
 
     @ViewBuilder private var categoryIcon: some View {
         if let c = draft.cat {
-            CatIcon(cat: c, size: 38)
-                .transition(.scale.combined(with: .opacity))
+            CatIcon(cat: c, size: 36)
+                .id(c)
+                .transition(.scale(scale: 0.6).combined(with: .opacity))
         } else {
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
+            Circle()
                 .strokeBorder(Theme.text3, style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
-                .frame(width: 38, height: 38)
+                .frame(width: 36, height: 36)
                 .overlay(
                     Image(systemName: "square.grid.2x2")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.text2)
                 )
+                .transition(.scale(scale: 0.6).combined(with: .opacity))
         }
     }
 
@@ -404,7 +431,9 @@ struct LaunchView: View {
         case .clear:
             c = 0
         }
+        let subiu = c > draft.cents
         withAnimation(Theme.snappy) { draft.cents = c }
+        if subiu { bump += 1 }
     }
 
     private func openCats() {
@@ -459,7 +488,6 @@ struct LaunchView: View {
                 cfg.setFixos(cfg.fixos + [f])
             }
         }
-        successTick += 1
         withAnimation(Theme.spring) {
             outcome = LaunchOutcome(entries: criados, kind: draft.kind, total: draft.cents, desc: desc, cat: cat, parcelas: n, fixedId: fixedId)
         }

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Detalhe de um lançamento: ver, editar, duplicar ou apagar
 struct EntryDetailView: View {
@@ -43,7 +44,7 @@ struct EntryDetailView: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            .background(ScreenBackground(glow: draft.kind == .in ? Theme.green : Cats.color(draft.cat)))
+            .background(ScreenBackground())
             .navigationTitle("Lançamento")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -64,12 +65,6 @@ struct EntryDetailView: View {
                         .fontWeight(.semibold)
                 }
             }
-            .confirmationDialog("Apagar este lançamento?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Apagar", role: .destructive) { deleteEntry() }
-                Button("Cancelar", role: .cancel) {}
-            } message: {
-                Text("Ele vai para a lixeira e dá para desfazer logo em seguida.")
-            }
             .onChange(of: draft.kind) { _, novo in
                 let cats = store.config.cats(novo)
                 if !cats.contains(draft.cat), let primeira = cats.first {
@@ -88,8 +83,11 @@ struct EntryDetailView: View {
             .sensoryFeedback(.selection, trigger: draft.cat)
             .sensoryFeedback(.impact(weight: .light), trigger: tick)
         }
+        // confirmação no topo da folha: o desfoque cobre a folha inteira
+        .confirmDialog("Apagar este lançamento?", isPresented: $confirmDelete,
+                       message: "Ele vai para a lixeira e dá para desfazer logo em seguida.",
+                       confirmTitle: "Apagar", action: { deleteEntry() })
         .presentationDetents([.large])
-        .interactiveDismissDisabled(dirty)
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(dirty)
     }
@@ -257,8 +255,9 @@ struct EntryDetailView: View {
                     .lineLimit(1...5)
                     .foregroundStyle(.white)
                     .focused($focus, equals: .obs)
-                    .padding(16)
-                    .surface(18)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 16)
+                    .surface()
             }
         }
     }
@@ -278,7 +277,7 @@ struct EntryDetailView: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
-                        .tonal(Capsule(), .white, 0.08)
+                        .surfacePill(fill: Theme.s2)
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.press)
@@ -289,7 +288,7 @@ struct EntryDetailView: View {
                         .foregroundStyle(Theme.red)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
-                        .tonal(Capsule(), Theme.red, 0.14)
+                        .tonal(Capsule(), Theme.red, 0.1)
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.press)
@@ -312,7 +311,7 @@ struct EntryDetailView: View {
             var e = draft
             if e.desc.trimmingCharacters(in: .whitespaces).isEmpty { e.desc = e.cat }
             store.applyEdit(original: original, edited: e)
-            tick += 1
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
             nav.show("Lançamento atualizado", symbol: "checkmark.circle.fill")
         }
         dismiss()
@@ -322,7 +321,7 @@ struct EntryDetailView: View {
         let c = Entry.new(kind: draft.kind, v: draft.v, desc: draft.desc.isEmpty ? draft.cat : draft.desc, cat: draft.cat, met: draft.met,
                           paid: true, d: Clock.today(), area: draft.area, obs: draft.obs, cartao: draft.cartaoId)
         store.add(c)
-        tick += 1
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
         nav.show("Duplicado para hoje", symbol: "plus.square.on.square.fill", action: {
             store.remove(c)

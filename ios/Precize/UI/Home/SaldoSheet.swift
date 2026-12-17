@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Conferir o saldo com o banco: o app passa a acompanhar a partir do valor real
 struct SaldoSheet: View {
@@ -26,9 +27,13 @@ struct SaldoSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Saldo de hoje")
-                            .font(.app(13, .semibold))
-                            .foregroundStyle(Theme.text2)
+                        HStack(spacing: 8) {
+                            Image(systemName: "wallet.bifold")
+                                .font(.system(size: 13, weight: .semibold))
+                            Text("Saldo de hoje")
+                                .font(.app(13, .semibold))
+                        }
+                        .foregroundStyle(Theme.text2)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text("R$").font(.app(22, .semibold)).tracking(-0.44).foregroundStyle(Theme.text2)
                             TextField("0,00", text: $texto)
@@ -37,29 +42,39 @@ struct SaldoSheet: View {
                                 .foregroundStyle(.white)
                                 .focused($foco)
                         }
+                        if let e = esperado {
+                            Text("O app calcula \(Fmt.money(e)) para hoje")
+                                .font(.app(13, .medium))
+                                .foregroundStyle(Theme.text3)
+                        }
                     }
-                    .padding(18)
-                    .surface(22)
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .surface()
+                    .contentShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+                    .onTapGesture { foco = true }
 
                     if let d = diferenca {
-                        HStack(spacing: 10) {
-                            Image(systemName: d == 0 ? "checkmark.circle.fill" : "sparkles")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(d == 0 ? Theme.green : Theme.yellow)
+                        HStack(spacing: 12) {
+                            NeutralIcon(symbol: d == 0 ? "checkmark" : "arrow.left.arrow.right",
+                                        size: 34, tint: d == 0 ? Theme.green : Theme.yellow)
                             Text(d == 0 ? "Bateu certinho com o que o app tinha." :
-                                    "O app esperava \(Fmt.money(esperado ?? 0)). A diferença é de \(Fmt.money(abs(d))) a \(d > 0 ? "mais" : "menos"). Ao salvar, dá para lançar um ajuste.")
+                                    "A diferença é de \(Fmt.money(abs(d))) a \(d > 0 ? "mais" : "menos"). Ao salvar, dá para lançar um ajuste.")
                                 .font(.app(14)).tracking(-0.14)
                                 .foregroundStyle(.white)
                                 .fixedSize(horizontal: false, vertical: true)
+                                .contentTransition(.opacity)
+                            Spacer(minLength: 0)
                         }
-                        .padding(14)
+                        .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .tonal(RoundedRectangle(cornerRadius: 18, style: .continuous), d == 0 ? Theme.green : Theme.yellow, 0.12)
-                        .transition(.blurReplace)
+                        .surface()
+                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
                     } else if store.config.saldo == nil {
                         Text("Depois, é só voltar aqui de vez em quando para conferir se bate.")
                             .font(.app(13))
                             .foregroundStyle(Theme.text3)
+                            .padding(.horizontal, 4)
                     }
 
                     PrimaryButton(title: "Salvar saldo", symbol: "checkmark", enabled: valor != nil) { salvar() }
@@ -75,7 +90,9 @@ struct SaldoSheet: View {
                                 .font(.app(15, .semibold)).tracking(-0.15)
                                 .foregroundStyle(Theme.red)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 44)
+                                .frame(height: 50)
+                                .tonal(Capsule(), Theme.red, 0.1)
+                                .contentShape(Capsule())
                         }
                         .buttonStyle(.press)
                     }
@@ -83,6 +100,7 @@ struct SaldoSheet: View {
                 .padding(Theme.pad)
                 .animation(Theme.spring, value: diferenca)
             }
+            .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .background(ScreenBackground())
             .navigationTitle(store.config.saldo == nil ? "Informar saldo" : "Conferir saldo")
@@ -91,6 +109,11 @@ struct SaldoSheet: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
                         .accessibilityLabel("Fechar")
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("OK") { foco = false }
+                        .fontWeight(.semibold)
                 }
             }
         }
@@ -106,6 +129,7 @@ struct SaldoSheet: View {
         guard let v = valor else { return }
         let tinha = esperado != nil
         let dif = store.informarSaldo(v)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
         if tinha && dif != 0 {
             nav.show("Saldo guardado. Diferença de \(Fmt.money(abs(dif)))", symbol: "checkmark.circle.fill", actionLabel: "Lançar ajuste") {

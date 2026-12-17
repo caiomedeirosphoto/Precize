@@ -18,6 +18,7 @@ private enum RptSection: String, CaseIterable, Hashable {
 struct ReportsView: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var section: RptSection = RptSection.initial
 
     var body: some View {
@@ -25,39 +26,37 @@ struct ReportsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 18) {
+                    ScreenHeader(title: "Relatórios")
                     MonthSwitcher(ym: $nav.relatoriosYM)
-                        .padding(.top, 4)
                     SegmentedPill(options: RptSection.allCases.map { ($0, $0.rawValue) }, selection: $section)
                     sectionContent
+                        .id(section)
+                        .transition(sectionTransition)
                 }
                 .padding(.horizontal, Theme.pad)
                 .padding(.bottom, 24)
                 .animation(Theme.spring, value: section)
             }
             .scrollIndicators(.hidden)
+            .topFade()
             .background(ScreenBackground())
-            .navigationTitle("Relatórios")
-            .navigationBarTitleDisplayMode(.large)
-            .shrinkingNavBar()
+            .toolbar(.hidden, for: .navigationBar)
             .refreshable { await store.pull() }
         }
+    }
+
+    /// Troca de seção: entra subindo de leve e some sem empurrar o resto (só esmaece com Reduzir Movimento)
+    private var sectionTransition: AnyTransition {
+        reduceMotion ? AnyTransition.opacity : AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity)
     }
 
     @ViewBuilder
     private var sectionContent: some View {
         switch section {
-        case .categorias:
-            RptCategoriesSection(ym: nav.relatoriosYM)
-                .transition(.opacity.combined(with: .scale(scale: 0.98)))
-        case .mesAMes:
-            RptMonthlySection(ym: nav.relatoriosYM)
-                .transition(.opacity.combined(with: .scale(scale: 0.98)))
-        case .calendario:
-            RptCalendarSection(ym: nav.relatoriosYM)
-                .transition(.opacity.combined(with: .scale(scale: 0.98)))
-        case .pagamentos:
-            RptPaymentsSection(ym: nav.relatoriosYM)
-                .transition(.opacity.combined(with: .scale(scale: 0.98)))
+        case .categorias: RptCategoriesSection(ym: nav.relatoriosYM)
+        case .mesAMes: RptMonthlySection(ym: nav.relatoriosYM)
+        case .calendario: RptCalendarSection(ym: nav.relatoriosYM)
+        case .pagamentos: RptPaymentsSection(ym: nav.relatoriosYM)
         }
     }
 }
@@ -105,7 +104,7 @@ private struct RptCategoriesSection: View {
             if totals.isEmpty {
                 EmptyState(symbol: "chart.pie", title: kind == .out ? "Nenhum gasto neste mês" : "Nenhuma entrada neste mês",
                            message: "Os lançamentos de \(Fmt.monthTitle(ym).lowercased()) aparecem aqui, separados por categoria.")
-                    .surface(22)
+                    .surface()
             } else {
                 donutCard
                 list
@@ -151,7 +150,7 @@ private struct RptCategoriesSection: View {
         }
         .padding(.vertical, 20)
         .padding(.horizontal, 16)
-        .surface(26)
+        .surface()
     }
 
     @ViewBuilder
@@ -171,7 +170,7 @@ private struct RptCategoriesSection: View {
                     .contentTransition(.numericText(value: Double(t.v)))
                 Text(rptPercent(t.v, total))
                     .font(.app(12, .semibold))
-                    .foregroundStyle(Cats.color(c))
+                    .foregroundStyle(Theme.text2)
             }
             .transition(.opacity.combined(with: .scale(scale: 0.9)))
         } else {
@@ -204,7 +203,7 @@ private struct RptCategoriesSection: View {
             }
         }
         .padding(.horizontal, 14)
-        .surface(22)
+        .surface()
     }
 }
 
@@ -228,6 +227,7 @@ private struct RptCategoryRow: View {
                     Text(Fmt.money(item.v))
                         .font(.app(15, .semibold)).tracking(-0.15)
                         .foregroundStyle(.white)
+                        .contentTransition(.numericText(value: Double(item.v)))
                 }
                 if let limit, limit > 0 {
                     let uso = Double(item.v) / Double(limit)
@@ -256,8 +256,8 @@ private struct RptCategoryRow: View {
         }
         .padding(.vertical, 12)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Cats.color(item.cat).opacity(selected ? 0.12 : 0))
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color.white.opacity(selected ? 0.06 : 0))
                 .padding(.horizontal, -8)
         )
         .contentShape(Rectangle())
@@ -306,7 +306,7 @@ private struct RptMonthlySection: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 16) {
                     RptLegendDot(color: Theme.green, title: "Entrou")
-                    RptLegendDot(color: Theme.red, title: "Saiu")
+                    RptLegendDot(color: rptSaiu, title: "Saiu")
                     Spacer()
                     Text("Últimos 6 meses")
                         .font(.app(12, .medium))
@@ -315,7 +315,7 @@ private struct RptMonthlySection: View {
                 chart
             }
             .padding(18)
-            .surface(26)
+            .surface()
 
             HStack(spacing: 12) {
                 RptStatTile(title: "Média de entradas", value: Fmt.money0(totalIn / max(1, rs.count)), color: Theme.green)
@@ -329,7 +329,7 @@ private struct RptMonthlySection: View {
                 }
             }
             .padding(.horizontal, 16)
-            .surface(22)
+            .surface()
         }
     }
 
@@ -337,7 +337,7 @@ private struct RptMonthlySection: View {
         Chart(bars) { b in
             BarMark(x: .value("Mês", b.label), y: .value("Valor", b.v), width: .ratio(0.7))
                 .position(by: .value("Tipo", b.tipo))
-                .foregroundStyle(b.tipo == "Entrou" ? Theme.green : Theme.red.opacity(0.9))
+                .foregroundStyle(b.tipo == "Entrou" ? Theme.green : rptSaiu)
                 .cornerRadius(5)
         }
         .chartLegend(.hidden)
@@ -392,10 +392,11 @@ private struct RptStatTile: View {
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .surface(20)
+        .surface()
     }
 }
 
@@ -418,6 +419,7 @@ private struct RptMonthLine: View {
             Text((row.net > 0 ? "+" : (row.net < 0 ? "−" : "")) + Fmt.money(abs(row.net)))
                 .font(.app(15, .semibold)).tracking(-0.15)
                 .foregroundStyle(row.net >= 0 ? Theme.green : Theme.red)
+                .contentTransition(.numericText(value: Double(row.net)))
         }
         .padding(.vertical, 13)
     }
@@ -482,14 +484,14 @@ private struct RptCalendarSection: View {
                     }
                 }
                 HStack(spacing: 14) {
-                    RptLegendDot(color: Theme.red, title: "Mais gasto")
-                    RptLegendDot(color: Theme.green, title: "Mais entrou")
+                    RptLegendDot(color: .white.opacity(0.55), title: "Mais gasto")
+                    RptLegendDot(color: Theme.green.opacity(0.7), title: "Mais entrou")
                     Spacer()
                 }
                 .padding(.top, 4)
             }
             .padding(14)
-            .surface(26)
+            .surface()
             .sensoryFeedback(.selection, trigger: selectedDay)
 
             summary(st, maxOut: maxOut)
@@ -511,7 +513,7 @@ private struct RptCalendarSection: View {
         return HStack(spacing: 12) {
             RptStatTile(title: "Média por dia com gasto", value: Fmt.money0(diasComGasto > 0 ? totalOut / diasComGasto : 0), color: .white)
             RptStatTile(title: maior.map { "Maior gasto: dia \($0.key)" } ?? "Maior gasto",
-                        value: Fmt.money0(maxOut), color: maxOut > 0 ? Theme.red : .white)
+                        value: Fmt.money0(maxOut), color: .white)
         }
     }
 
@@ -524,7 +526,7 @@ private struct RptCalendarSection: View {
                 .padding(.horizontal, 6)
             if lista.isEmpty {
                 EmptyState(symbol: "calendar", title: "Nada nesse dia", message: "Nenhum lançamento em \(Fmt.dayShort(d)).")
-                    .surface(22)
+                    .surface()
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(lista.enumerated()), id: \.element.id) { i, e in
@@ -536,7 +538,7 @@ private struct RptCalendarSection: View {
                     }
                 }
                 .padding(.horizontal, 14)
-                .surface(22)
+                .surface()
             }
         }
     }
@@ -553,31 +555,41 @@ private struct RptDayCell: View {
     var body: some View {
         let ratio = maxOut > 0 ? Double(out) / Double(maxOut) : 0
         let ganhou = inn > out
-        let tint: Color = ganhou ? Theme.green : Theme.red
-        let forca: Double = ganhou ? 0.32 : (out > 0 ? 0.12 + 0.55 * ratio : 0)
         let vazio = out == 0 && inn == 0
+        // gasto: branco mais forte quanto maior o gasto do dia; entrada: toque verde discreto
+        let fundo: Color = selected ? .white
+            : (vazio ? Color.white.opacity(0.03)
+               : (ganhou ? Theme.green.opacity(0.16) : Color.white.opacity(0.07 + 0.28 * ratio)))
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         VStack(spacing: 2) {
             Text("\(day)")
                 .font(.app(14, today ? .bold : .semibold)).tracking(-0.14)
-                .foregroundStyle(today ? Theme.green2 : .white)
+                .foregroundStyle(selected ? Color.black : .white)
             Text(vazio ? " " : (ganhou ? "+" + rptCompact(inn) : rptCompact(out)))
                 .font(.app(9.5, .semibold))
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(selected ? Color.black.opacity(0.6) : (ganhou ? Theme.green : Color.white.opacity(0.6)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 50)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(vazio ? Theme.s2 : tint.opacity(forca))
-        )
+        .background(shape.fill(fundo))
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(selected ? Color.white : (today ? Theme.green : Theme.line), lineWidth: selected ? 1.6 : (today ? 1.2 : 0.6))
+            shape.strokeBorder(today && !selected ? Color.white.opacity(0.9) : Color.clear, lineWidth: 1.4)
         )
-        .scaleEffect(selected ? 1.06 : 1)
+        .contentShape(shape)
+        .scaleEffect(selected ? 1.05 : 1)
         .animation(Theme.snappy, value: selected)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibility)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var accessibility: String {
+        var t = "Dia \(day)" + (today ? ", hoje" : "")
+        if out > 0 { t += ", saiu \(Fmt.money(out))" }
+        if inn > 0 { t += ", entrou \(Fmt.money(inn))" }
+        return t
     }
 }
 
@@ -595,17 +607,21 @@ private struct RptPaymentsSection: View {
     let ym: String
 
     private var items: [RptMethodTotal] {
-        let cards = store.config.cartoes
         var m: [String: (Int, Int)] = [:]
         for e in store.live(ym) where e.kind == .out {
             let k = e.met.isEmpty ? "Sem forma" : e.met
             let c = m[k] ?? (0, 0)
             m[k] = (c.0 + e.v, c.1 + 1)
         }
-        return m.map { k, v in
-            RptMethodTotal(id: k, v: v.0, n: v.1, color: rptMethodColor(k, cards))
+        let ordenados = m.sorted { $0.value.0 == $1.value.0 ? $0.key < $1.key : $0.value.0 > $1.value.0 }
+        var usadas: Set<String> = []
+        var lista: [RptMethodTotal] = []
+        for item in ordenados {
+            let hex = rptMethodHex(item.key, usadas: usadas)
+            usadas.insert(hex)
+            lista.append(RptMethodTotal(id: item.key, v: item.value.0, n: item.value.1, color: Color(hex: hex)))
         }
-        .sorted { $0.v > $1.v }
+        return lista
     }
 
     var body: some View {
@@ -615,7 +631,7 @@ private struct RptPaymentsSection: View {
         VStack(spacing: 18) {
             if its.isEmpty {
                 EmptyState(symbol: "creditcard", title: "Nenhum gasto neste mês", message: "Aqui você vê quanto saiu por Pix, débito, crédito e por cartão.")
-                    .surface(22)
+                    .surface()
             } else {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Total gasto")
@@ -627,7 +643,7 @@ private struct RptPaymentsSection: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
-                .surface(26)
+                .surface()
 
                 VStack(spacing: 0) {
                     ForEach(Array(its.enumerated()), id: \.element.id) { i, it in
@@ -636,7 +652,7 @@ private struct RptPaymentsSection: View {
                     }
                 }
                 .padding(.horizontal, 14)
-                .surface(22)
+                .surface()
             }
         }
     }
@@ -678,6 +694,7 @@ private struct RptMethodRow: View {
                     Text(Fmt.money(item.v))
                         .font(.app(15, .semibold)).tracking(-0.15)
                         .foregroundStyle(.white)
+                        .contentTransition(.numericText(value: Double(item.v)))
                 }
                 HStack(spacing: 10) {
                     ProgressBar(value: share, color: item.color, height: 6)
@@ -705,7 +722,7 @@ private func rptPercent(_ v: Int, _ total: Int) -> String {
 }
 
 private func rptLimitColor(_ uso: Double) -> Color {
-    uso >= 1 ? Theme.red : (uso >= 0.8 ? Theme.yellow : Theme.green)
+    uso >= 1 ? Theme.red : (uso >= 0.8 ? Theme.yellow : .white)
 }
 
 /// Valor curtinho para caber no quadradinho do calendário: 38, 1,2k
@@ -718,15 +735,31 @@ private func rptCompact(_ c: Int) -> String {
     return "\(Int(v.rounded()))"
 }
 
-private func rptMethodColor(_ met: String, _ cards: [Card]) -> Color {
-    if let c = cards.first(where: { $0.nome == met }) { return Color(hex: c.cor) }
+/// Tons suaves (mesma família das categorias) para as formas de pagamento
+private let rptSoftPalette = ["#8FA2F7", "#7CCFB5", "#EDB47E", "#BC9BF2", "#EE8C86", "#85BDE3", "#DCC774", "#A9C68F", "#E9A1C0", "#9FAABA", "#8ACB9E", "#CFA58A"]
+
+/// Cor de "Saiu" nos gráficos: branco suave (gasto não é vermelho)
+private let rptSaiu = Color.white.opacity(0.35)
+
+/// Cor estável por forma de pagamento (sempre a mesma no mesmo nome), sem repetir dentro do mês
+private func rptMethodHex(_ met: String, usadas: Set<String>) -> String {
+    let preferida: Int
     switch met {
-    case "Pix": return Color(hex: "#22C3B5")
-    case "Débito", "Debit": return Color(hex: "#5B7CFA")
-    case "Crédito", "Credit": return Color(hex: "#9B6BFF")
-    case "Dinheiro", "Cash": return Color(hex: "#2FD889")
-    case "Boleto", "Check": return Color(hex: "#F5B83D")
-    case "Transferência", "Transfer": return Color(hex: "#3B9BFF")
-    default: return Color(hex: "#8E8E93")
+    case "Pix": preferida = 1
+    case "Débito", "Debit": preferida = 0
+    case "Crédito", "Credit": preferida = 3
+    case "Dinheiro", "Cash": preferida = 7
+    case "Boleto", "Check": preferida = 6
+    case "Transferência", "Transfer": preferida = 5
+    case "Sem forma": preferida = 9
+    default:
+        var h: UInt32 = 5381
+        for u in met.unicodeScalars { h = (h &* 33) ^ u.value }
+        preferida = Int(h % UInt32(rptSoftPalette.count))
     }
+    for i in 0..<rptSoftPalette.count {
+        let hex = rptSoftPalette[(preferida + i) % rptSoftPalette.count]
+        if !usadas.contains(hex) { return hex }
+    }
+    return rptSoftPalette[preferida]
 }

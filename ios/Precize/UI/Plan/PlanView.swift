@@ -5,6 +5,7 @@ import SwiftUI
 struct PlanView: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sheet: PlanSheet?
 
     init() {}
@@ -14,28 +15,22 @@ struct PlanView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 18) {
+                    ScreenHeader(title: "Planejar") {
+                        GlassIconButton(symbol: "plus", label: addLabel) { add() }
+                    }
                     SegmentedPill(options: PlanSection.allCases.map { ($0, $0.rawValue) }, selection: $nav.planSection)
                     PlanSectionContent(section: nav.planSection, sheet: $sheet)
                         .id(nav.planSection)
-                        .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 14)), removal: .opacity))
+                        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity))
                 }
                 .padding(.horizontal, Theme.pad)
-                .padding(.top, 4)
                 .padding(.bottom, 32)
                 .animation(Theme.spring, value: nav.planSection)
             }
             .scrollIndicators(.hidden)
+            .topFade()
             .background { ScreenBackground() }
-            .navigationTitle("Planejar")
-            .shrinkingNavBar()
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { add() } label: {
-                        Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
-                    }
-                    .accessibilityLabel(addLabel)
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $sheet) { s in
                 PlanSheetHost(sheet: s)
             }
@@ -130,7 +125,7 @@ private func planTrim(_ s: String) -> String {
 }
 
 private func planRatioColor(_ r: Double) -> Color {
-    r > 1 ? Theme.red : (r > 0.8 ? Theme.yellow : Theme.green)
+    r > 1 ? Theme.red : (r > 0.8 ? Theme.yellow : .white)
 }
 
 private func planHaptic(_ type: UINotificationFeedbackGenerator.FeedbackType = .success) {
@@ -337,7 +332,7 @@ private struct PlanLimitsSummary: View {
                     .foregroundStyle(Theme.text3)
                 if estourados > 0 {
                     Label(estourados == 1 ? "1 categoria passou do limite" : "\(estourados) categorias passaram do limite",
-                          systemImage: "exclamationmark.triangle.fill")
+                          systemImage: "exclamationmark.triangle")
                         .font(.app(12, .semibold))
                         .foregroundStyle(Theme.red)
                 }
@@ -378,7 +373,7 @@ private struct PlanLimitRow: View {
             }
         }
         .padding(14)
-        .surface(22)
+        .surface()
         .contentShape(Rectangle())
     }
 }
@@ -408,10 +403,13 @@ private struct PlanLimitSuggestions: View {
                             Spacer(minLength: 8)
                             Text("Definir")
                                 .font(.app(14, .semibold)).tracking(-0.14)
-                                .foregroundStyle(Theme.green)
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .frame(height: 34)
+                                .background(Capsule().fill(Theme.s3))
                         }
                         .padding(12)
-                        .surface(20)
+                        .surface()
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.pressSoft)
@@ -429,18 +427,18 @@ private struct PlanCatChoice: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 6) {
-                CatIcon(cat: cat, size: 36)
+                NeutralIcon(symbol: Cats.style(cat).symbol, size: 36, filled: selected)
                 Text(cat)
                     .font(.app(12, .medium))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(selected ? .white : Theme.text2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
             .padding(.horizontal, 4)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(selected ? Theme.green.opacity(0.16) : Color.white.opacity(0.04)))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(selected ? Theme.green : Color.clear, lineWidth: 1.5))
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.white.opacity(selected ? 0.1 : 0.04)))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(selected ? 0.5 : 0), lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.press)
@@ -553,7 +551,7 @@ private struct PlanCardsSection: View {
         let doMes = store.live(Clock.ymNow()).filter { $0.kind == .out }
         VStack(spacing: 16) {
             if cards.isEmpty {
-                PlanEmptyCard(symbol: "creditcard.fill", title: "Nenhum cartão",
+                PlanEmptyCard(symbol: "creditcard", title: "Nenhum cartão",
                               message: "Cadastre seus cartões para acompanhar a fatura aberta, o limite e as datas de fechamento e vencimento.",
                               button: "Adicionar cartão") { sheet = .card(nil) }
             } else {
@@ -579,10 +577,10 @@ private struct PlanCardsSummary: View {
             PlanStatDivider()
             PlanStatCell(label: "Limite total", value: Fmt.money0(limite), color: Theme.text2)
             PlanStatDivider()
-            PlanStatCell(label: "Livre", value: Fmt.money0(max(0, limite - total)), color: Theme.green)
+            PlanStatCell(label: "Livre", value: Fmt.money0(max(0, limite - total)), color: .white)
         }
         .padding(.vertical, 16)
-        .surface(22)
+        .surface()
     }
 }
 
@@ -626,13 +624,12 @@ private struct PlanCreditCard: View {
         .padding(20)
         .frame(maxWidth: .infinity, minHeight: 214, alignment: .topLeading)
         .background { PlanCardBackground(base: base) }
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [.white.opacity(0.38), .white.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+            RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+                .strokeBorder(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.8)
         )
-        .shadow(color: base.opacity(0.35), radius: 22, y: 12)
-        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
     }
 }
 
@@ -641,16 +638,13 @@ private struct PlanCardBackground: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [base, base.opacity(0.72), Color.black.opacity(0.88)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            Circle()
-                .fill(Color.white.opacity(0.10))
-                .frame(width: 260, height: 260)
-                .offset(x: 150, y: -120)
+            Theme.s1
+            LinearGradient(colors: [base.opacity(0.92), base.opacity(0.62), Color.black.opacity(0.82)], startPoint: .topLeading, endPoint: .bottomTrailing)
             Circle()
                 .fill(Color.white.opacity(0.05))
-                .frame(width: 220, height: 220)
-                .offset(x: -160, y: 130)
-            LinearGradient(colors: [Color.white.opacity(0.16), .clear], startPoint: .top, endPoint: .center)
+                .frame(width: 260, height: 260)
+                .offset(x: 150, y: -120)
+            LinearGradient(colors: [Color.white.opacity(0.07), .clear], startPoint: .top, endPoint: .center)
         }
     }
 }
@@ -658,7 +652,7 @@ private struct PlanCardBackground: View {
 private struct PlanCardChip: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 7, style: .continuous)
-            .fill(LinearGradient(colors: [Color(hex: "#F6E3A1"), Color(hex: "#C9A24B")], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .fill(LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.28)], startPoint: .topLeading, endPoint: .bottomTrailing))
             .frame(width: 44, height: 32)
             .overlay {
                 VStack(spacing: 6) {
@@ -741,13 +735,9 @@ private struct PlanCardSheet: View {
             .toolbar {
                 PlanSheetToolbar(canSave: !planTrim(nome).isEmpty, onClose: { dismiss() }, onSave: { save() })
             }
-            .confirmationDialog("Apagar este cartão?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Apagar cartão", role: .destructive) { delete() }
-                Button("Cancelar", role: .cancel) {}
-            } message: {
-                Text("Os lançamentos feitos nele continuam no extrato.")
-            }
         }
+        .confirmDialog("Apagar este cartão?", isPresented: $confirmDelete,
+                       message: "Os lançamentos continuam no extrato.") { delete() }
         .tint(Theme.green)
         .presentationDragIndicator(.visible)
     }
@@ -852,7 +842,7 @@ private struct PlanFixedSection: View {
                     }
                 }
                 .padding(.horizontal, 14)
-                .surface(22)
+                .surface()
             }
         }
     }
@@ -872,7 +862,7 @@ private struct PlanFixedSummary: View {
             PlanStatCell(label: "Sobra fixa", value: Fmt.money0(entra - sai), color: entra - sai >= 0 ? .white : Theme.red)
         }
         .padding(.vertical, 16)
-        .surface(22)
+        .surface()
     }
 }
 
@@ -885,10 +875,7 @@ private struct PlanAutoToggle: View {
             s.editConfig(["autoFixos"]) { $0.raw["autoFixos"] = .bool(v) }
         })) {
             HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(Theme.greenDeep)
-                    .frame(width: 32, height: 32)
-                    .overlay(Image(systemName: "calendar.badge.clock").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white))
+                NeutralIcon(symbol: "calendar.badge.clock", size: 34)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Lançar sozinhas no começo do mês")
                         .font(.app(15, .semibold)).tracking(-0.15)
@@ -902,7 +889,7 @@ private struct PlanAutoToggle: View {
         }
         .tint(Theme.green)
         .padding(14)
-        .surface(22)
+        .surface()
         .sensoryFeedback(.selection, trigger: s.config.autoFixos)
     }
 }
@@ -966,11 +953,11 @@ private struct PlanFixedStatus: View {
     }
     private var symbol: String {
         guard let e else { return "circle.dashed" }
-        return e.paid ? "checkmark.circle.fill" : "clock.fill"
+        return e.paid ? "checkmark.circle" : "clock"
     }
     private var color: Color {
         guard let e else { return Theme.text3 }
-        return e.paid ? Theme.green : Theme.yellow
+        return e.paid ? Theme.text2 : Theme.yellow
     }
 }
 
@@ -1001,13 +988,9 @@ private struct PlanFixedSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Tipo", selection: $kind) {
-                        Text("Saída").tag(Kind.out)
-                        Text("Entrada").tag(Kind.in)
-                    }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    SegmentedPill(options: [(Kind.out, "Saída"), (Kind.in, "Entrada")], selection: $kind)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                 }
                 Section {
                     TextField(kind == .in ? "Nome, como Salário" : "Nome, como Aluguel ou Internet", text: $nome)
@@ -1047,13 +1030,9 @@ private struct PlanFixedSheet: View {
             .onChange(of: kind) {
                 if !cats.contains(cat) { cat = cats.first ?? cat }
             }
-            .confirmationDialog("Apagar esta conta fixa?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Apagar", role: .destructive) { delete() }
-                Button("Cancelar", role: .cancel) {}
-            } message: {
-                Text("O que já foi lançado continua no extrato.")
-            }
         }
+        .confirmDialog(kind == .in ? "Apagar esta entrada fixa?" : "Apagar esta conta fixa?", isPresented: $confirmDelete,
+                       message: "O que já foi lançado continua no extrato.") { delete() }
         .tint(Theme.green)
         .presentationDragIndicator(.visible)
     }
@@ -1144,7 +1123,7 @@ private struct PlanGoalsSummary: View {
                 .font(.app(13, .medium))
                 .foregroundStyle(Theme.text2)
             AmountText(cents: guardado, size: 34)
-            ProgressBar(value: ratio, color: Theme.green, height: 8)
+            ProgressBar(value: ratio, color: .white, height: 8)
             HStack {
                 Text(String(Int((ratio * 100).rounded())) + "% de " + Fmt.money0(alvo))
                 Spacer()
@@ -1164,23 +1143,27 @@ private struct PlanGoalCard: View {
     let onDeposit: () -> Void
 
     var body: some View {
-        let cor = goal.progresso >= 1 ? Theme.green : Cats.color(goal.nome)
+        let batida = goal.progresso >= 1
+        let pct = Int((min(1, goal.progresso) * 100).rounded())
         VStack(alignment: .leading, spacing: 14) {
             Button(action: onOpen) {
                 HStack(spacing: 16) {
                     ZStack {
-                        Ring(value: goal.progresso, color: cor, lineWidth: 8)
+                        Ring(value: goal.progresso, color: batida ? Theme.green : Cats.color(goal.nome), lineWidth: 8)
                             .frame(width: 64, height: 64)
-                        if goal.progresso >= 1 {
+                        if batida {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 20, weight: .bold))
                                 .foregroundStyle(Theme.green)
+                                .transition(.scale(scale: 0.5).combined(with: .opacity))
                         } else {
-                            Text(String(Int((goal.progresso * 100).rounded())) + "%")
+                            Text("\(pct)%")
                                 .font(.app(15, .bold)).tracking(-0.15)
                                 .foregroundStyle(.white)
+                                .contentTransition(.numericText(value: Double(pct)))
                         }
                     }
+                    .animation(Theme.spring, value: pct)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(goal.nome)
                             .font(.app(17, .semibold)).tracking(-0.17)
@@ -1190,6 +1173,8 @@ private struct PlanGoalCard: View {
                         Text("\(Fmt.money0(goal.guardado)) de \(Fmt.money0(goal.alvo))")
                             .font(.app(14, .medium)).tracking(-0.14)
                             .foregroundStyle(Theme.text2)
+                            .contentTransition(.numericText(value: Double(goal.guardado)))
+                            .animation(Theme.spring, value: goal.guardado)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
@@ -1203,23 +1188,38 @@ private struct PlanGoalCard: View {
             HStack(spacing: 10) {
                 Text(planGoalHint(goal))
                     .font(.app(13, .medium))
-                    .foregroundStyle(goal.progresso >= 1 ? Theme.green : Theme.text2)
+                    .foregroundStyle(batida ? Theme.green : Theme.text2)
                     .lineLimit(2)
                 Spacer(minLength: 8)
-                Button(action: onDeposit) {
-                    Label("Guardar", systemImage: "plus")
-                        .font(.app(14, .semibold)).tracking(-0.14)
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 14)
-                        .frame(height: 34)
-                        .background(Capsule().fill(Theme.green))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.press)
+                PlanPillButton(title: "Guardar", symbol: "plus", action: onDeposit)
+                    .accessibilityLabel("Guardar em \(goal.nome)")
             }
         }
         .padding(16)
-        .surface(24)
+        .surface()
+    }
+}
+
+/// Botão secundário em pílula (neutro), igual em todas as metas
+private struct PlanPillButton: View {
+    let title: String
+    var symbol: String? = nil
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if let symbol { Image(systemName: symbol).font(.system(size: 13, weight: .bold)) }
+                Text(title).font(.app(14, .semibold)).tracking(-0.14)
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 16)
+            .frame(height: 36)
+            .background(Capsule().fill(Theme.s3))
+            .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 0.6))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.press)
     }
 }
 
@@ -1278,11 +1278,9 @@ private struct PlanGoalSheet: View {
             .toolbar {
                 PlanSheetToolbar(canSave: valido, onClose: { dismiss() }, onSave: { save() })
             }
-            .confirmationDialog("Apagar esta meta?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Apagar meta", role: .destructive) { delete() }
-                Button("Cancelar", role: .cancel) {}
-            }
         }
+        .confirmDialog("Apagar esta meta?", isPresented: $confirmDelete,
+                       message: "Dá para desfazer logo em seguida.") { delete() }
         .tint(Theme.green)
         .presentationDragIndicator(.visible)
     }
@@ -1346,8 +1344,12 @@ private struct PlanDepositSheet: View {
     @Environment(Store.self) private var store
     @Environment(Nav.self) private var nav
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var valor = ""
     @State private var retirar = false
+    /// valor que o anel mostra depois de salvar (anima até lá antes de fechar)
+    @State private var salvo: Int?
+    @State private var sucesso = 0
     private let goal: Goal
 
     init(goal: Goal) {
@@ -1355,24 +1357,31 @@ private struct PlanDepositSheet: View {
     }
 
     var body: some View {
+        // o anel mostra o que já está guardado e anda até o novo valor ao salvar
+        let mostrado = salvo ?? atual.guardado
+        let prog = atual.alvo > 0 ? Double(mostrado) / Double(atual.alvo) : 0
+        let pct = Int((min(1, prog) * 100).rounded())
         NavigationStack {
             Form {
                 Section {
                     HStack(spacing: 16) {
                         ZStack {
-                            Ring(value: atual.progresso, color: Theme.green, lineWidth: 7)
+                            Ring(value: prog, color: prog >= 1 ? Theme.green : Cats.color(atual.nome), lineWidth: 7)
                                 .frame(width: 54, height: 54)
-                            Text(String(Int((atual.progresso * 100).rounded())) + "%")
+                            Text("\(pct)%")
                                 .font(.app(13, .bold))
+                                .contentTransition(.numericText(value: Double(pct)))
                         }
                         VStack(alignment: .leading, spacing: 3) {
                             Text(atual.nome).font(.app(17, .semibold)).tracking(-0.17)
-                            Text("\(Fmt.money0(atual.guardado)) de \(Fmt.money0(atual.alvo))")
+                            Text("\(Fmt.money0(mostrado)) de \(Fmt.money0(atual.alvo))")
                                 .font(.app(14)).tracking(-0.14)
                                 .foregroundStyle(Theme.text2)
+                                .contentTransition(.numericText(value: Double(mostrado)))
                         }
                     }
                     .padding(.vertical, 4)
+                    .animation(Theme.spring, value: mostrado)
                 }
                 Section {
                     SegmentedPill(options: [(false, "Guardar"), (true, "Retirar")], selection: $retirar)
@@ -1392,12 +1401,13 @@ private struct PlanDepositSheet: View {
             .navigationTitle(retirar ? "Retirar da meta" : "Guardar dinheiro")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                PlanSheetToolbar(canSave: (Fmt.parse(valor) ?? 0) > 0, onClose: { dismiss() }, onSave: { save() })
+                PlanSheetToolbar(canSave: (Fmt.parse(valor) ?? 0) > 0 && salvo == nil, onClose: { dismiss() }, onSave: { save() })
             }
         }
         .tint(Theme.green)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .sensoryFeedback(.success, trigger: sucesso)
     }
 
     /// A meta como está agora (pode ter mudado em outro aparelho)
@@ -1405,27 +1415,41 @@ private struct PlanDepositSheet: View {
         store.config.metas.first(where: { $0.id == goal.id }) ?? goal
     }
 
+    /// Quanto vai ficar guardado com o valor digitado
+    private var previa: Int {
+        let v = Fmt.parse(valor) ?? 0
+        guard v > 0 else { return atual.guardado }
+        return retirar ? max(0, atual.guardado - v) : atual.guardado + v
+    }
+
     private var rodape: String {
         let v = Fmt.parse(valor) ?? 0
         guard v > 0 else { return "O valor entra só na meta. Se quiser, lance também no extrato." }
-        let novo = retirar ? max(0, atual.guardado - v) : atual.guardado + v
-        return "Vai ficar com \(Fmt.money(novo)) guardados."
+        return "Vai ficar com \(Fmt.money(previa)) guardados."
     }
 
     private func save() {
-        guard let v = Fmt.parse(valor), v > 0 else { return }
+        guard salvo == nil, let v = Fmt.parse(valor), v > 0 else { return }
         var lista = store.config.metas
         guard let i = lista.firstIndex(where: { $0.id == goal.id }) else { dismiss(); return }
         let antes = lista[i].guardado
         lista[i].guardado = retirar ? max(0, antes - v) : antes + v
-        let batida = !retirar && lista[i].alvo > 0 && antes < lista[i].alvo && lista[i].guardado >= lista[i].alvo
+        let novo = lista[i].guardado
+        let batida = !retirar && lista[i].alvo > 0 && antes < lista[i].alvo && novo >= lista[i].alvo
         store.editConfig(["metas"]) { $0.setMetas(lista) }
-        planHaptic()
+        // o anel anda até o novo valor, o iPhone dá o toque de sucesso e a folha fecha em seguida
+        salvo = novo
+        if UserDefaults.standard.object(forKey: "pref.haptics") as? Bool ?? true { sucesso += 1 }
         if batida {
             nav.show("Meta batida! Parabéns", symbol: "trophy.fill")
         } else {
             nav.show(retirar ? "Retirado de \(goal.nome)" : "Guardado em \(goal.nome)", symbol: "checkmark.circle.fill")
         }
-        dismiss()
+        let fechar = dismiss
+        let espera: UInt64 = reduceMotion ? 150_000_000 : 520_000_000
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: espera)
+            fechar()
+        }
     }
 }

@@ -11,30 +11,23 @@ struct HomeView: View {
                         HomeHeader()
                         BalanceCard()
                         QuickActions()
+                        RecentSection()
                         MonthSpendCard()
                         UpcomingSection()
-                        RecentSection().id("recent")
+                        // âncora do fim da tela (a seção "Próximos" pode não existir)
+                        Color.clear.frame(height: 1).id("fim")
                     }
                     .padding(.horizontal, Theme.pad)
                     .padding(.top, 6)
                     .padding(.bottom, 28)
                 }
                 .scrollIndicators(.hidden)
-                .mask {
-                    // o conteúdo some suavemente sob a barra de status em vez de bater no relógio
-                    VStack(spacing: 0) {
-                        LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .clear, location: 0.55), .init(color: .black, location: 1)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .frame(height: 56)
-                        Color.black
-                    }
-                    .ignoresSafeArea()
-                }
+                .topFade()
                 .refreshable { await store.pull() }
                 .onAppear {
                     if Demo.isOn && Demo.screen == "home2" {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                            withAnimation(.smooth(duration: 0.6)) { proxy.scrollTo("recent", anchor: .bottom) }
+                            withAnimation(.smooth(duration: 0.6)) { proxy.scrollTo("fim", anchor: .bottom) }
                         }
                     }
                 }
@@ -83,16 +76,21 @@ private struct HomeHeader: View {
     }
 }
 
-/// Mostra se está tudo salvo na nuvem
+/// Mostra se está tudo salvo na nuvem. Sem girar: pulsa de leve enquanto sincroniza
+/// e troca para o "check" com um único pulinho quando termina. Toque força sincronizar.
 struct SyncBadge: View {
     @Environment(Store.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var done = 0
+
+    private var syncing: Bool { store.status == .syncing }
 
     private var symbol: String {
         switch store.status {
-        case .syncing: return "arrow.triangle.2.circlepath"
-        case .offline: return "wifi.slash"
-        case .error: return "exclamationmark.icloud.fill"
-        case .idle: return store.pendingCount > 0 ? "icloud.and.arrow.up" : "checkmark.icloud.fill"
+        case .syncing: return "icloud"
+        case .offline: return "icloud.slash"
+        case .error: return "exclamationmark.icloud"
+        case .idle: return store.pendingCount > 0 ? "icloud.and.arrow.up" : "checkmark.icloud"
         }
     }
 
@@ -101,22 +99,38 @@ struct SyncBadge: View {
         case .syncing: return Theme.text2
         case .offline: return Theme.yellow
         case .error: return Theme.red
-        case .idle: return store.pendingCount > 0 ? Theme.yellow : Theme.green
+        case .idle: return store.pendingCount > 0 ? Theme.text2 : .white
+        }
+    }
+
+    private var statusText: String {
+        switch store.status {
+        case .syncing: return "Sincronizando"
+        case .offline: return "Sem internet"
+        case .error: return "Erro ao sincronizar"
+        case .idle: return store.pendingCount > 0 ? "Alterações aguardando envio" : "Tudo salvo na nuvem"
         }
     }
 
     var body: some View {
         Button { Task { await store.pull() } } label: {
             Image(systemName: symbol)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(color)
-                .symbolEffect(.rotate, isActive: store.status == .syncing)
                 .contentTransition(.symbolEffect(.replace))
+                .symbolEffect(.pulse, isActive: syncing && !reduceMotion)
+                .symbolEffect(.bounce, value: done)
+                .animation(.smooth(duration: 0.3), value: symbol)
                 .frame(width: 44, height: 44)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .glassCircle(interactive: true)
+        .onChange(of: store.status) { antes, agora in
+            if antes == .syncing && agora == .idle && !reduceMotion { done += 1 }
+        }
         .accessibilityLabel("Sincronizar")
+        .accessibilityValue(statusText)
     }
 }
 
@@ -132,16 +146,16 @@ private struct BalanceCard: View {
         Button { nav.openSaldo(from: "saldo-card") } label: {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Label("Saldo em conta", systemImage: "wallet.bifold.fill")
+                    Label("Saldo em conta", systemImage: "wallet.bifold")
                         .font(.app(14, .semibold)).tracking(-0.14)
                         .foregroundStyle(Theme.text2)
                     Spacer()
                     Text(Fmt.monthTitle(ym))
                         .font(.app(12, .semibold))
-                        .foregroundStyle(Theme.green2)
+                        .foregroundStyle(Theme.text2)
                         .padding(.horizontal, 10)
                         .frame(height: 24)
-                        .background(Capsule().fill(Theme.green.opacity(0.14)))
+                        .background(Capsule().fill(Color.white.opacity(0.07)))
                 }
                 AmountText(cents: t.saldo, size: 46, color: t.saldo < 0 ? Theme.red : .white)
                     .padding(.top, 12)
@@ -151,19 +165,14 @@ private struct BalanceCard: View {
                     .foregroundStyle(Theme.text2)
                     .padding(.top, 4)
                 HStack(spacing: 10) {
-                    BalanceStat(title: "Entrou", value: t.entrou, symbol: "arrow.down.left", color: Theme.green)
-                    BalanceStat(title: "Saiu", value: t.saiu, symbol: "arrow.up.right", color: Theme.red)
+                    BalanceStat(title: "Entrou", value: t.entrou, symbol: "arrow.down.left", tint: Theme.green)
+                    BalanceStat(title: "Saiu", value: t.saiu, symbol: "arrow.up.right", tint: .white)
                 }
                 .padding(.top, 18)
             }
             .padding(20)
             .background(BalanceBackground())
-            .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.04), Theme.green.opacity(0.25)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
-            )
-            .shadow(color: Theme.green.opacity(0.12), radius: 30, y: 12)
+            .contentShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
         }
         .buttonStyle(.pressSoft)
         .zoomSource("saldo-card")
@@ -183,19 +192,15 @@ private struct BalanceStat: View {
     let title: String
     let value: Int
     let symbol: String
-    let color: Color
+    let tint: Color
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(color)
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(color.opacity(0.16)))
+            NeutralIcon(symbol: symbol, size: 32, tint: tint)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.app(12, .medium)).foregroundStyle(Theme.text2)
                 Text(Fmt.money0(value))
-                    .font(.app(16, .bold)).tracking(-0.16)
+                    .font(.app(16, .semibold)).tracking(-0.16)
                     .foregroundStyle(.white)
                     .contentTransition(.numericText(value: Double(value)))
                     .lineLimit(1)
@@ -203,31 +208,32 @@ private struct BalanceStat: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.black.opacity(0.28)))
+        .padding(.leading, 8)
+        .padding(.trailing, 14)
+        .padding(.vertical, 8)
+        .surfacePill(fill: Theme.s2)
     }
 }
 
-/// Fundo vivo do cartão de saldo (malha de cores andando devagar)
+/// Fundo do cartão de saldo: superfície neutra com um reflexo branco bem sutil no alto (estático, sem custo de bateria)
 private struct BalanceBackground: View {
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30)) { tl in
-            let t = Float(tl.date.timeIntervalSinceReferenceDate)
-            let a = 0.08 * sin(t * 0.35), b = 0.08 * cos(t * 0.27)
-            MeshGradient(
-                width: 3, height: 3,
-                points: [
-                    [0, 0], [0.5, 0], [1, 0],
-                    [0, 0.5], [0.5 + a, 0.45 + b], [1, 0.5],
-                    [0, 1], [0.5, 1], [1, 1]
-                ],
-                colors: [
-                    Color(hex: "#121A17"), Color(hex: "#0F1A15"), Color(hex: "#1D5A3C"),
-                    Color(hex: "#0C1110"), Color(hex: "#123526"), Color(hex: "#0F3A27"),
-                    Color(hex: "#0A0D0C"), Color(hex: "#0C1311"), Color(hex: "#10241B")
-                ]
+        let shape = RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+        shape
+            .fill(Theme.s1)
+            .overlay(
+                shape.fill(
+                    LinearGradient(colors: [Color.white.opacity(0.07), Color.white.opacity(0)],
+                                   startPoint: .topLeading, endPoint: UnitPoint(x: 0.7, y: 0.6))
+                )
             )
-        }
+            .overlay(
+                shape.strokeBorder(
+                    LinearGradient(colors: [Color.white.opacity(0.16), Color.white.opacity(0.05)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    lineWidth: 0.7
+                )
+            )
     }
 }
 
@@ -238,10 +244,10 @@ private struct QuickActions: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            QuickButton(title: "Saída", symbol: "arrow.up.right", color: Theme.red) { nav.openLaunch(.out) }
-            QuickButton(title: "Entrada", symbol: "arrow.down.left", color: Theme.green) { nav.openLaunch(.in) }
-            QuickButton(title: "Saldo", symbol: "checkmark.seal.fill", color: Theme.blue) { nav.openSaldo() }
-            QuickButton(title: "Fixas", symbol: "calendar", color: Theme.yellow) {
+            QuickButton(title: "Saída", symbol: "arrow.up.right") { nav.openLaunch(.out) }
+            QuickButton(title: "Entrada", symbol: "arrow.down.left") { nav.openLaunch(.in) }
+            QuickButton(title: "Saldo", symbol: "checkmark.seal") { nav.openSaldo() }
+            QuickButton(title: "Fixas", symbol: "calendar") {
                 nav.planSection = .fixas
                 nav.tab = .planejar
             }
@@ -252,7 +258,6 @@ private struct QuickActions: View {
 private struct QuickButton: View {
     let title: String
     let symbol: String
-    let color: Color
     let action: () -> Void
     @State private var tap = 0
 
@@ -262,20 +267,18 @@ private struct QuickButton: View {
             action()
         } label: {
             VStack(spacing: 8) {
-                Image(systemName: symbol)
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(color)
-                    .frame(width: 58, height: 58)
-                    .tonal(Circle(), color, 0.16)
+                NeutralIcon(symbol: symbol, size: 58)
                     .symbolEffect(.bounce, value: tap)
                 Text(title)
                     .font(.app(13, .medium))
                     .foregroundStyle(Theme.text2)
             }
             .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.press)
         .sensoryFeedback(.impact(weight: .light), trigger: tap)
+        .accessibilityLabel(title)
     }
 }
 
@@ -289,7 +292,8 @@ private struct MonthSpendCard: View {
         let ym = Clock.ymNow()
         let cats = store.porCategoria(ym, .out)
         let total = cats.reduce(0) { $0 + $1.v }
-        VStack(alignment: .leading, spacing: 14) {
+        let qtd = cats.reduce(0) { $0 + $1.n }
+        VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: "Gastos de \(Fmt.monthNames[(Int(ym.suffix(2)) ?? 1) - 1])", action: "Relatório") {
                 nav.tab = .relatorios
             }
@@ -301,7 +305,7 @@ private struct MonthSpendCard: View {
                     HStack(alignment: .firstTextBaseline) {
                         AmountText(cents: total, size: 30)
                         Spacer()
-                        Text("\(cats.reduce(0) { $0 + $1.n }) lançamentos")
+                        Text("\(qtd) \(qtd == 1 ? "lançamento" : "lançamentos")")
                             .font(.app(13, .medium))
                             .foregroundStyle(Theme.text2)
                     }
@@ -322,23 +326,30 @@ private struct MonthSpendCard: View {
 private struct StackedBar: View {
     let cats: [CatTotal]
     let total: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
 
     var body: some View {
+        let parts = Array(cats.prefix(7))
         GeometryReader { g in
+            let livre = g.size.width - CGFloat(max(0, parts.count - 1) * 3)
             HStack(spacing: 3) {
-                ForEach(Array(cats.prefix(7))) { c in
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                ForEach(parts) { c in
+                    Capsule()
                         .fill(Cats.color(c.cat))
-                        .frame(width: max(4, (g.size.width - CGFloat(min(7, cats.count) * 3)) * CGFloat(c.v) / CGFloat(max(1, total))))
+                        .frame(width: max(4, livre * CGFloat(c.v) / CGFloat(max(1, total))))
                 }
             }
             .frame(width: g.size.width, alignment: .leading)
             .scaleEffect(x: shown ? 1 : 0.02, anchor: .leading)
         }
-        .frame(height: 12)
+        .frame(height: 10)
         .clipShape(Capsule())
-        .onAppear { withAnimation(.spring(response: 0.7, dampingFraction: 0.9).delay(0.1)) { shown = true } }
+        .onAppear {
+            guard !shown else { return }
+            if reduceMotion { shown = true } else { withAnimation(Theme.spring.delay(0.08)) { shown = true } }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -349,7 +360,7 @@ private struct CatSpendRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CatIcon(cat: c.cat, size: 34)
+            CatIcon(cat: c.cat, size: 36)
             VStack(alignment: .leading, spacing: 5) {
                 HStack {
                     Text(c.cat).font(.app(15, .semibold)).tracking(-0.15).foregroundStyle(.white)
@@ -366,9 +377,12 @@ private struct CatSpendRow: View {
                             .fixedSize()
                     }
                 } else {
-                    Text("\(Int((Double(c.v) / Double(max(1, total)) * 100).rounded()))% dos gastos · \(c.n) \(c.n == 1 ? "lançamento" : "lançamentos")")
-                        .font(.app(12, .medium))
-                        .foregroundStyle(Theme.text2)
+                    HStack(spacing: 6) {
+                        Circle().fill(Cats.color(c.cat)).frame(width: 6, height: 6)
+                        Text("\(Int((Double(c.v) / Double(max(1, total)) * 100).rounded()))% dos gastos · \(c.n) \(c.n == 1 ? "lançamento" : "lançamentos")")
+                            .font(.app(12, .medium))
+                            .foregroundStyle(Theme.text2)
+                    }
                 }
             }
         }
@@ -390,7 +404,7 @@ private struct UpcomingSection: View {
                     nav.tab = .extrato
                 }
                 ScrollView(.horizontal) {
-                    HStack(spacing: 12) {
+                    LazyHStack(spacing: 12) {
                         ForEach(lista) { e in
                             UpcomingCard(e: e)
                         }
@@ -412,29 +426,37 @@ private struct UpcomingCard: View {
     @Environment(Nav.self) private var nav
 
     var body: some View {
+        let hoje = Clock.today()
+        let atrasado = e.d < hoje
+        let ehHoje = e.d == hoje
+        // cor só quando pede atenção: atrasado (vermelho) ou hoje (amarelo); o resto fica neutro
+        let destaque: Color? = atrasado ? Theme.red : (ehHoje ? Theme.yellow : nil)
         Button { nav.open(e, from: "up-\(e.id)") } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     CatIcon(cat: e.cat, size: 34)
                     Spacer()
-                    Text(quando)
-                        .font(.app(11, .bold))
-                        .foregroundStyle(atrasado ? Theme.red : Theme.yellow)
-                        .padding(.horizontal, 8)
+                    Text(quando(hoje))
+                        .font(.app(11, .semibold))
+                        .foregroundStyle(destaque ?? Theme.text2)
+                        .padding(.horizontal, 9)
                         .frame(height: 22)
-                        .background(Capsule().fill((atrasado ? Theme.red : Theme.yellow).opacity(0.14)))
+                        .background(Capsule().fill((destaque ?? Color.white).opacity(destaque == nil ? 0.07 : 0.14)))
                 }
                 Text(e.desc.isEmpty ? e.cat : e.desc)
                     .font(.app(15, .semibold)).tracking(-0.15)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text((e.kind == .in ? "+" : "") + Fmt.money(e.v))
-                    .font(.app(17, .bold)).tracking(-0.17)
+                    .font(.app(17, .semibold)).tracking(-0.17)
                     .foregroundStyle(e.kind == .in ? Theme.green : .white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .padding(14)
+            .padding(16)
             .frame(width: 168, alignment: .leading)
-            .surface(22)
+            .surface()
+            .contentShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
         }
         .buttonStyle(.press)
         .zoomSource("up-\(e.id)")
@@ -448,9 +470,7 @@ private struct UpcomingCard: View {
         }
     }
 
-    private var atrasado: Bool { e.d < Clock.today() }
-    private var quando: String {
-        let hoje = Clock.today()
+    private func quando(_ hoje: String) -> String {
         if e.d == hoje { return "Hoje" }
         if e.d < hoje { return "Atrasado" }
         let dias = Clock.cal.dateComponents([.day], from: Clock.parse(hoje), to: Clock.parse(e.d)).day ?? 0
@@ -465,7 +485,7 @@ private struct RecentSection: View {
     @Environment(Nav.self) private var nav
 
     var body: some View {
-        let itens = store.recentes(10)
+        let itens = store.recentes(5)
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: "Últimos lançamentos", action: "Extrato") {
                 nav.extratoFilter = .tudo

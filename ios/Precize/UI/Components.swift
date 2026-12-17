@@ -89,7 +89,7 @@ struct PrimaryButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                if let symbol { Image(systemName: symbol).font(.system(size: 17, weight: .bold)) }
+                if let symbol { Image(systemName: symbol).font(.system(size: 17, weight: .bold)).contentTransition(.symbolEffect(.replace)) }
                 Text(title).font(.app(17, .semibold)).tracking(-0.17)
                     .contentTransition(.interpolate)
             }
@@ -98,7 +98,7 @@ struct PrimaryButton: View {
             .frame(height: 56)
             .background(Capsule().fill(enabled ? AnyShapeStyle(tint) : AnyShapeStyle(Theme.s3)))
             .overlay(Capsule().strokeBorder(.white.opacity(enabled ? 0.2 : 0.06), lineWidth: 0.7).blendMode(.plusLighter))
-            .shadow(color: enabled ? tint.opacity(0.18) : .clear, radius: 12, y: 6)
+            .shadow(color: .black.opacity(enabled ? 0.25 : 0), radius: 10, y: 5)
             .contentShape(Capsule())
         }
         .buttonStyle(.press)
@@ -280,7 +280,7 @@ struct SectionHeader: View {
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold))
                     }
                     .font(.app(15, .semibold)).tracking(-0.15)
-                    .foregroundStyle(Theme.green)
+                    .foregroundStyle(Color.white.opacity(0.7))
                 }
                 .buttonStyle(.press)
             }
@@ -361,7 +361,7 @@ struct SegmentedPill<T: Hashable>: View {
             }
         }
         .padding(4)
-        .glassCapsule()
+        .surfacePill(fill: Theme.s2)
         .sensoryFeedback(.selection, trigger: selection)
     }
 }
