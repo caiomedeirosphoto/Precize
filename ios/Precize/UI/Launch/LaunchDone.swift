@@ -8,6 +8,8 @@ struct LaunchDone: View {
     let onAnother: () -> Void
     let onUndo: () -> Void
     let onClose: () -> Void
+    /// onde estava o logo na tela de lançar (ele voa daí até o centro, cresce e vira o check)
+    var heroFrom: CGRect = .zero
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var ring = false
@@ -19,11 +21,32 @@ struct LaunchDone: View {
     @State private var showText = false
     @State private var shownCents = 0
 
-    init(outcome: LaunchOutcome, onAnother: @escaping () -> Void, onUndo: @escaping () -> Void, onClose: @escaping () -> Void) {
+    // logo "herói": voa até o centro girando, encolhe um tiquinho e estoura no check
+    @State private var badgeCenter: CGPoint = .zero
+    @State private var heroReady = false
+    @State private var heroIn = false
+    @State private var heroSquash = false
+    @State private var heroPop = false
+    @State private var flashOpacity = 0.0
+    @State private var flashScale: CGFloat = 0.3
+    @State private var popTick = 0
+
+    private let heroSize: CGFloat = 118
+    private var usesHero: Bool { !reduceMotion && heroFrom != .zero }
+    /// o EmblemView mede 1,9× o logo (por causa do halo)
+    private var heroStartScale: CGFloat { max(0.3, (heroFrom.width / 1.9) / heroSize) }
+    private var heroStartOffset: CGSize {
+        guard badgeCenter != .zero else { return .zero }
+        return CGSize(width: heroFrom.midX - badgeCenter.x, height: heroFrom.midY - badgeCenter.y)
+    }
+
+    init(outcome: LaunchOutcome, onAnother: @escaping () -> Void, onUndo: @escaping () -> Void, onClose: @escaping () -> Void,
+         heroFrom: CGRect = .zero) {
         self.outcome = outcome
         self.onAnother = onAnother
         self.onUndo = onUndo
         self.onClose = onClose
+        self.heroFrom = heroFrom
     }
 
     var body: some View {
@@ -48,13 +71,16 @@ struct LaunchDone: View {
         .simultaneousGesture(TapGesture().onEnded { touched = true })
         .simultaneousGesture(DragGesture(minimumDistance: 8).onChanged { _ in touched = true })
         .sensoryFeedback(.success, trigger: check)
+        .sensoryFeedback(.impact(weight: .medium, intensity: 0.8), trigger: popTick)
         .task { await run() }
     }
 
     // MARK: sequência
 
     private func run() async {
-        if reduceMotion {
+        if usesHero {
+            await heroSequence()
+        } else if reduceMotion {
             withAnimation(.easeOut(duration: 0.25)) {
                 ring = true
                 check = true
@@ -78,6 +104,35 @@ struct LaunchDone: View {
         burst = false
         guard !Task.isCancelled else { return }
         if !touched && !(Demo.isOn && Demo.screen == "registrado") { onClose() }
+    }
+
+    /// Logo vem para o meio girando, cresce, dá uma encolhidinha e "pum": vira o check
+    private func heroSequence() async {
+        // espera a tela medir onde fica o centro
+        for _ in 0..<8 where badgeCenter == .zero { try? await Task.sleep(for: .milliseconds(16)) }
+        heroReady = true
+        try? await Task.sleep(for: .milliseconds(16))
+        withAnimation(.spring(response: 0.46, dampingFraction: 0.8)) { heroIn = true }
+        try? await Task.sleep(for: .milliseconds(390))
+        withAnimation(.easeInOut(duration: 0.09)) { heroSquash = true }
+        try? await Task.sleep(for: .milliseconds(90))
+        // pum
+        popTick += 1
+        withAnimation(.easeOut(duration: 0.3)) { heroPop = true }
+        flashScale = 0.35
+        flashOpacity = 0.9
+        withAnimation(.easeOut(duration: 0.5)) {
+            flashScale = 2.4
+            flashOpacity = 0
+        }
+        pop += 1
+        burst = true
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) { ring = true }
+        withAnimation(Theme.spring.delay(0.1)) { showText = true }
+        withAnimation(.spring(response: 0.6, dampingFraction: 0.9).delay(0.1)) { shownCents = outcome.total }
+        try? await Task.sleep(for: .milliseconds(130))
+        withAnimation(.easeOut(duration: 0.24)) { check = true }
+        withAnimation(.easeOut(duration: 0.8)) { ripple = true }
     }
 
     // MARK: partes
@@ -124,6 +179,7 @@ struct LaunchDone: View {
                 .fill(Theme.green.opacity(0.10))
                 .frame(width: 136, height: 136)
                 .scaleEffect(ring ? 1 : 0.6)
+                .opacity(ring ? 1 : 0)
             Circle()
                 .trim(from: 0, to: ring ? 1 : 0)
                 .stroke(Theme.green, style: StrokeStyle(lineWidth: 6, lineCap: .round))
@@ -133,7 +189,33 @@ struct LaunchDone: View {
                 .trim(from: 0, to: check ? 1 : 0)
                 .stroke(Color.white, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
                 .frame(width: 136, height: 136)
+            // clarão do estouro
+            Circle()
+                .fill(RadialGradient(colors: [Color.white.opacity(0.9), Theme.green.opacity(0.35), Theme.green.opacity(0)],
+                                     center: .center, startRadius: 0, endRadius: 80))
+                .frame(width: 160, height: 160)
+                .scaleEffect(flashScale)
+                .opacity(flashOpacity)
+                .blendMode(.plusLighter)
+                .allowsHitTesting(false)
+            if usesHero {
+                Image("Emblem")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: heroSize, height: heroSize)
+                    .shadow(color: Theme.green.opacity(heroIn ? 0.5 : 0.2), radius: heroIn ? 26 : 12)
+                    .rotation3DEffect(.degrees(heroIn ? 360 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+                    .scaleEffect(heroPop ? 1.9 : (heroSquash ? 0.92 : (heroIn ? 1.14 : heroStartScale)))
+                    .offset(heroIn ? .zero : heroStartOffset)
+                    .blur(radius: heroPop ? 10 : 0)
+                    .opacity(heroReady ? (heroPop ? 0 : 1) : 0)
+            }
         }
+        .onGeometryChange(for: CGPoint.self) { g in
+            let f = g.frame(in: .global)
+            return CGPoint(x: f.midX, y: f.midY)
+        } action: { badgeCenter = $0 }
         .keyframeAnimator(initialValue: CGFloat(1), trigger: pop) { content, s in
             content.scaleEffect(s)
         } keyframes: { _ in

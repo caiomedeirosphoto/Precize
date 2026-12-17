@@ -11,6 +11,8 @@ struct EmblemView: View {
     var animate = true
     /// Mude este número para o logo dar um pulinho (ex.: a cada dígito digitado)
     var pulse: Int = 0
+    /// some descendo e girando (ex.: ao fechar a tela de lançar)
+    var leaving = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var floatUp = false
@@ -19,6 +21,8 @@ struct EmblemView: View {
     @State private var breathe = false
     @State private var sheen = false
     @State private var started = false
+    /// entrada: sobe girando em 3D até o lugar
+    @State private var appeared = false
 
     private var still: Bool {
         !animate || reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled
@@ -29,11 +33,18 @@ struct EmblemView: View {
             if glow {
                 // halo da marca, bem suave (gradiente já é macio, sem blur)
                 Circle()
-                    .fill(RadialGradient(colors: [Theme.green.opacity(0.48), Theme.green.opacity(0.16), Theme.green.opacity(0)],
-                                         center: .center, startRadius: 0, endRadius: size * 0.85))
-                    .frame(width: size * 1.75, height: size * 1.75)
-                    .scaleEffect(breathe ? 1.1 : 0.9)
-                    .opacity(breathe ? 1 : 0.7)
+                    // halo macio: vários degraus de opacidade (sem borda dura, sem blur pesado)
+                    .fill(RadialGradient(stops: [
+                        .init(color: Theme.green.opacity(0.30), location: 0),
+                        .init(color: Theme.green.opacity(0.19), location: 0.22),
+                        .init(color: Theme.green.opacity(0.09), location: 0.46),
+                        .init(color: Theme.green.opacity(0.03), location: 0.72),
+                        .init(color: Theme.green.opacity(0), location: 1)
+                    ], center: .center, startRadius: 0, endRadius: size * 0.95))
+                    .frame(width: size * 1.9, height: size * 1.9)
+                    .scaleEffect(breathe ? 1.04 : 0.96)
+                    .opacity(appeared ? (breathe ? 1 : 0.82) : 0)
+                    .scaleEffect(appeared && !leaving ? 1 : 0.5)
             }
             logo
                 .shadow(color: .black.opacity(0.45), radius: 14, y: 14)
@@ -54,8 +65,20 @@ struct EmblemView: View {
                     }
                 }
                 .offset(y: floatUp ? -5 : 5)
+                // entrada (sobe girando) e saída (desce girando)
+                .rotation3DEffect(.degrees(leaving ? 200 : (appeared ? 0 : -240)), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+                .scaleEffect(leaving ? 0.45 : (appeared ? 1 : 0.4))
+                .offset(y: leaving ? size * 0.75 : (appeared ? 0 : size * 0.6))
+                .opacity(leaving ? 0 : (appeared ? 1 : 0))
         }
-        .onAppear(perform: start)
+        .onAppear {
+            if animate && !reduceMotion {
+                withAnimation(.spring(response: 0.78, dampingFraction: 0.72).delay(0.06)) { appeared = true }
+            } else {
+                appeared = true
+            }
+            start()
+        }
         .accessibilityHidden(true)
     }
 

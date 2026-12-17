@@ -64,6 +64,11 @@ struct LaunchView: View {
     /// cada dígito ou troca Saída/Entrada faz o logo dar um pulinho
     @State private var bump = 0
     @State private var didSetup = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// fechando: o logo desce girando antes da tela sair
+    @State private var leaving = false
+    /// onde o logo está na tela (para ele "voar" até o centro ao lançar)
+    @State private var emblemFrame: CGRect = .zero
     @FocusState private var descFocused: Bool
 
     init(kind: Kind) {
@@ -83,9 +88,10 @@ struct LaunchView: View {
                         outcome: o,
                         onAnother: { another() },
                         onUndo: { undoNow(o) },
-                        onClose: { finish(o) }
+                        onClose: { finish(o) },
+                        heroFrom: emblemFrame
                     )
-                    .transition(.asymmetric(insertion: .scale(scale: 0.9).combined(with: .opacity), removal: .opacity))
+                    .transition(.opacity)
                 }
             }
         }
@@ -159,7 +165,7 @@ struct LaunchView: View {
 
     private var topBar: some View {
         HStack {
-            GlassIconButton(symbol: "xmark", label: "Fechar") { dismiss() }
+            GlassIconButton(symbol: "xmark", label: "Fechar") { close() }
             Spacer()
             GlassIconButton(symbol: "ic-filtro", label: "Mais detalhes") { openDetails() }
         }
@@ -171,7 +177,10 @@ struct LaunchView: View {
             if outcome == nil {
                 Particles(count: 24, spread: size * 0.95)
                     .frame(width: size * 2.6, height: size * 1.5)
-                EmblemView(size: size * 0.82, pulse: bump)
+                    .opacity(leaving ? 0 : 1)
+                    .animation(.easeOut(duration: 0.2), value: leaving)
+                EmblemView(size: size * 0.82, pulse: bump, leaving: leaving)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { emblemFrame = $0 }
             }
         }
         .frame(height: size)
@@ -508,6 +517,14 @@ struct LaunchView: View {
         let texto = (o.kind == .out ? "Saída de " : "Entrada de ") + Fmt.money(o.total)
         dismiss()
         nav.show(texto, action: undo)
+    }
+
+    /// Fechar: o logo desce girando e a tela sai logo em seguida (sem atrasar o uso)
+    private func close() {
+        guard !leaving else { return }
+        if reduceMotion { dismiss(); return }
+        withAnimation(.easeIn(duration: 0.24)) { leaving = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { dismiss() }
     }
 
     private func another() {
